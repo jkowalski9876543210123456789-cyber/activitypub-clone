@@ -1,0 +1,47 @@
+<?php
+
+namespace Drupal\activitypub\Entity\Storage;
+
+use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
+
+/**
+ * Storage class for ActivityPub actors.
+ */
+class ActivitypubActorStorage extends SqlContentEntityStorage implements ActivitypubActorStorageInterface {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function loadActorByEntityIdAndType($entity_id, $type) {
+    $entities = $this->loadByProperties(['entity_id' => $entity_id, 'type' => $type]);
+    if ($entities) {
+      return array_shift($entities);
+    }
+
+    return NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function loadActorByName($name) {
+    $entities = $this->loadByProperties(['name' => $name]);
+    if ($entities) {
+      return array_shift($entities);
+    }
+
+    return NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function nameExists($name) {
+    return (bool) $this->database->select($this->getBaseTable(), 'a')
+      ->fields('a', ['id'])
+      ->condition('name', $name)
+      ->execute()
+      ->fetchField();
+  }
+
+}

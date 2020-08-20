@@ -1,0 +1,5 @@
+access activitypub actor overview:
+  title: 'Access activitypub actor overview page'
+
+allow users to configure activitypub:
+  title: 'Allow users to enable ActivityPub for their account'

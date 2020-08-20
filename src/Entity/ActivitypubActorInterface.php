@@ -1,0 +1,27 @@
+<?php
+
+namespace Drupal\activitypub\Entity;
+
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\user\EntityOwnerInterface;
+
+/**
+ * Provides an interface defining an activitypub actor entity type.
+ */
+interface ActivitypubActorInterface extends ContentEntityInterface, EntityOwnerInterface {
+
+  /**
+   * Returns the name of the Actor.
+   *
+   * @return string
+   */
+  public function getName();
+
+  /**
+   * Returns whether the actor type is enabled or not.
+   *
+   * @return boolean
+   */
+  public function isEnabled();
+
+}

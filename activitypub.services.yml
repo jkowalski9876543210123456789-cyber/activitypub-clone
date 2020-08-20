@@ -1,0 +1,10 @@
+services:
+  activitypub.form_alter:
+    class: Drupal\activitypub\Services\ActivityPubFormAlter
+    arguments: ['@entity_type.manager']
+  activitypub_actor:
+    class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: paramconverter }
+    lazy: true

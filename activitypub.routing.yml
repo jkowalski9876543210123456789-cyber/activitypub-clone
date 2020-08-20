@@ -1,0 +1,25 @@
+activitypub.inbox:
+  path: '/person/{activitypub_actor}/inbox'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\InboxController::inbox'
+    _title: 'Inbox'
+  requirements:
+    # todo access method?
+    _permission: 'access content'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
+activitypub.actor.delete:
+  path: '/activitypub/actor/delete/{activitypub_actor}'
+  defaults:
+    _form: '\Drupal\activitypub\Form\ConfirmActivityPubActorDeleteForm'
+    _title: 'Delete actor'
+  requirements:
+    # todo access method?
+    _permission: 'access content'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
