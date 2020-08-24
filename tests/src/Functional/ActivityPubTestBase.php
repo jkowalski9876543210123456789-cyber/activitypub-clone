@@ -5,23 +5,28 @@ namespace Drupal\Tests\activitypub\Functional;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
 
-/**
- * Tests Actor functionality.
- *
- * @group activitypub
- */
-class ActivityPubActorTest extends BrowserTestBase {
+abstract class ActivityPubTestBase extends BrowserTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
     'activitypub',
+    'webfinger',
     'block',
     'node',
     'user',
   ];
+
+  /**
+   * The main account name used.
+   *
+   * @var string
+   */
+  protected $accountName =  'fediverseaccountname';
 
   /**
    * The default theme to use.
@@ -66,6 +71,10 @@ class ActivityPubActorTest extends BrowserTestBase {
   protected function setUp() {
     parent::setUp();
 
+    /** @var \Drupal\user\RoleInterface $role */
+    $role = Role::load(RoleInterface::ANONYMOUS_ID);
+    $this->grantPermissions($role, ['access user profiles']);
+
     try {
       $this->adminUser = $this->createUser([], 'administrator', TRUE);
     } catch (EntityStorageException $ignored) {}
@@ -78,13 +87,11 @@ class ActivityPubActorTest extends BrowserTestBase {
   }
 
   /**
-   * Tests opt in/out.
+   * Helper method to activate ActivityPub for authenticated user One.
    *
-   * @throws \Behat\Mink\Exception\ExpectationException
+   * @param $assert_session
    */
-  public function testOptInAndOptOut() {
-    $assert_session = $this->assertSession();
-
+  protected function enableActivityPub($assert_session) {
     $this->drupalLogin($this->authenticatedUserOne);
     $edit = [
       'activitypub_enable' => TRUE,
@@ -93,38 +100,22 @@ class ActivityPubActorTest extends BrowserTestBase {
     $assert_session->responseContains('Please enter your ActivityPub username.');
     $edit = [
       'activitypub_enable' => TRUE,
-      'activitypub_name' => 'fediverseaccountname',
+      'activitypub_name' => $this->accountName,
     ];
     $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/edit', $edit, 'Save');
-    $assert_session->responseContains('ActivityPub is enabled.');
+  }
 
-    $this->drupalLogin($this->authenticatedUserTwo);
-    $edit['activitypub_name'] = 'fediverse accountname';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
-    $assert_session->responseContains('The username can only contain letters and numbers.');
-
-    $edit['activitypub_name'] = 'fediverseaccountname_';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
-    $assert_session->responseContains('The username can only contain letters and numbers.');
-
-    $edit['activitypub_name'] = 'fediverseaccountname';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
-    $assert_session->responseContains('This username is already taken.');
-    $this->drupalLogout();
-
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => 'fediverseaccountname'])->toString());
-    $assert_session->statusCodeEquals(200);
-
-    $this->drupalLogin($this->authenticatedUserOne);
-    $this->drupalGet('activitypub/actor/delete/unknown');
-    $assert_session->statusCodeEquals(404);
-    $this->drupalPostForm('activitypub/actor/delete/fediverseaccountname', array(), 'Confirm');
-    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/edit');
-    $assert_session->responseNotContains('ActivityPub is enabled.');
-    $this->drupalLogout();
-
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => 'fediverseaccountname'])->toString());
-    $assert_session->statusCodeEquals(404);
+  /**
+   * Get resource url.
+   *
+   * @param $account
+   * @param $addAcctUriScheme
+   *
+   * @return string.
+   */
+  protected function getResourceUrl($account, $addAcctUriScheme = TRUE) {
+    $base_url = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+    return ($addAcctUriScheme ? 'acct:' : '') . $account . '@' . str_replace(['http://', 'https://'], '', $base_url);
   }
 
 }

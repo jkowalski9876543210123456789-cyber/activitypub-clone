@@ -8,3 +8,8 @@ services:
     tags:
       - { name: paramconverter }
     lazy: true
+  activitypub.webfinger_subscriber:
+    class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
+    arguments: ['@current_user', '@entity_type.manager', '@logger.channel.webfinger']
+    tags:
+      - { name: 'event_subscriber' }
