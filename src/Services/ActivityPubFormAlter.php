@@ -9,9 +9,11 @@ use Drupal\Core\Link;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\user\EntityOwnerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
+  use ActivityPubUtility;
   use StringTranslationTrait;
 
   /**
@@ -22,16 +24,26 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $actorStorage;
 
   /**
+   * The request stack.
+   *
+   * @var \Symfony\Component\HttpFoundation\RequestStack
+   */
+  protected $requestStack;
+
+  /**
    * Constructs a new ActivityPubFormAlter.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
    *
+   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
+   *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->requestStack = $request_stack;
   }
 
   /**
@@ -52,6 +64,9 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     if ($actor) {
       $form['activitypub']['info'] = [
         '#markup' => '<p>' . $this->t('ActivityPub is enabled.') . '</p>',
+      ];
+      $form['activitypub']['name'] = [
+        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Friendica search.', ['@name' => $this->getActivityPubName($actor, $this->requestStack)]) . '</p>',
       ];
       $form['activitypub']['delete'] = [
         '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['activitypub_actor' => $actor->getName()]))->toString() . '</p>',
