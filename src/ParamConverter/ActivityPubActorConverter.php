@@ -13,7 +13,7 @@ class ActivityPubActorConverter implements ParamConverterInterface {
   /**
    * The ActivityPub Actor storage.
    *
-   * @var \Drupal\activitypub\Entity\Storage\ActivitypubActorStorageInterface
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface
    */
   protected $actorStorage;
 

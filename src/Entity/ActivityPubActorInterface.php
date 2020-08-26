@@ -8,7 +8,7 @@ use Drupal\user\EntityOwnerInterface;
 /**
  * Provides an interface defining an activitypub actor entity type.
  */
-interface ActivitypubActorInterface extends ContentEntityInterface, EntityOwnerInterface {
+interface ActivityPubActorInterface extends ContentEntityInterface, EntityOwnerInterface {
 
   /**
    * Returns the name of the Actor.

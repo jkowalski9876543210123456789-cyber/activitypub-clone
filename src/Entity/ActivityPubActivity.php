@@ -1,0 +1,81 @@
+<?php
+
+namespace Drupal\activitypub\Entity;
+
+use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\user\EntityOwnerTrait;
+
+/**
+ * Defines the activitypub activity entity class.
+ *
+ * @ContentEntityType(
+ *   id = "activitypub_activity",
+ *   label = @Translation("ActivityPub activity"),
+ *   label_collection = @Translation("ActivityPub activities"),
+ *   label_singular = @Translation("ActivityPub activity"),
+ *   label_plural = @Translation("ActivityPub activities"),
+ *   label_count = @PluralTranslation(
+ *     singular = "@count ActivityPub activity",
+ *     plural = "@count ActivityPub activities",
+ *   ),
+ *   persistent_cache = FALSE,
+ *   handlers = {
+ *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage",
+ *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageSchema",
+ *   },
+ *   base_table = "activitypub_actor",
+ *   admin_permission = "access activitypub actor overview",
+ *   entity_keys = {
+ *     "id" = "id",
+ *     "label" = "id",
+ *     "uuid" = "uuid",
+ *     "owner" = "uid"
+ *   }
+ * )
+ */
+class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivityInterface {
+
+  use EntityOwnerTrait;
+
+  /**
+   * {@inheritdoc}
+   *
+   * When a new activitypub actor entity is created, set the uid entity reference to
+   * the current user as the creator of the entity.
+   */
+  public static function preCreate(EntityStorageInterface $storage_controller, array &$values) {
+    parent::preCreate($storage_controller, $values);
+    $values += ['uid' => \Drupal::currentUser()->id()];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isEnabled() {
+    return (bool) $this->get('status')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
+    $fields = parent::baseFieldDefinitions($entity_type);
+    $fields += static::ownerBaseFieldDefinitions($entity_type);
+
+    $fields['type'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Type'))
+      ->setRequired(TRUE)
+      ->setSetting('max_length', 255);
+
+    $fields['status'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(new TranslatableMarkup('Status'))
+      ->setDefaultValue(TRUE);
+
+    return $fields;
+  }
+
+}

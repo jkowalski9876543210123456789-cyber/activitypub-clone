@@ -2,7 +2,7 @@
 
 namespace Drupal\activitypub\Form;
 
-use Drupal\activitypub\Entity\ActivitypubActorInterface;
+use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -35,7 +35,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ActivitypubActorInterface $activitypub_actor = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ActivityPubActorInterface $activitypub_actor = NULL) {
     $form = parent::buildForm($form, $form_state);
     $form['activitypub_actor'] = [
       '#type' => 'value',

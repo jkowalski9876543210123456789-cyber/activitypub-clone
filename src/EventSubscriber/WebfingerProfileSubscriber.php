@@ -35,7 +35,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   /**
    * The actor storage.
    *
-   * @var \Drupal\activitypub\Entity\Storage\ActivitypubActorStorageInterface
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface
    */
   protected $actorStorage;
 
@@ -115,7 +115,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    *
    * @param $name
    *
-   * @return \Drupal\activitypub\Entity\ActivitypubActorInterface|NULL
+   * @return \Drupal\activitypub\Entity\ActivityPubActorInterface|NULL
    */
   protected function getActor($name) {
     return $this->actorStorage->loadActorByName($name);

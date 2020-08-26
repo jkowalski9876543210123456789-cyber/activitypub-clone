@@ -19,7 +19,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   /**
    * The ActivityPub Actor storage.
    *
-   * @var \Drupal\activitypub\Entity\Storage\ActivitypubActorStorageInterface
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface
    */
   protected $actorStorage;
 
@@ -51,7 +51,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity, $type) {
 
-    /** @var \Drupal\activitypub\Entity\ActivitypubActorInterface $actor */
+    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = $this->actorStorage->loadActorByEntityIdAndType($entity->id(), $type);
 
     $form['activitypub'] = [
@@ -142,7 +142,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         $values['uid'] = $entity->getOwnerId();
       }
 
-      /** @var \Drupal\activitypub\Entity\ActivitypubActorInterface $actor */
+      /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->actorStorage->create($values);
       $actor->save();
 

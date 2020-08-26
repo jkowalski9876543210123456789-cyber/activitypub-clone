@@ -7,7 +7,7 @@ use Drupal\Core\Entity\ContentEntityStorageInterface;
 /**
  * Defines an interface for ActivityPub Actor entity storage class.
  */
-interface ActivitypubActorStorageInterface extends ContentEntityStorageInterface {
+interface ActivityPubActorStorageInterface extends ContentEntityStorageInterface {
 
   /**
    * Load an actor by entity id and type.

@@ -7,9 +7,9 @@ use Drupal\Core\Entity\Sql\SqlContentEntityStorageSchema;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 
 /**
- * Defines the ActivityPub Actor schema handler.
+ * Defines the ActivityPub activity schema handler.
  */
-class ActivitypubActorStorageSchema extends SqlContentEntityStorageSchema {
+class ActivityPubActorStorageSchema extends SqlContentEntityStorageSchema {
 
   /**
    * {@inheritdoc}

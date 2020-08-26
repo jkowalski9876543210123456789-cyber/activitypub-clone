@@ -11,21 +11,21 @@ use Drupal\user\EntityOwnerTrait;
 
 /**
  * Defines the activitypub actor entity class.
- *
+ *ActivityPubActorStorageSchema
  * @ContentEntityType(
  *   id = "activitypub_actor",
- *   label = @Translation("ActivityPub Actor"),
- *   label_collection = @Translation("ActivityPub Actors"),
- *   label_singular = @Translation("ActivityPub Actor"),
- *   label_plural = @Translation("ActivityPub Actors"),
+ *   label = @Translation("ActivityPub actor"),
+ *   label_collection = @Translation("ActivityPub actors"),
+ *   label_singular = @Translation("ActivityPub actor"),
+ *   label_plural = @Translation("ActivityPub actors"),
  *   label_count = @PluralTranslation(
- *     singular = "@count ActivityPub Actor",
- *     plural = "@count ActivityPub Actors",
+ *     singular = "@count ActivityPub actor",
+ *     plural = "@count ActivityPub actors",
  *   ),
  *   persistent_cache = FALSE,
  *   handlers = {
- *     "storage" = "Drupal\activitypub\Entity\Storage\ActivitypubActorStorage",
- *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivitypubActorStorageSchema",
+ *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActorStorage",
+ *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActorStorageSchema",
  *   },
  *   base_table = "activitypub_actor",
  *   admin_permission = "access activitypub actor overview",
@@ -37,7 +37,7 @@ use Drupal\user\EntityOwnerTrait;
  *   }
  * )
  */
-class ActivitypubActor extends ContentEntityBase implements ActivitypubActorInterface {
+class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInterface {
 
   use EntityOwnerTrait;
 

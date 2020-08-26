@@ -7,7 +7,7 @@ use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
 /**
  * Storage class for ActivityPub actors.
  */
-class ActivitypubActorStorage extends SqlContentEntityStorage implements ActivitypubActorStorageInterface {
+class ActivityPubActorStorage extends SqlContentEntityStorage implements ActivityPubActorStorageInterface {
 
   /**
    * {@inheritdoc}
