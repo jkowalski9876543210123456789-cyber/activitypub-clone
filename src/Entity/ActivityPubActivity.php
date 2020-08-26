@@ -27,7 +27,7 @@ use Drupal\user\EntityOwnerTrait;
  *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage",
  *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageSchema",
  *   },
- *   base_table = "activitypub_actor",
+ *   base_table = "activitypub_activity",
  *   admin_permission = "access activitypub actor overview",
  *   entity_keys = {
  *     "id" = "id",
@@ -57,6 +57,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function isEnabled() {
     return (bool) $this->get('status')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getType() {
+    return $this->get('type')->value;
   }
 
   /**

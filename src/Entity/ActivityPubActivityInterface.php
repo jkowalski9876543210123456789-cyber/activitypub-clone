@@ -10,6 +10,18 @@ use Drupal\user\EntityOwnerInterface;
  */
 interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface {
 
+  /**
+   * Returns whether the activity is enabled or not.
+   *
+   * @return boolean
+   */
+  public function isEnabled();
 
+  /**
+   * Returns the Activity type.
+   *
+   * @return string
+   */
+  public function getType();
 
 }

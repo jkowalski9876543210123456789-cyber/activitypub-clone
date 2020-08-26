@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\EventSubscriber;
 
+use Drupal\activitypub\Services\ActivityPubUtility;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Session\AccountInterface;
@@ -94,6 +95,12 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         $link->setRel('http://webfinger.net/rel/profile-page')
           ->setType('text/html')
           ->setHref($account_href);
+        $json_rd->addLink($link);
+
+        $link = new JsonRdLink();
+        $link->setRel('self')
+          ->setType('application/activity+json')
+          ->setHref($account_href . '/activitypub-stream');
         $json_rd->addLink($link);
       }
       else {

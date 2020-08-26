@@ -7,6 +7,8 @@ use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
+use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\ServerException;
 
 abstract class ActivityPubTestBase extends BrowserTestBase {
 
@@ -20,6 +22,13 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'node',
     'user',
   ];
+
+  /**
+   * The HTTP client.
+   *
+   * @var \GuzzleHttp\ClientInterface
+   */
+  protected $httpClient;
 
   /**
    * The main account name used.
@@ -84,6 +93,10 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     try {
       $this->authenticatedUserTwo = $this->createUser($this->authenticatedUserPermissions, 'fediverseTwo');
     } catch (EntityStorageException $ignored) {}
+
+    $this->httpClient = $this->container->get('http_client_factory')
+      ->fromOptions(['base_uri' => $this->baseUrl]);
+
   }
 
   /**
@@ -116,6 +129,31 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected function getResourceUrl($account, $addAcctUriScheme = TRUE) {
     $base_url = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
     return ($addAcctUriScheme ? 'acct:' : '') . $account . '@' . str_replace(['http://', 'https://'], '', $base_url);
+  }
+
+  /**
+   * Send request.
+   *
+   * @param $url
+   * @param $payload
+   *
+   * @return \Psr\Http\Message\ResponseInterface|null
+   * @throws \GuzzleHttp\Exception\GuzzleException
+   */
+  protected function sendRequest($url, $payload) {
+
+    try {
+      $response = $this->httpClient->request('post', $url, ['json' => $payload]);
+    }
+    catch (ClientException $e) {
+      $response = $e->getResponse();
+    }
+    catch (ServerException $e) {
+      $response = $e->getResponse();
+    }
+
+    return $response;
+
   }
 
 }

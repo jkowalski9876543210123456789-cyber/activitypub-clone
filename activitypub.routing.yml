@@ -23,3 +23,12 @@ activitypub.actor.delete:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
+
+activitypub.stream.user:
+  path: '/user/{user}/activitypub-stream'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\ActivityStreamController::stream'
+    _title: 'Stream'
+  requirements:
+    # todo access method?
+    _permission: 'access content'
