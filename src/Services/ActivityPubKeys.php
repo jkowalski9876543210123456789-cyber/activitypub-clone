@@ -4,15 +4,10 @@ namespace Drupal\activitypub\Services;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\File\FileSystemInterface;
+use phpseclib\Crypt\RSA;
 use Psr\Log\LoggerInterface;
 
 class ActivityPubKeys implements ActivityPubKeysInterface {
-
-  const CERT_CONFIG = [
-    "digest_alg" => "sha512",
-    "private_key_bits" => 4096,
-    "private_key_type" => OPENSSL_KEYTYPE_RSA,
-  ];
 
   /**
    * The system theme config object.
@@ -54,7 +49,7 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
    * {@inheritdoc}
    */
   public function getPublicKey($path) {
-    $key_path = rtrim($this->configFactory->get('activitypub.settings')->get('keys_path'), '/') . '/' . $path . '/public.key';
+    $key_path = rtrim($this->configFactory->get('activitypub.settings')->get('keys_path'), '/') . '/' . $path . '/public.pem';
     return file_get_contents($key_path);
   }
 
@@ -64,37 +59,21 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   public function generateKeys($path) {
     $return = FALSE;
 
-    if (!extension_loaded('openssl')) {
-      $this->logger->error('OpenSSL PHP extension is not loaded to generate keys.');
-      return $return;
-    }
-
     try {
 
-      // Generate Resource.
-      $resource = openssl_pkey_new(self::CERT_CONFIG);
-
-      // Get Private Key.
-      openssl_pkey_export($resource, $pkey);
-
-      // Get Public Key.
-      $pubkey = openssl_pkey_get_details($resource);
-
-      $keys = [
-        'private' => $pkey,
-        'public' => $pubkey['key'],
-      ];
+      $rsa = new RSA();
+      $keys = $rsa->createKey(4096);
 
       $dir_path = rtrim($this->configFactory->get('activitypub.settings')->get('keys_path'), '/') . '/' . $path;
       $this->fileSystem->prepareDirectory($dir_path, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
 
-      foreach (['public', 'private'] as $name) {
+      foreach (['public' => 'publickey', 'private' => 'privatekey'] as $filename => $rsakey) {
 
         // Key uri.
-        $key_uri = "$dir_path/$name.key";
+        $key_uri = "$dir_path/$filename.pem";
 
         // Write key content to key file.
-        $this->fileSystem->saveData($keys[$name], $key_uri, FileSystemInterface::EXISTS_REPLACE);
+        $this->fileSystem->saveData($keys[$rsakey], $key_uri, FileSystemInterface::EXISTS_REPLACE);
 
         // Set correct permission to key file.
         $this->fileSystem->chmod($key_uri, 0600);
