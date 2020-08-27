@@ -3,6 +3,7 @@ name: ActivityPub
 description: 'Connect your site with the Fediverse.'
 core_version_requirement: ^8.8 || ^9
 dependencies:
+  - drupal:image
   - webfinger:webfinger
 test_dependencies:
   - webfinger:webfinger

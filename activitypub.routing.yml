@@ -1,3 +1,11 @@
+activitypub.settings:
+  path: '/admin/config/services/activitypub'
+  defaults:
+    _form: '\Drupal\activitypub\Form\ActivityPubSettingsForm'
+    _title: 'ActivityPub'
+  requirements:
+    _permission: 'administer activitypub'
+
 activitypub.inbox:
   path: '/person/{activitypub_actor}/inbox'
   defaults:

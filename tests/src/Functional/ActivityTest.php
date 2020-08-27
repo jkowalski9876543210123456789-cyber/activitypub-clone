@@ -21,11 +21,11 @@ class ActivityTest extends ActivityPubTestBase {
   public function testActivityStorage() {
     $assert_session = $this->assertSession();
 
-    $this->enableActivityPub($assert_session);
+    $this->enableActivityPub($assert_session, TRUE);
     $this->drupalLogout();
 
     $payload = ['type' => 'Create', 'object' => ['type' => 'Note']];
-    $url = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountName])->toString();
+    $url = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString();
     $response = $this->sendRequest($url, $payload);
     self::assertEquals(202, $response->getStatusCode());
 

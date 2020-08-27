@@ -3,7 +3,6 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\activitypub\Services\ActivityPubUtility;
 use Drupal\Core\Controller\ControllerBase;
 use Laminas\Diactoros\Response\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

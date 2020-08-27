@@ -34,23 +34,23 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
-    $edit['activitypub_name'] = $this->accountName;
+    $edit['activitypub_name'] = $this->accountNameOne;
     $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
     $assert_session->responseContains('This username is already taken.');
     $this->drupalLogout();
 
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountName])->toString());
+    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(202);
 
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('activitypub/actor/delete/unknown');
     $assert_session->statusCodeEquals(404);
-    $this->drupalPostForm('activitypub/actor/delete/' . $this->accountName, array(), 'Confirm');
+    $this->drupalPostForm('activitypub/actor/delete/' . $this->accountNameOne, array(), 'Confirm');
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/edit');
     $assert_session->responseNotContains('ActivityPub is enabled.');
     $this->drupalLogout();
 
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountName])->toString());
+    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(404);
   }
 

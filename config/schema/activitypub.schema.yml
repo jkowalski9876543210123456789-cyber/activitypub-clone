@@ -1,0 +1,11 @@
+# schema for activitypub.settings
+activitypub.settings:
+  type: config_object
+  label: 'ActivityPub'
+  mapping:
+    avatar_style:
+      type: string
+      label: 'Avatar style'
+    keys_path:
+      type: string
+      label: 'Path where the public and private keys are stored'

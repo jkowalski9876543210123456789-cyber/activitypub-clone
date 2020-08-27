@@ -31,11 +31,18 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected $httpClient;
 
   /**
-   * The main account name used.
+   * The name for the first account.
    *
    * @var string
    */
-  protected $accountName =  'fediverseaccountname';
+  protected $accountNameOne =  'NameOne';
+
+  /**
+   * The name for the second account.
+   *
+   * @var string
+   */
+  protected $accountNameTwo =  'NameTwo';
 
   /**
    * The default theme to use.
@@ -103,8 +110,9 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * Helper method to activate ActivityPub for authenticated user One.
    *
    * @param $assert_session
+   * @param bool $enable_second_account
    */
-  protected function enableActivityPub($assert_session) {
+  protected function enableActivityPub($assert_session, $enable_second_account = FALSE) {
     $this->drupalLogin($this->authenticatedUserOne);
     $edit = [
       'activitypub_enable' => TRUE,
@@ -113,9 +121,18 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $assert_session->responseContains('Please enter your ActivityPub username.');
     $edit = [
       'activitypub_enable' => TRUE,
-      'activitypub_name' => $this->accountName,
+      'activitypub_name' => $this->accountNameOne,
     ];
     $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/edit', $edit, 'Save');
+
+    if ($enable_second_account) {
+      $this->drupalLogin($this->authenticatedUserTwo);
+      $edit = [
+        'activitypub_enable' => TRUE,
+        'activitypub_name' => $this->accountNameTwo,
+      ];
+      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    }
   }
 
   /**

@@ -24,6 +24,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $actorStorage;
 
   /**
+   * The ActivityPub keys class.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
+   */
+  protected $activityPubKeys;
+
+  /**
    * The request stack.
    *
    * @var \Symfony\Component\HttpFoundation\RequestStack
@@ -36,13 +43,15 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
    *
+   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activityPubKeys
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, RequestStack $request_stack) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->activityPubKeys = $activityPubKeys;
     $this->requestStack = $request_stack;
   }
 
@@ -145,6 +154,10 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->actorStorage->create($values);
       $actor->save();
+
+      if ($actor) {
+        $this->activityPubKeys->generateKeys($actor->getName());
+      }
 
     }
   }

@@ -28,13 +28,13 @@ class WebfingerTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(404);
     $assert_session->responseHeaderContains('Content-Type', 'application/jrd+json; charset=utf-8');
 
-    $resource = $this->getResourceUrl($this->accountName);
+    $resource = $this->getResourceUrl($this->accountNameOne);
     $this->drupalGet('.well-known/webfinger', ['query' => ['resource' => $resource]]);
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(Url::fromRoute('entity.user.canonical', ['user' => $this->authenticatedUserOne->id()], ['absolute' => TRUE])->toString(), $content->aliases[0]);
 
-    $resource = $this->getResourceUrl($this->accountName, FALSE);
+    $resource = $this->getResourceUrl($this->accountNameOne, FALSE);
     $this->drupalGet('.well-known/webfinger', ['query' => ['resource' => $resource]]);
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
