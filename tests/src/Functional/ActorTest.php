@@ -40,7 +40,8 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalLogout();
 
     $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
-    $assert_session->statusCodeEquals(202);
+    // By default we'll get back a 400, that's ok as an assertion :)
+    $assert_session->statusCodeEquals(400);
 
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('activitypub/actor/delete/unknown');

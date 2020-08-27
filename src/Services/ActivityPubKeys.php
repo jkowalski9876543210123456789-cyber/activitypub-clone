@@ -56,6 +56,31 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   /**
    * {@inheritdoc}
    */
+  public function getPrivateKey($path) {
+    $key_path = rtrim($this->configFactory->get('activitypub.settings')->get('keys_path'), '/') . '/' . $path . '/private.pem';
+    return file_get_contents($key_path);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function createSignature($path, $url, $date = NULL) {
+    if (!isset($date)) {
+      $date = gmdate('D, d M Y H:i:s T', time());
+    }
+    $host = \Drupal::request()->getHost();
+
+    $rsa = new RSA();
+    $rsa->loadKey($this->getPrivateKey($path));
+    $plaintext = "(request-target) post $url\nhost: $host\ndate: $date";
+    $rsa->setHash("sha256");
+    $rsa->setSignatureMode(RSA::SIGNATURE_PSS);
+    return $rsa->sign($plaintext);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function generateKeys($path) {
     $return = FALSE;
 

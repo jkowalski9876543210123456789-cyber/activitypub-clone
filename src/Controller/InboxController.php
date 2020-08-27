@@ -2,6 +2,8 @@
 
 namespace Drupal\activitypub\Controller;
 
+use ActivityPhp\Type;
+use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Laminas\Diactoros\Response\JsonResponse;
@@ -16,31 +18,33 @@ class InboxController extends ControllerBase {
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
    * @return \Laminas\Diactoros\Response\JsonResponse $response
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
-   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function inbox(Request $request, ActivitypubActorInterface $activitypub_actor) {
-
+    $status = 400;
     $user = $activitypub_actor->getOwner();
 
-    // Not using the inbox yet as we don't have headers in right now.
-    $payload = json_decode((string)$request->getContent(), true);
+    try {
+      $payload = Util::decodeJson((string)$request->getContent());
 
-    if (isset($payload['object']['type'])) {
-      $type = $payload['object']['type'];
+      // Cast as an ActivityStreams type
+      $activity = Type::create($payload);
 
       /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
       $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
       $values = [
         'uid' => $user->id(),
-        'type' => $type,
+        'type' => $activity->get('type'),
       ];
       $activity = $storage->create($values);
       $activity->save();
+
+      $status = 201;
+    }
+    catch (\Exception $e) {
+      $this->getLogger('activitypub')->notice('Inbox error: @message', ['@message' => $e->getMessage()]);
     }
 
-    return new JsonResponse(NULL, 202);
+    return new JsonResponse(NULL, $status);
   }
 
 }

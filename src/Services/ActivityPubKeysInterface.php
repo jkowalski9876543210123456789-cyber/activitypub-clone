@@ -22,4 +22,24 @@ interface ActivityPubKeysInterface {
    */
   public function getPublicKey($path);
 
+  /**
+   * Get the private key for a path.
+   *
+   * @param $path
+   *
+   * @return string
+   */
+  public function getPrivateKey($path);
+
+  /**
+   * Create a signature.
+   *
+   * @param $path
+   * @param $url
+   * @param null $date
+   *
+   * @return string
+   */
+  public function createSignature($path, $url, $date = NULL);
+
 }

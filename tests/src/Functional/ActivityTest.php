@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
+use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Url;
 
 /**
@@ -24,16 +25,25 @@ class ActivityTest extends ActivityPubTestBase {
     $this->enableActivityPub($assert_session, TRUE);
     $this->drupalLogout();
 
-    $payload = ['type' => 'Create', 'object' => ['type' => 'Note']];
-    $url = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString();
-    $response = $this->sendRequest($url, $payload);
-    self::assertEquals(202, $response->getStatusCode());
+    $actor_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()], ['absolute' => TRUE])->toString();
+
+    $payload = [
+      'type' => 'Follow',
+      '@context' => 'https://www.w3.org/ns/activitystreams',
+      'id' => $actor_href . '/follow/1',
+      'actor' => $actor_href,
+      'object' => Url::fromRoute('activitypub.stream.user', ['user' => $this->accountNameOne], ['absolute' => TRUE])->toString(),
+    ];
+    $inbox = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString();
+    $response = $this->sendRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
+    print_r($response->getBody()->getContents());
+    self::assertEquals(201, $response->getStatusCode());
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
     $activity = $storage->load(1);
-    self::assertEquals("Note", $activity->getType());
+    self::assertEquals("Follow", $activity->getType());
   }
 
 }
