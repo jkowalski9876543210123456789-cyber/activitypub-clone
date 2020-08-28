@@ -10,8 +10,6 @@ use Drush\Commands\DrushCommands;
  */
 class ActivityPubCommands extends DrushCommands {
 
-  use ActivityPubUtility;
-
   /**
    * Get info about a name via WebFinger.
    *
@@ -23,7 +21,9 @@ class ActivityPubCommands extends DrushCommands {
    * @command activitypub:webfinger-info
    */
   public function getWebfingerInfo($handle, $debug = 1) {
-    $server = $this->getServer(['instance' => ['debug' => (bool) $debug]]);
+    /** @var \Drupal\activitypub\Services\ActivityPubUtilityInterface $utility */
+    $utility = \Drupal::service('activitypub.utility');
+    $server = $utility->getServer(['instance' => ['debug' => (bool) $debug]]);
 
     // Get a WebFinger instance
     $webfinger = $server->actor($handle)->webfinger();

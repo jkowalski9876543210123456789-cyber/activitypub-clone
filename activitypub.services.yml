@@ -1,7 +1,7 @@
 services:
   activitypub.form_alter:
     class: Drupal\activitypub\Services\ActivityPubFormAlter
-    arguments: ['@entity_type.manager', '@activitypub.keys', '@request_stack']
+    arguments: ['@entity_type.manager', '@activitypub.keys', '@activitypub.utility']
   activitypub_actor:
     class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
     arguments: ['@entity_type.manager']
@@ -11,9 +11,12 @@ services:
   activitypub.keys:
     class: Drupal\activitypub\Services\ActivityPubKeys
     arguments: ['@config.factory', '@file_system', '@logger.channel.activitypub']
+  activitypub.utility:
+    class: Drupal\activitypub\Services\ActivityPubUtility
+    arguments: ['@entity_type.manager', '@request_stack', '@config.factory']
   activitypub.webfinger_subscriber:
     class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
-    arguments: ['@config.factory', '@entity_type.manager', '@logger.channel.activitypub']
+    arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub']
     tags:
       - { name: 'event_subscriber' }
   logger.channel.activitypub:

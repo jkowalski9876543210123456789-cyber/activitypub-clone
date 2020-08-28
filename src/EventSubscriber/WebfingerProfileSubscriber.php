@@ -2,11 +2,9 @@
 
 namespace Drupal\activitypub\EventSubscriber;
 
-use Drupal\activitypub\Services\ActivityPubUtility;
-use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\user\UserInterface;
 use Drupal\webfinger\JsonRdLink;
 use Drupal\webfinger\WebfingerEvents;
@@ -19,15 +17,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * Webfinger subscriber.
  */
 class WebfingerProfileSubscriber implements EventSubscriberInterface {
-
-  use ActivityPubUtility;
-
-  /**
-   * The config factory object.
-   *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
-   */
-  protected $configFactory;
 
   /**
    * The user storage.
@@ -51,16 +40,17 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $logger;
 
   /**
-   * The image style storage.
+   * The ActivityPub Utility service
    *
-   * @var \Drupal\image\ImageStyleStorageInterface
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
    */
-  protected $imageStyleStorage;
+  protected $activityPubUtility;
 
   /**
    * Constructs a \Drupal\webfinger\EventSubscriber\WebfingerProfileSubscriber instance.
    *
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   *   The Activitypub utility service.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager service.
    * @param \Psr\Log\LoggerInterface $logger
@@ -69,11 +59,10 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(ConfigFactoryInterface $config_factory, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger) {
-    $this->configFactory = $config_factory;
+  public function __construct(ActivityPubUtilityInterface $activityPubUtility, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger) {
+    $this->activityPubUtility = $activityPubUtility;
     $this->userStorage = $entity_type_manager->getStorage('user');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
-    $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->logger = $logger;
   }
 
@@ -117,7 +106,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         ->setHref($account_href . '/activitypub-stream');
       $json_rd->addLink($link);
 
-      if ($image_style_url = $this->getActivityPubUserAvatar($user, $this->configFactory->get('activitypub.settings'))) {
+      if ($image_style_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
         $link = new JsonRdLink();
         $link->setRel('http://webfinger.net/rel/avatar')
           ->setHref($image_style_url);

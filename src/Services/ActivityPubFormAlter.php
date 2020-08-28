@@ -13,7 +13,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
-  use ActivityPubUtility;
   use StringTranslationTrait;
 
   /**
@@ -24,35 +23,35 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $actorStorage;
 
   /**
-   * The ActivityPub keys class.
+   * The ActivityPub keys service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
    */
   protected $activityPubKeys;
 
   /**
-   * The request stack.
+   * The ActivityPub utility service.
    *
-   * @var \Symfony\Component\HttpFoundation\RequestStack
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
    */
-  protected $requestStack;
+  protected $activityPubUtility;
 
   /**
    * Constructs a new ActivityPubFormAlter.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   *
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activityPubKeys
-   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
-   *
+   *   The ActivityPub keys service.
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   *   The ActivityPub utility service.
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, RequestStack $request_stack) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityPubKeys = $activityPubKeys;
-    $this->requestStack = $request_stack;
+    $this->activityPubUtility = $activityPubUtility;
   }
 
   /**
@@ -75,7 +74,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#markup' => '<p>' . $this->t('ActivityPub is enabled.') . '</p>',
       ];
       $form['activitypub']['name'] = [
-        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Friendica search.', ['@name' => $this->getActivityPubName($actor, $this->requestStack)]) . '</p>',
+        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Friendica search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
       ];
       $form['activitypub']['delete'] = [
         '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['activitypub_actor' => $actor->getName()]))->toString() . '</p>',

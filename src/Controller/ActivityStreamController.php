@@ -3,7 +3,7 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
-use Drupal\activitypub\Services\ActivityPubUtility;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\user\UserInterface;
@@ -11,33 +11,31 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class ActivityStreamController extends ControllerBase {
 
-  use ActivityPubUtility;
-
   /**
-   * The ActivityPub keys service
+   * The ActivityPub keys service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
    */
   protected $activityPubKeys;
 
   /**
-   * The image style storage.
+   * The ActivityPub utility service.
    *
-   * @var \Drupal\image\ImageStyleStorageInterface
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
    */
-  protected $imageStyleStorage;
+  protected $activityPubUtility;
 
   /**
    * ActivityStreamController constructor.
    *
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activityPubKeys
-   *
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   *   The ActivityPub keys service.
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   *   The ActivityPub utility service.
    */
-  public function __construct(ActivityPubKeysInterface $activityPubKeys = NULL) {
+  public function __construct(ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility) {
     $this->activityPubKeys = $activityPubKeys;
-    $this->imageStyleStorage = $this->entityTypeManager()->getStorage('image_style');
+    $this->activityPubUtility = $activityPubUtility;
   }
 
   /**
@@ -45,7 +43,8 @@ class ActivityStreamController extends ControllerBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('activitypub.keys')
+      $container->get('activitypub.keys'),
+      $container->get('activitypub.utility')
     );
   }
 
@@ -70,15 +69,14 @@ class ActivityStreamController extends ControllerBase {
       '@context' => 'https://www.w3.org/ns/activitystreams',
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
-      'id' => $this->getActivityPubURL($actor, \Drupal::requestStack()),
+      'id' => $this->activityPubUtility->getActivityPubURL($actor),
       'publicKey' => [
         'id' => $actor->getName(),
         'publicKeyPem' => $this->activityPubKeys->getPublicKey($actor->getName()),
       ],
     ];
 
-    $config = $this->config('activitypub.settings');
-    $image_url = $this->getActivityPubUserAvatar($user, $config);
+    $image_url = $this->activityPubUtility->getActivityPubUserAvatar($user);
     if (!empty($image_url)) {
       $image = [
         'type' => 'Image',
