@@ -1,2 +1,3 @@
 avatar_style: 'thumbnail'
+avatar_user_field: 'user_picture'
 keys_path: 'private://activitypub/keys'

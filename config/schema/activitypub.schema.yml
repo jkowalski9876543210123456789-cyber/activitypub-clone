@@ -6,6 +6,9 @@ activitypub.settings:
     avatar_style:
       type: string
       label: 'Avatar style'
+    avatar_user_field:
+      type: string
+      label: 'Avatar user field'
     keys_path:
       type: string
       label: 'Path where the public and private keys are stored'

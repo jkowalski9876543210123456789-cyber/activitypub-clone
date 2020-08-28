@@ -13,7 +13,7 @@ services:
     arguments: ['@config.factory', '@file_system', '@logger.channel.activitypub']
   activitypub.webfinger_subscriber:
     class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
-    arguments: ['@current_user', '@entity_type.manager', '@logger.channel.activitypub']
+    arguments: ['@config.factory', '@entity_type.manager', '@logger.channel.activitypub']
     tags:
       - { name: 'event_subscriber' }
   logger.channel.activitypub:

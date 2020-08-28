@@ -21,12 +21,23 @@ class ActivityStreamController extends ControllerBase {
   protected $activityPubKeys;
 
   /**
+   * The image style storage.
+   *
+   * @var \Drupal\image\ImageStyleStorageInterface
+   */
+  protected $imageStyleStorage;
+
+  /**
    * ActivityStreamController constructor.
    *
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activityPubKeys
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function __construct(ActivityPubKeysInterface $activityPubKeys = NULL) {
     $this->activityPubKeys = $activityPubKeys;
+    $this->imageStyleStorage = $this->entityTypeManager()->getStorage('image_style');
   }
 
   /**
@@ -65,6 +76,19 @@ class ActivityStreamController extends ControllerBase {
         'publicKeyPem' => $this->activityPubKeys->getPublicKey($actor->getName()),
       ],
     ];
+
+    $config = $this->config('activitypub.settings');
+    $image_url = $this->getActivityPubUserAvatar($user, $config);
+    if (!empty($image_url)) {
+      $image = [
+        'type' => 'Image',
+        'name' => $user->getAccountName(),
+        'url' => $image_url,
+      ];
+      $data['image'] = [(object) $image];
+      $data['icon'] = [(object) $image];
+    }
+
     // TODO cache metadata
     $response = new CacheableJsonResponse($data);
     $response->headers->set('Content-Type', 'application/activity+json; charset=utf-8');

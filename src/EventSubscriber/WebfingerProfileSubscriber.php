@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\EventSubscriber;
 
 use Drupal\activitypub\Services\ActivityPubUtility;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Session\AccountInterface;
@@ -19,12 +20,14 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class WebfingerProfileSubscriber implements EventSubscriberInterface {
 
+  use ActivityPubUtility;
+
   /**
-   * The current user.
+   * The config factory object.
    *
-   * @var \Drupal\Core\Session\AccountInterface
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
    */
-  protected $account;
+  protected $configFactory;
 
   /**
    * The user storage.
@@ -48,19 +51,29 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $logger;
 
   /**
+   * The image style storage.
+   *
+   * @var \Drupal\image\ImageStyleStorageInterface
+   */
+  protected $imageStyleStorage;
+
+  /**
    * Constructs a \Drupal\webfinger\EventSubscriber\WebfingerProfileSubscriber instance.
    *
-   * @param \Drupal\Core\Session\AccountInterface $account
-   *   The current user.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager service.
    * @param \Psr\Log\LoggerInterface $logger
    *   A logger instance.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(AccountInterface $account, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger) {
-    $this->account = $account;
+  public function __construct(ConfigFactoryInterface $config_factory, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger) {
+    $this->configFactory = $config_factory;
     $this->userStorage = $entity_type_manager->getStorage('user');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->logger = $logger;
   }
 
@@ -83,29 +96,34 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
       $json_rd->setSubject($subject);
     }
 
+    // TODO the library only finds one link, even though the response is fine.
     // Determine if there is a user account path for a requested name.
     if (isset($params[WebfingerParameters::ACCOUNT_KEY_NAME]) && ($actor = $this->getActor($params[WebfingerParameters::ACCOUNT_KEY_NAME])) && ($user = $this->getUserByUid($actor->getOwnerId()))) {
-      $response_cacheability->addCacheContexts(['user']);
-      if ($user->access('view', $this->account)) {
-        $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
-        $response_cacheability->addCacheableDependency($url);
-        $account_href = $url->getGeneratedUrl();
-        $json_rd->addAlias($account_href);
-        $link = new JsonRdLink();
-        $link->setRel('http://webfinger.net/rel/profile-page')
-          ->setType('text/html')
-          ->setHref($account_href);
-        $json_rd->addLink($link);
 
+      $response_cacheability->addCacheContexts(['user']);
+      $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
+      $response_cacheability->addCacheableDependency($url);
+      $account_href = $url->getGeneratedUrl();
+      $json_rd->addAlias($account_href);
+      $link = new JsonRdLink();
+      $link->setRel('http://webfinger.net/rel/profile-page')
+        ->setType('text/html')
+        ->setHref($account_href);
+      $json_rd->addLink($link);
+
+      $link = new JsonRdLink();
+      $link->setRel('self')
+        ->setType('application/activity+json')
+        ->setHref($account_href . '/activitypub-stream');
+      $json_rd->addLink($link);
+
+      if ($image_style_url = $this->getActivityPubUserAvatar($user, $this->configFactory->get('activitypub.settings'))) {
         $link = new JsonRdLink();
-        $link->setRel('self')
-          ->setType('application/activity+json')
-          ->setHref($account_href . '/activitypub-stream');
+        $link->setRel('http://webfinger.net/rel/avatar')
+          ->setHref($image_style_url);
         $json_rd->addLink($link);
       }
-      else {
-        $this->logger->notice('Access denied for requested account "%name".', ['%name' => $params[WebfingerParameters::ACCOUNT_KEY_NAME]]);
-      }
+
     }
   }
 

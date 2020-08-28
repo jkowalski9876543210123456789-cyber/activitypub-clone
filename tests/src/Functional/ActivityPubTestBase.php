@@ -89,10 +89,6 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected function setUp() {
     parent::setUp();
 
-    /** @var \Drupal\user\RoleInterface $role */
-    $role = Role::load(RoleInterface::ANONYMOUS_ID);
-    $this->grantPermissions($role, ['access user profiles']);
-
     try {
       $this->adminUser = $this->createUser([], 'administrator', TRUE);
     } catch (EntityStorageException $ignored) {}
