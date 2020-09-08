@@ -43,4 +43,11 @@ interface ActivityPubUtilityInterface {
    */
   public function getServer(array $config = []);
 
+  /**
+   * Alter the nodeinfo data.
+   *
+   * @param array $data
+   */
+  public function alterNodeInfo(array &$data);
+
 }

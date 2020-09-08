@@ -20,6 +20,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected static $modules = [
     'activitypub',
     'webfinger',
+    'nodeinfo',
     'block',
     'node',
     'user',

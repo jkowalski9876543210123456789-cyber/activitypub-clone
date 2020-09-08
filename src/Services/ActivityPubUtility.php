@@ -94,4 +94,14 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     return new Server($config);
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function alterNodeInfo(array &$data) {
+    $data['protocols'] = ['activitypub'];
+    $data['usage']['users']['total'] = 2;
+    $data['usage']['localPosts'] = 2;
+
+  }
+
 }

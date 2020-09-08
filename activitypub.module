@@ -34,3 +34,10 @@ function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state
     \Drupal::service('activitypub.form_alter')->addActivityPubFormElement($form, $form_state, $account, 'person');
   }
 }
+
+/**
+ * Implements hook_nodeinfo_alter().
+ */
+function activitypub_nodeinfo_alter(&$data) {
+  \Drupal::service('activitypub.utility')->alterNodeInfo($data);
+}
