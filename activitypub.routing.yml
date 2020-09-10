@@ -12,6 +12,20 @@ activitypub.inbox:
     _controller: '\Drupal\activitypub\Controller\InboxController::inbox'
     _title: 'Inbox'
   requirements:
+    # todo restrict to post?
+    # todo access method?
+    _permission: 'access content'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
+activitypub.outbox:
+  path: '/person/{activitypub_actor}/outbox'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\OutboxController::outbox'
+    _title: 'Outbox'
+  requirements:
     # todo access method?
     _permission: 'access content'
   options:

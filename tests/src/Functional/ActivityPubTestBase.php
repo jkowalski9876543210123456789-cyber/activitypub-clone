@@ -148,7 +148,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
-   * Send request.
+   * Send inbox request.
    *
    * @param $url
    * @param $payload
@@ -156,9 +156,12 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @param \Drupal\user\UserInterface $target
    *
    * @return \Psr\Http\Message\ResponseInterface|null
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \GuzzleHttp\Exception\GuzzleException
    */
-  protected function sendRequest($url, $payload, UserInterface $actor, UserInterface $target) {
+  protected function sendInboxRequest($url, $payload, UserInterface $actor, UserInterface $target) {
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_actor');

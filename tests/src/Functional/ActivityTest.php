@@ -35,8 +35,7 @@ class ActivityTest extends ActivityPubTestBase {
       'object' => Url::fromRoute('activitypub.stream.user', ['user' => $this->accountNameOne], ['absolute' => TRUE])->toString(),
     ];
     $inbox = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString();
-    $response = $this->sendRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
-    print_r($response->getBody()->getContents());
+    $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
     self::assertEquals(201, $response->getStatusCode());
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */

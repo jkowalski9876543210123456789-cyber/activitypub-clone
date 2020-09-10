@@ -6,7 +6,7 @@ use ActivityPhp\Type;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Controller\ControllerBase;
-use Laminas\Diactoros\Response\JsonResponse;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 class InboxController extends ControllerBase {
@@ -17,7 +17,7 @@ class InboxController extends ControllerBase {
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
-   * @return \Laminas\Diactoros\Response\JsonResponse $response
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
   public function inbox(Request $request, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;

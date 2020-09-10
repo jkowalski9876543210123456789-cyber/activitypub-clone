@@ -6,8 +6,10 @@ use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class ActivityStreamController extends ControllerBase {
 
@@ -53,7 +55,7 @@ class ActivityStreamController extends ControllerBase {
    *
    * @param \Drupal\user\UserInterface $user
    *
-   * @return \Drupal\Core\Cache\CacheableJsonResponse
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
@@ -66,10 +68,13 @@ class ActivityStreamController extends ControllerBase {
 
     $data = [
       'type' => 'Person',
-      '@context' => 'https://www.w3.org/ns/activitystreams',
+      // TODO array or single string fine?
+      '@context' => ['https://www.w3.org/ns/activitystreams'],
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
       'id' => $this->activityPubUtility->getActivityPubURL($actor),
+      'inbox' => Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(),
+      'outbox' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(),
       'publicKey' => [
         'id' => $actor->getName(),
         'publicKeyPem' => $this->activityPubKeys->getPublicKey($actor->getName()),
@@ -87,8 +92,8 @@ class ActivityStreamController extends ControllerBase {
       $data['icon'] = [(object) $image];
     }
 
-    // TODO cache metadata
-    $response = new CacheableJsonResponse($data);
+    // TODO cache metadata and cacheable response
+    $response = new JsonResponse($data);
     $response->headers->set('Content-Type', 'application/activity+json; charset=utf-8');
     return $response;
   }

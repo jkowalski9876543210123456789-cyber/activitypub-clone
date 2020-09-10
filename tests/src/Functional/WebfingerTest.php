@@ -14,7 +14,6 @@ class WebfingerTest extends ActivityPubTestBase {
   /**
    * Test webfinger response.
    *
-   * @noinspection PhpComposerExtensionStubsInspection
    * @throws \Behat\Mink\Exception\ExpectationException
    */
   public function testWebfingerResponse() {
