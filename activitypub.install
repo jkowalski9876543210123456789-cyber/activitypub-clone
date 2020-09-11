@@ -9,7 +9,7 @@ function activitypub_requirements($phase) {
   $requirements = [];
 
   if ($phase == 'runtime') {
-    $directory = \Drupal::config('activitypub.settings')->get('keys_path');
+    $directory = activitypub_keys_path();
     if (\Drupal::hasService('stream_wrapper.private') && !is_dir($directory)) {
       \Drupal::service('file_system')->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
     }

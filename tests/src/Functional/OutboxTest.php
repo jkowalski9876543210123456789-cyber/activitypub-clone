@@ -15,7 +15,6 @@ class OutboxTest extends ActivityPubTestBase {
   /**
    * Test outbox responses.
    *
-   * @throws \GuzzleHttp\Exception\GuzzleException
    * @throws \Behat\Mink\Exception\ExpectationException
    */
   public function testOutboxResponse() {

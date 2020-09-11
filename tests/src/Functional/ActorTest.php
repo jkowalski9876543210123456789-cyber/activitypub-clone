@@ -18,6 +18,7 @@ class ActorTest extends ActivityPubTestBase {
    */
   public function testOptInAndOptOut() {
     $assert_session = $this->assertSession();
+    $page = $this->getSession()->getPage();
 
     $this->enableActivityPub($assert_session);
     $assert_session->responseContains('ActivityPub is enabled.');
@@ -42,6 +43,11 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
     // By default we'll get back a 400, that's ok as an assertion :)
     $assert_session->statusCodeEquals(400);
+
+    $this->drupalGet(Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()])->toString());
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertTrue(strpos($content->image[0]->url, 'assets/avatar.png') !== FALSE);
 
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('activitypub/actor/delete/unknown');

@@ -10,7 +10,7 @@ services:
     lazy: true
   activitypub.keys:
     class: Drupal\activitypub\Services\ActivityPubKeys
-    arguments: ['@config.factory', '@file_system', '@logger.channel.activitypub']
+    arguments: ['@file_system', '@logger.channel.activitypub']
   activitypub.utility:
     class: Drupal\activitypub\Services\ActivityPubUtility
     arguments: ['@entity_type.manager', '@request_stack', '@config.factory']

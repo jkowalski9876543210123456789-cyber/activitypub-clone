@@ -75,10 +75,10 @@ class ActivityPubSettingsForm extends ConfigFormBase {
 
     $config = $this->config('activitypub.settings');
 
-    $form['avatar_style'] = [
+    $form['avatar_user_style'] = [
       '#title' => $this->t('Avatar image style'),
       '#description' => $this->t('This image style will be used for the avatar for local and remote users.'),
-      '#default_value' => $config->get('avatar_style'),
+      '#default_value' => $config->get('avatar_user_style'),
       '#type' => 'select',
       '#options' => image_style_options(FALSE),
     ];
@@ -108,7 +108,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $this->config('activitypub.settings')
-      ->set('avatar_style', $form_state->getValue('avatar_style'))
+      ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
       ->save();
     parent::submitForm($form, $form_state);

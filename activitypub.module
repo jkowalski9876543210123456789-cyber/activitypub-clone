@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Site\Settings;
 
 /**
  * Implements hook_entity_extra_field_info().
@@ -26,6 +27,9 @@ function activitypub_entity_extra_field_info() {
  * Implements hook_form_FORM_ID_alter().
  *
  * Add the ActivityPub form element to the user edit page.
+ *
+ * @param $form
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
  */
 function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state) {
   /** @var \Drupal\user\UserInterface $account */
@@ -37,7 +41,27 @@ function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state
 
 /**
  * Implements hook_nodeinfo_alter().
+ *
+ * @param $data
  */
 function activitypub_nodeinfo_alter(&$data) {
   \Drupal::service('activitypub.utility')->alterNodeInfo($data);
+}
+
+/**
+ * Returns the path where the keys are stored.
+ *
+ * @return mixed|null
+ */
+function activitypub_keys_path() {
+  return Settings::get('activitypub_keys_path', 'private://activitypub/keys');
+}
+
+/**
+ * Returns the default avatar path.
+ *
+ * @return mixed|null
+ */
+function activitypub_default_avatar_path() {
+  return Settings::get('activitypub_default_avatar_path', 'assets/avatar.png');
 }

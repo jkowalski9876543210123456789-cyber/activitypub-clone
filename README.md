@@ -3,9 +3,16 @@
 ## Public and Private keys
 
 Public and private keys are saved in private://activitypub/keys.
-The default path can be overridden in settings.php via config:
+The default path can be overridden in settings.php via settings:
 
 ```
-$config['activitypub.settings']['keys_path'] = '/your/path/';
+$settings['activitypub_keys_path'] = '/your/path/';
 ```
 
+## Default avatar
+
+The default avatar path can be overridden in settings.php via settings:
+
+```
+$settings['activitypub_default_avatar_path'] = '/default/image.png';
+```

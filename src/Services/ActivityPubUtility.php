@@ -70,17 +70,22 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * @return string
    */
   public function getActivityPubUserAvatar(UserInterface $user) {
-    $image_url = '';
-
     $config = $this->configFactory->get('activitypub.settings');
     $avatar_user_field = $config->get('avatar_user_field');
     /** @var \Drupal\file\FileInterface $image */
     if (!empty($avatar_user_field) && $user->hasField($avatar_user_field) && ($image = $user->get($avatar_user_field)->entity)) {
 
       /** @var \Drupal\image\ImageStyleInterface $image_style */
-      $image_style = $this->imageStyleStorage->load($config->get('avatar_style'));
+      $image_style = $this->imageStyleStorage->load($config->get('avatar_user_style'));
       $image_url = $image_style->buildUrl($image->getFileUri());
 
+    }
+    else {
+      $avatar_path = activitypub_default_avatar_path();
+      if ($avatar_path == 'assets/avatar.png') {
+        $avatar_path = drupal_get_path('module', 'activitypub') . '/' . $avatar_path;
+      }
+      $image_url = file_create_url($avatar_path);
     }
 
     return $image_url;
