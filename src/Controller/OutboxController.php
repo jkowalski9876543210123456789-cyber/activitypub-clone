@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 class OutboxController extends ControllerBase {
 
   /**
-   * Outbox controller.
+   * Outbox callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
@@ -51,7 +51,7 @@ class OutboxController extends ControllerBase {
   protected function getCollectionInfo(ActivitypubActorInterface $activitypub_actor) {
     return [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
-      'type' => 'Collection',
+      'type' => 'OrderedCollection',
       'id' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'first' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
       'totalItems' => 0,

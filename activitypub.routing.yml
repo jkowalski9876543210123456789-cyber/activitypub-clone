@@ -20,6 +20,34 @@ activitypub.inbox:
       activitypub_actor:
         type: 'activitypub_actor'
 
+activitypub.followers:
+  path: '/person/{activitypub_actor}/followers'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\FollowController::followers'
+    _title: 'Followers'
+  requirements:
+    # todo restrict to get?
+    # todo access method?
+    _permission: 'access content'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
+activitypub.following:
+  path: '/person/{activitypub_actor}/following'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\FollowController::following'
+    _title: 'Following'
+  requirements:
+    # todo restrict to get?
+    # todo access method?
+    _permission: 'access content'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
 activitypub.outbox:
   path: '/person/{activitypub_actor}/outbox'
   defaults:

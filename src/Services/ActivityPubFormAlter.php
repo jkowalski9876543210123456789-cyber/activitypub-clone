@@ -74,7 +74,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#markup' => '<p>' . $this->t('ActivityPub is enabled.') . '</p>',
       ];
       $form['activitypub']['name'] = [
-        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Friendica search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
+        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
       ];
       $form['activitypub']['delete'] = [
         '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['activitypub_actor' => $actor->getName()]))->toString() . '</p>',

@@ -69,12 +69,36 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getActor() {
+    return $this->get('actor')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getTarget() {
+    return $this->get('target')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
     $fields = parent::baseFieldDefinitions($entity_type);
     $fields += static::ownerBaseFieldDefinitions($entity_type);
 
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
+      ->setRequired(TRUE)
+      ->setSetting('max_length', 255);
+
+    $fields['actor'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Actor'))
+      ->setRequired(TRUE)
+      ->setSetting('max_length', 255);
+
+    $fields['target'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Target'))
       ->setRequired(TRUE)
       ->setSetting('max_length', 255);
 

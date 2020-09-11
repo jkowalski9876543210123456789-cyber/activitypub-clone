@@ -51,7 +51,7 @@ class ActivityStreamController extends ControllerBase {
   }
 
   /**
-   * Returns the Activity Stream information for a user.
+   * AP info callback.
    *
    * @param \Drupal\user\UserInterface $user
    *

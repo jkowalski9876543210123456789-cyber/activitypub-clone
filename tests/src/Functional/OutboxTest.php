@@ -29,7 +29,7 @@ class OutboxTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(200);
 
     $content = json_decode($page->getContent());
-    self::assertEquals("Collection", $content->type);
+    self::assertEquals("OrderedCollection", $content->type);
     $first_page = $content->first;
     $this->drupalGet($content->first);
     $assert_session->statusCodeEquals(200);

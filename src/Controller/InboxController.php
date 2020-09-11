@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 class InboxController extends ControllerBase {
 
   /**
-   * Inbox controller.
+   * Inbox callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
@@ -34,6 +34,8 @@ class InboxController extends ControllerBase {
       $values = [
         'uid' => $user->id(),
         'type' => $activity->get('type'),
+        'actor' => $activity->get('actor'),
+        'target' => $activity->get('object'),
       ];
       $activity = $storage->create($values);
       $activity->save();

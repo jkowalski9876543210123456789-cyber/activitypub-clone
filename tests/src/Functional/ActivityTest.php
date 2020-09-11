@@ -2,7 +2,6 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
-use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Url;
 
 /**
@@ -13,28 +12,31 @@ use Drupal\Core\Url;
 class ActivityTest extends ActivityPubTestBase {
 
   /**
-   * Test activity response.
+   * Test activity request.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \GuzzleHttp\Exception\GuzzleException
+   * @throws \Behat\Mink\Exception\ExpectationException
    */
   public function testActivityStorage() {
     $assert_session = $this->assertSession();
+    $page = $this->getSession()->getPage();
 
     $this->enableActivityPub($assert_session, TRUE);
     $this->drupalLogout();
 
     $actor_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()], ['absolute' => TRUE])->toString();
+    $follow_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserTwo->id()], ['absolute' => TRUE])->toString();
 
     $payload = [
       'type' => 'Follow',
       '@context' => 'https://www.w3.org/ns/activitystreams',
       'id' => $actor_href . '/follow/1',
       'actor' => $actor_href,
-      'object' => Url::fromRoute('activitypub.stream.user', ['user' => $this->accountNameOne], ['absolute' => TRUE])->toString(),
+      'object' => $follow_href,
     ];
-    $inbox = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString();
+    $inbox = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameTwo])->toString();
     $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
     self::assertEquals(201, $response->getStatusCode());
 
@@ -43,6 +45,44 @@ class ActivityTest extends ActivityPubTestBase {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
     $activity = $storage->load(1);
     self::assertEquals("Follow", $activity->getType());
+    self::assertEquals($actor_href, $activity->getActor());
+    self::assertEquals($follow_href, $activity->getTarget());
+
+    // Get followers of account 1.
+    $this->drupalGet('person/' . $this->accountNameOne . '/followers');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(0, $content->totalItems);
+
+    // Get following of account 1.
+    $this->drupalGet('person/' . $this->accountNameOne . '/following');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(1, $content->totalItems);
+
+    // Get following of account 1.
+    $this->drupalGet('person/' . $this->accountNameOne . '/following', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($content->orderedItems[0], $follow_href);
+
+    // Get followers of account 2.
+    $this->drupalGet('person/' . $this->accountNameTwo . '/followers');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(1, $content->totalItems);
+
+    // Get following of account 2.
+    $this->drupalGet('person/' . $this->accountNameTwo . '/following');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(0, $content->totalItems);
+
+    // Get following of account 2.
+    $this->drupalGet('person/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($content->orderedItems[0], $actor_href);
   }
 
 }

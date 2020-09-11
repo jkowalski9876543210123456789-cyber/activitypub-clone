@@ -10,6 +10,9 @@ use Drupal\user\EntityOwnerInterface;
  */
 interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface {
 
+  const FOLLOWERS = 'followers';
+  const FOLLOWING = 'following';
+
   /**
    * Returns whether the activity is enabled or not.
    *
@@ -23,5 +26,19 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * @return string
    */
   public function getType();
+
+  /**
+   * Returns the Activity actor.
+   *
+   * @return string
+   */
+  public function getActor();
+
+  /**
+   * Returns the Activity target.
+   *
+   * @return string
+   */
+  public function getTarget();
 
 }

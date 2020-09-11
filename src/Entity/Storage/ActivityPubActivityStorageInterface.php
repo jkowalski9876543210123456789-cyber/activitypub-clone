@@ -9,4 +9,13 @@ use Drupal\Core\Entity\ContentEntityStorageInterface;
  */
 interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterface {
 
+  /**
+   * Get activity count.
+   *
+   * @param array $conditions
+   *
+   * @return int
+   */
+  public function getActivityCount($conditions = []);
+
 }
