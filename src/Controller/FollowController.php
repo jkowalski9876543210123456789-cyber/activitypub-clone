@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 class FollowController extends ControllerBase {
 
   /**
-   * Followers controller.
+   * Followers routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
@@ -24,7 +24,7 @@ class FollowController extends ControllerBase {
   }
 
   /**
-   * Following controller.
+   * Following routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor

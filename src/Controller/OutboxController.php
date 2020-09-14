@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 class OutboxController extends ControllerBase {
 
   /**
-   * Outbox callback.
+   * Outbox routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor

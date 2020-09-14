@@ -82,3 +82,11 @@ activitypub.stream.user:
   requirements:
     # todo access method?
     _permission: 'access content'
+
+activitypub.host.meta:
+  path: '/.well-known/host-meta'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\WellKnownController::hostMeta'
+    _title: 'Host meta'
+  requirements:
+    _permission: 'access content'

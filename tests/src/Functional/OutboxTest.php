@@ -2,7 +2,6 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
-use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Url;
 
 /**

@@ -9,7 +9,6 @@ use Drupal\Core\Link;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\user\EntityOwnerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 

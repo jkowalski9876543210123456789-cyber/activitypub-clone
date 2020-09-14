@@ -4,7 +4,6 @@ namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
-use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
@@ -51,7 +50,7 @@ class ActivityStreamController extends ControllerBase {
   }
 
   /**
-   * AP info callback.
+   * AP info routing callback.
    *
    * @param \Drupal\user\UserInterface $user
    *

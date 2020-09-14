@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 class InboxController extends ControllerBase {
 
   /**
-   * Inbox callback.
+   * Inbox routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor

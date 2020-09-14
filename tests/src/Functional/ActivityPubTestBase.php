@@ -5,12 +5,9 @@ namespace Drupal\Tests\activitypub\Functional;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
-use Drupal\user\Entity\Role;
-use Drupal\user\RoleInterface;
 use Drupal\user\UserInterface;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ServerException;
-use phpseclib\Crypt\RSA;
 
 abstract class ActivityPubTestBase extends BrowserTestBase {
 
