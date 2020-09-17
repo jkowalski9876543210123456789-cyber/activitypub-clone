@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Commands;
 
-use Drupal\activitypub\Services\ActivityPubUtility;
 use Drush\Commands\DrushCommands;
 
 /**

@@ -1,10 +1,12 @@
-administer activitypub:
-  title: 'Administer ActivityPub'
+administer activitypub object mapping:
+  title: 'Administer ActivityPub object mapping'
+
+administer activitypub settings:
+  title: 'Administer ActivityPub settings'
   description: ''
-  restrict access: true
 
 access activitypub actor overview:
   title: 'Access activitypub actor overview page'
 
-allow users to configure activitypub:
+allow users to enable activitypub:
   title: 'Allow users to enable ActivityPub for their account'

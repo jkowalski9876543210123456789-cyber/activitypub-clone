@@ -1,0 +1,17 @@
+<?php
+
+namespace Drupal\activitypub\Plugin\activitypub\object;
+
+use Drupal\activitypub\Services\Object\ObjectPluginBase;
+
+/**
+ * The ActivityPub core types.
+ *
+ * @ActivityPubObject(
+ *   id = "activitypub_core_types",
+ *   label = @Translation("ActivityPub core types")
+ * )
+ */
+class CoreTypes extends ObjectPluginBase {
+
+}

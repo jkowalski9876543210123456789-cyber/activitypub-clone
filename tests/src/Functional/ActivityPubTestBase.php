@@ -78,7 +78,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @var array
    */
   protected $authenticatedUserPermissions = [
-    'allow users to configure activitypub',
+    'allow users to enable activitypub',
   ];
 
   /**

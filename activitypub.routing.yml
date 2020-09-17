@@ -1,10 +1,42 @@
+entity.activitypub_object_mapping.collection:
+  path: '/admin/config/services/activitypub/activitypub-object-mapping'
+  defaults:
+    _entity_list: 'activitypub_object_mapping'
+    _title: 'ActivityPub object mapping'
+  requirements:
+    _permission: 'administer activitypub object mapping'
+
+entity.activitypub_object_mapping.add_form:
+  path: '/admin/config/services/activitypub/activitypub-object-mapping/add'
+  defaults:
+    _entity_form: 'activitypub_object_mapping.add'
+    _title: 'Add an ActivityPub object mapping'
+  requirements:
+    _permission: 'administer activitypub object mapping'
+
+entity.activitypub_object_mapping.edit_form:
+  path: '/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}'
+  defaults:
+    _entity_form: 'activitypub_object_mapping.edit'
+    _title: 'Edit an ActivityPub object mapping'
+  requirements:
+    _permission: 'administer activitypub object mapping'
+
+entity.activitypub_object_mapping.delete_form:
+  path: '/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}/delete'
+  defaults:
+    _entity_form: 'activitypub_object_mapping.delete'
+    _title: 'Delete an ActivityPub object mapping'
+  requirements:
+    _permission: 'administer activitypub object mapping'
+
 activitypub.settings:
   path: '/admin/config/services/activitypub'
   defaults:
     _form: '\Drupal\activitypub\Form\ActivityPubSettingsForm'
-    _title: 'ActivityPub'
+    _title: 'ActivityPub Settings'
   requirements:
-    _permission: 'administer activitypub'
+    _permission: 'administer activitypub settings'
 
 activitypub.inbox:
   path: '/person/{activitypub_actor}/inbox'
