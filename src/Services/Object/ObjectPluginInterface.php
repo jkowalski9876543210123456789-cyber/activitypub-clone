@@ -13,6 +13,14 @@ use Drupal\facets\FacetInterface;
 interface ObjectPluginInterface extends ConfigurableInterface, DependentPluginInterface {
 
   /**
+   * Returns the objects managed by this plugin.
+   *
+   * @return array
+   *   A collection of objects.
+   */
+  public function getObjects();
+
+  /**
    * Builds the facet widget for rendering.
    *
    * @param \Drupal\facets\FacetInterface $facet

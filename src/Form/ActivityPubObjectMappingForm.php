@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * ActivityPub Object Mapping form.
  *
- * @property \Drupal\activitypub\ActivityPubObjectMappingInterface $entity
+ * @property \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $entity
  */
 class ActivityPubObjectMappingForm extends EntityForm {
 
@@ -69,16 +69,58 @@ class ActivityPubObjectMappingForm extends EntityForm {
       '#default_value' => $this->entity->status(),
     ];
 
+    $form['target_entity_type_id'] = [
+      '#type' => 'value',
+      '#value' => 'node',
+    ];
+
+    $form['target_bundle'] = [
+      '#type' => 'select',
+      '#required' => TRUE,
+      '#title' => $this->t('Content type'),
+      '#options' => node_type_get_names(),
+      '#default_value' => $this->entity->getTargetBundle(),
+    ];
+
     $activitypub_object_options = [];
     foreach ($this->objectPluginManager->getDefinitions() as $id => $definition) {
-      $activitypub_object_options[$id] = !empty($definition['label']) ? $definition['label'] : $id;
+      /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
+      $object = $this->objectPluginManager->createInstance($id);
+      foreach ($object->getObjects() as $o) {
+        $option_id = $id . '::' . $o;
+        $activitypub_object_options[$option_id] = $o;
+      }
     }
 
     $form['object'] = [
       '#type' => 'select',
+      '#required' => TRUE,
       '#title' => $this->t('ActivityPub object'),
-      '#default_value' => $this->entity->status(),
+      '#default_value' => $this->entity->getActivityPubObject(),
       '#options' => $activitypub_object_options,
+    ];
+
+    $form['field_mapping'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+    ];
+    $form['field_mapping'][] = [
+      'field_name' => [
+        '#type' => 'select',
+        '#title' => 'Field',
+        '#options' => [
+          'field_a' => 'field a',
+          'field_b' => 'field b',
+        ],
+      ],
+      'property' => [
+        '#type' => 'select',
+        '#title' => 'Property',
+        '#options' => [
+          'property_a' => 'property a',
+          'property_b' => 'property b',
+        ],
+      ]
     ];
 
     return $form;

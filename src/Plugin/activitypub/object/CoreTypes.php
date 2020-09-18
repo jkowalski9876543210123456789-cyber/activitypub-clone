@@ -14,4 +14,14 @@ use Drupal\activitypub\Services\Object\ObjectPluginBase;
  */
 class CoreTypes extends ObjectPluginBase {
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getObjects() {
+    return [
+      'Article', 'Audio', 'Document', 'Event', 'Image', 'Mention', 'Note',
+      'Page', 'Place', 'Profile', 'Relationship', 'Tombstone', 'Video'
+    ];
+  }
+
 }

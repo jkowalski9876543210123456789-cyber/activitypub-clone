@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\activitypub;
+namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 
@@ -12,8 +12,22 @@ interface ActivityPubObjectMappingInterface extends ConfigEntityInterface {
   /**
    * Returns the ActivityPub object.
    *
-   * @return mixed
+   * @return string
    */
   public function getActivityPubObject();
+
+  /**
+   * Returns the entity type id.
+   *
+   * @return string
+   */
+  public function getTargetEntityTypeId();
+
+  /**
+   * Returns the bundle.
+   *
+   * @return string
+   */
+  public function getTargetBundle();
 
 }

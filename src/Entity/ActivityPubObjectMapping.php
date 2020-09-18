@@ -3,7 +3,6 @@
 namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
-use Drupal\activitypub\ActivityPubObjectMappingInterface;
 
 /**
  * Defines the activitypub object mapping entity type.
@@ -19,7 +18,7 @@ use Drupal\activitypub\ActivityPubObjectMappingInterface;
  *     plural = "@count ActivityPub object mappings",
  *   ),
  *   handlers = {
- *     "list_builder" = "Drupal\activitypub\ActivityPubObjectMappingListBuilder",
+ *     "list_builder" = "Drupal\activitypub\Entity\ActivityPubObjectMappingListBuilder",
  *     "form" = {
  *       "add" = "Drupal\activitypub\Form\ActivityPubObjectMappingForm",
  *       "edit" = "Drupal\activitypub\Form\ActivityPubObjectMappingForm",
@@ -29,10 +28,10 @@ use Drupal\activitypub\ActivityPubObjectMappingInterface;
  *   config_prefix = "activitypub_object_mapping",
  *   admin_permission = "administer activitypub object mapping",
  *   links = {
- *     "collection" = "/admin/structure/activitypub-object-mapping",
- *     "add-form" = "/admin/structure/activitypub-object-mapping/add",
- *     "edit-form" = "/admin/structure/activitypub-object-mapping/{activitypub_object_mapping}",
- *     "delete-form" = "/admin/structure/activitypub-object-mapping/{activitypub_object_mapping}/delete"
+ *     "collection" = "/admin/config/services/activitypub/activitypub-object-mapping",
+ *     "add-form" = "/admin/config/services/activitypub/activitypub-object-mapping/add",
+ *     "edit-form" = "/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}",
+ *     "delete-form" = "/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}/delete"
  *   },
  *   entity_keys = {
  *     "id" = "id",
@@ -42,7 +41,10 @@ use Drupal\activitypub\ActivityPubObjectMappingInterface;
  *   config_export = {
  *     "id",
  *     "label",
- *     "object"
+ *     "object",
+ *     "target_entity_type_id",
+ *     "target_bundle",
+ *     "field_mapping"
  *   }
  * )
  */
@@ -70,11 +72,32 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
   protected $status;
 
   /**
+   * The entity type id.
+   *
+   * @var string
+   */
+  protected $target_entity_type_id;
+
+  /**
+   * The bundle.
+   *
+   * @var string
+   */
+  protected $target_bundle;
+
+  /**
    * The ActivityPub object.
    *
    * @var string
    */
   protected $object;
+
+  /**
+   * The field mappings.
+   *
+   * @var array
+   */
+  protected $field_mapping = [];
 
   /**
    * {@inheritdoc}
@@ -83,5 +106,15 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
     return $this->object;
   }
 
+  public function getTargetEntityTypeId() {
+    return $this->target_entity_type_id;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getTargetBundle() {
+    return $this->target_bundle;
+  }
 
 }

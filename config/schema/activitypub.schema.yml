@@ -11,9 +11,25 @@ activitypub.activitypub_object_mapping.*:
       label: Label
     uuid:
       type: string
+    entity_type_id:
+      type: string
+      label: Entity type ID
+    bundle:
+      type: string
+      label: Bundle
     object:
       type: string
       label: ActivityPub object
+    field_mapping:
+      type: sequence
+      sequence:
+        type: mapping
+        mapping:
+          field_name:
+            type: string
+          property:
+            type: string
+
 
 # schema for activitypub.settings
 activitypub.settings:

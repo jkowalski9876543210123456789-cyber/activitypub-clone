@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\activitypub;
+namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Entity\EntityInterface;
@@ -24,7 +24,7 @@ class ActivityPubObjectMappingListBuilder extends ConfigEntityListBuilder {
    * {@inheritdoc}
    */
   public function buildRow(EntityInterface $entity) {
-    /** @var \Drupal\activitypub\ActivityPubObjectMappingInterface $entity */
+    /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $entity */
     $row['label'] = $entity->label();
     $row['id'] = $entity->id();
     $row['status'] = $entity->status() ? $this->t('Enabled') : $this->t('Disabled');
