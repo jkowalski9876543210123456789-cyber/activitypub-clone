@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Services;
 
+use Drupal\Core\Config\Entity\ConfigEntityStorageInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -20,6 +21,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface
    */
   protected $actorStorage;
+
+  /**
+   * The ActivityPub object mapping storage.
+   *
+   * @var \Drupal\Core\Config\Entity\ConfigEntityStorageInterface
+   */
+  protected $objectMapStorage;
 
   /**
    * The ActivityPub keys service.
@@ -49,6 +57,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->objectMapStorage = $entity_type_manager->getStorage('activitypub_object_mapping');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
   }
@@ -56,7 +65,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   /**
    * {@inheritdoc}
    */
-  public function addActivityPubFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity, $type) {
+  public function addActivityPubSettingsFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity, $type) {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = $this->actorStorage->loadActorByEntityIdAndType($entity->id(), $type);
@@ -100,19 +109,19 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         ],
       ];
 
-      $form['#validate'][] = [$this, 'validateForm'];
-      $form['actions']['submit']['#submit'][] = [$this, 'submitForm'];
+      $form['#validate'][] = [$this, 'validateSettingsForm'];
+      $form['actions']['submit']['#submit'][] = [$this, 'submitSettingsForm'];
     }
 
   }
 
   /**
-   * Validate callback for the ActivityPub form element.
+   * Validate callback for the ActivityPub settings form element.
    *
    * @param $form
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    */
-  function validateForm($form, FormStateInterface $form_state) {
+  function validateSettingsForm($form, FormStateInterface $form_state) {
     if ($form_state->getValue('activitypub_enable')) {
       $name = trim($form_state->getValue('activitypub_name'));
       if (empty($name)) {
@@ -128,14 +137,14 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   }
 
   /**
-   * Submit callback for the ActivityPub form element.
+   * Submit callback for the ActivityPub settings form element.
    *
    * @param $form
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  function submitForm($form, FormStateInterface $form_state) {
+  function submitSettingsForm($form, FormStateInterface $form_state) {
     if ($form_state->getValue('activitypub_enable')) {
 
       $entity = $form_state->getFormObject()->getEntity();
@@ -157,6 +166,37 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         $this->activityPubKeys->generateKeys($actor->getName());
       }
 
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
+
+    $entities = $this->objectMapStorage->loadByProperties(['target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
+    if ($entities) {
+      $form['activitypub_wrapper'] = [
+        '#type' => 'details',
+        '#title' => t('ActivityPub outbox'),
+        '#group' => 'advanced',
+      ];
+
+      $options = [];
+      foreach ($entities as $entity) {
+        $options[$entity->id()] = $entity->label();
+      }
+      $form['activitypub_wrapper']['object'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Object'),
+        '#options' => $options,
+      ];
+
+      foreach (array_keys($form['actions']) as $action) {
+        if ($action != 'preview' && isset($form['actions'][$action]['#type']) && $form['actions'][$action]['#type'] === 'submit') {
+          $form['actions'][$action]['#submit'][] = [$this, 'submitOutboxForm'];
+        }
+      }
     }
   }
 

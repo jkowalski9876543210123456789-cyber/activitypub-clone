@@ -11,10 +11,10 @@ activitypub.activitypub_object_mapping.*:
       label: Label
     uuid:
       type: string
-    entity_type_id:
+    target_entity_type_id:
       type: string
       label: Entity type ID
-    bundle:
+    target_bundle:
       type: string
       label: Bundle
     object:
