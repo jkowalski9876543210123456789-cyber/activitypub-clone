@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Form;
 
 use Drupal\activitypub\Services\Object\ObjectPluginManager;
+use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -22,12 +23,21 @@ class ActivityPubObjectMappingForm extends EntityForm {
   protected $objectPluginManager;
 
   /**
+   * The entity field manager.
+   *
+   * @var \Drupal\Core\Entity\EntityFieldManagerInterface
+   */
+  protected $entityFieldManager;
+
+  /**
    * Constructs an ActivitypubObjectMappingForm object.
    *
    * @param \Drupal\activitypub\Services\Object\ObjectPluginManager $widget_plugin_manager
+   * @param \Drupal\Core\Entity\EntityFieldManagerInterface $entity_field_manager
    */
-  public function __construct(ObjectPluginManager $widget_plugin_manager) {
+  public function __construct(ObjectPluginManager $widget_plugin_manager, EntityFieldManagerInterface $entity_field_manager) {
     $this->objectPluginManager = $widget_plugin_manager;
+    $this->entityFieldManager = $entity_field_manager;
   }
 
   /**
@@ -35,9 +45,18 @@ class ActivityPubObjectMappingForm extends EntityForm {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('plugin.manager.activitypub.object')
+      $container->get('plugin.manager.activitypub.object'),
+      $container->get('entity_field.manager')
     );
   }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getBaseFormId() {
+    return NULL;
+  }
+
   /**
    * {@inheritdoc}
    */
@@ -76,13 +95,19 @@ class ActivityPubObjectMappingForm extends EntityForm {
 
     $form['target_bundle'] = [
       '#type' => 'select',
-      '#required' => TRUE,
       '#title' => $this->t('Content type'),
-      '#options' => node_type_get_names(),
+      '#options' => ['' => $this->t('- Select -')] + node_type_get_names(),
       '#default_value' => $this->entity->getTargetBundle(),
+      '#ajax' => [
+        'trigger_as' => ['name' => 'mapping_configure'],
+        'callback' => '::buildAjaxMappingForm',
+        'wrapper' => 'field-mapping-config-form',
+        'method' => 'replace',
+        'effect' => 'fade',
+      ],
     ];
 
-    $activitypub_object_options = [];
+    $activitypub_object_options = ['' => $this->t('- Select -')];
     foreach ($this->objectPluginManager->getDefinitions() as $id => $definition) {
       /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
       $object = $this->objectPluginManager->createInstance($id);
@@ -94,34 +119,80 @@ class ActivityPubObjectMappingForm extends EntityForm {
 
     $form['object'] = [
       '#type' => 'select',
-      '#required' => TRUE,
       '#title' => $this->t('ActivityPub object'),
       '#default_value' => $this->entity->getActivityPubObject(),
       '#options' => $activitypub_object_options,
+      '#ajax' => [
+        'trigger_as' => ['name' => 'mapping_configure'],
+        'callback' => '::buildAjaxMappingForm',
+        'wrapper' => 'field-mapping-config-form',
+        'method' => 'replace',
+        'effect' => 'fade',
+      ],
     ];
 
     $form['field_mapping'] = [
       '#type' => 'container',
       '#tree' => TRUE,
-    ];
-    $form['field_mapping'][] = [
-      'field_name' => [
-        '#type' => 'select',
-        '#title' => 'Field',
-        '#options' => [
-          'field_a' => 'field a',
-          'field_b' => 'field b',
-        ],
+      '#attributes' => [
+        'id' => 'field-mapping-config-form',
       ],
-      'property' => [
-        '#type' => 'select',
-        '#title' => 'Property',
-        '#options' => [
-          'property_a' => 'property a',
-          'property_b' => 'property b',
-        ],
-      ]
     ];
+
+    $form['mapping_configure_button'] = [
+      '#type' => 'submit',
+      '#name' => 'mapping_configure',
+      '#value' => $this->t('Configure mapping'),
+      '#limit_validation_errors' => [['field_mapping']],
+      '#submit' => ['::submitAjaxMappingForm'],
+      '#ajax' => [
+        'callback' => '::buildAjaxMappingForm',
+        'wrapper' => 'field-mapping-config-form',
+      ],
+      '#attributes' => ['class' => ['js-hide']],
+    ];
+
+    $bundle = $form_state->getValue('target_bundle') ?: $this->entity->getTargetBundle();
+    $object = $form_state->getValue('object') ?: $this->entity->getActivityPubObject();
+
+    if (!empty($bundle) && !empty($object)) {
+
+      $default_mapping = [];
+      $default_value = $form_state->getValue('field_mapping') ?: $this->entity->getFieldMapping();
+      foreach ($default_value as $v) {
+        $default_mapping[$v['property']] = $v['field_name'];
+      }
+
+      // Get bundle fields.
+      $bundle_fields = ['' => $this->t('- Select -')];
+      $field_definitions = $this->entityFieldManager->getFieldDefinitions('node', $bundle);
+      foreach ($field_definitions as $field_definition) {
+        $bundle_fields[$field_definition->getFieldStorageDefinition()->getName()] = $field_definition->getName();
+      }
+
+      // Get ActivityPub properties.
+      list($id, ) = explode('::', $object);
+      /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
+      $object = $this->objectPluginManager->createInstance($id);
+      $properties = $object->getProperties($id);
+
+      foreach ($properties as $property) {
+        $form['field_mapping'][] = [
+          'property' => [
+            '#type' => 'value',
+            '#value' => $property,
+          ],
+          'field_name' => [
+            '#type' => 'select',
+            '#title' => $this->t('Property: @property', ['@property' => $property]),
+            '#options' => $bundle_fields,
+            '#default_value' => isset($default_mapping[$property]) ? $default_mapping[$property] : '',
+          ],
+        ];
+      }
+
+    }
+
 
     return $form;
   }
@@ -138,6 +209,28 @@ class ActivityPubObjectMappingForm extends EntityForm {
     $this->messenger()->addStatus($message);
     $form_state->setRedirectUrl($this->entity->toUrl('collection'));
     return $result;
+  }
+
+  /**
+   * Handles form submissions for the field mapping subform.
+   *
+   * @param $form
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   */
+  public function submitAjaxMappingForm($form, FormStateInterface $form_state) {
+    $form_state->setRebuild();
+  }
+
+  /**
+   * Handles changes to the selected bundle.
+   *
+   * @param array $form
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *
+   * @return mixed
+   */
+  public function buildAjaxMappingForm(array $form, FormStateInterface $form_state) {
+    return $form['field_mapping'];
   }
 
 }

@@ -117,4 +117,11 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
     return $this->target_bundle;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getFieldMapping() {
+    return $this->field_mapping;
+  }
+
 }

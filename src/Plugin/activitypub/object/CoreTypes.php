@@ -24,4 +24,16 @@ class CoreTypes extends ObjectPluginBase {
     ];
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getProperties($object) {
+    return [
+      'published',
+      'content',
+      'inReplyTo',
+    ];
+  }
+
+
 }

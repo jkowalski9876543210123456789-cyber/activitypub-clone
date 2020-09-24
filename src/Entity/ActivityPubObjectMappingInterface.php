@@ -30,4 +30,11 @@ interface ActivityPubObjectMappingInterface extends ConfigEntityInterface {
    */
   public function getTargetBundle();
 
+  /**
+   * Returns the field mappings.
+   *
+   * @return array
+   */
+  public function getFieldMapping();
+
 }

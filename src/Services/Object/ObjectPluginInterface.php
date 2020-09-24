@@ -21,6 +21,16 @@ interface ObjectPluginInterface extends ConfigurableInterface, DependentPluginIn
   public function getObjects();
 
   /**
+   * Returns the supported properties for an object.
+   *
+   * @param $object
+   *
+   * @return array
+   *   A collection of objects.
+   */
+  public function getProperties($object);
+
+  /**
    * Builds the facet widget for rendering.
    *
    * @param \Drupal\facets\FacetInterface $facet

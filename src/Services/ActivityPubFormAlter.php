@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Services;
 
-use Drupal\Core\Config\Entity\ConfigEntityStorageInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -174,7 +173,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
 
-    $entities = $this->objectMapStorage->loadByProperties(['target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
+    $entities = $this->objectMapStorage->loadByProperties(['status' => TRUE, 'target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
     if ($entities) {
       $form['activitypub_wrapper'] = [
         '#type' => 'details',
