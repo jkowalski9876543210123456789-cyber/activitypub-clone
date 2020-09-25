@@ -35,14 +35,14 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    *
    * @var string
    */
-  protected $accountNameOne =  'NameOne';
+  protected $accountNameOne = 'NameOne';
 
   /**
    * The name for the second account.
    *
    * @var string
    */
-  protected $accountNameTwo =  'NameTwo';
+  protected $accountNameTwo = 'NameTwo';
 
   /**
    * The default theme to use.
@@ -79,7 +79,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected $authenticatedUserPermissions = [
     'allow users to enable activitypub',
+    'administer nodes',
+    'bypass node access'
   ];
+
+  /**
+   * Protected bundles.
+   *
+   * @var array
+   */
+  protected $bundles = [];
 
   /**
    * {@inheritdoc}
@@ -129,6 +138,45 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       ];
       $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
     }
+  }
+
+  /**
+   * Create a mapping config entity.
+   *
+   * @param $bundle
+   * @param $object
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function createMapping($bundle, $object) {
+    if (!isset($this->bundles[$bundle])) {
+      $this->bundles[$bundle] = TRUE;
+      $this->drupalCreateContentType(['type' => 'page']);
+    }
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $entity */
+    $values = [
+      'status' => TRUE,
+      'target_bundle' => $bundle,
+      'target_entity_type_id' => 'node',
+      'object' => $object,
+      'label' => $bundle . ' - ' . $object,
+      'id' => $bundle . '_' . strtolower($object),
+      'field_mapping' => [
+        [
+          'field_name' => 'published',
+          'property' => 'created',
+        ],
+        [
+          'field_name' => 'content',
+          'property' => 'body',
+        ],
+      ],
+    ];
+    $entity = \Drupal::entityTypeManager()->getStorage('activitypub_object_mapping')->create($values);
+    $entity->save();
   }
 
   /**

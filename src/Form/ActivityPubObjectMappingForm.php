@@ -171,10 +171,10 @@ class ActivityPubObjectMappingForm extends EntityForm {
       }
 
       // Get ActivityPub properties.
-      list($id, ) = explode('::', $object);
+      list($id, $o) = explode('::', $object);
       /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
       $object = $this->objectPluginManager->createInstance($id);
-      $properties = $object->getProperties($id);
+      $properties = $object->getProperties($o);
 
       foreach ($properties as $property) {
         $form['field_mapping'][] = [

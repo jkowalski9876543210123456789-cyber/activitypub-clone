@@ -104,7 +104,7 @@ class FollowController extends ControllerBase {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionItems(ActivitypubActorInterface $activitypub_actor, $page, $type) {
+  protected function getCollectionItems(ActivitypubActorInterface $activitypub_actor, int $page, $type) {
 
     $data = [
       '@context' => ['https://www.w3.org/ns/activitystreams'],

@@ -102,6 +102,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       ->setRequired(TRUE)
       ->setSetting('max_length', 255);
 
+    $fields['object'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Object'))
+      ->setSetting('max_length', 255);
+
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(new TranslatableMarkup('Status'))
       ->setDefaultValue(TRUE);

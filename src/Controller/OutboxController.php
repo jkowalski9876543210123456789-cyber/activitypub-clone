@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Controller;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
@@ -47,14 +48,19 @@ class OutboxController extends ControllerBase {
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
    * @return array
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getCollectionInfo(ActivitypubActorInterface $activitypub_actor) {
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+    $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+    $conditions = ['uid' => $activitypub_actor->getOwnerId()];
     return [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'type' => 'OrderedCollection',
       'id' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'first' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
-      'totalItems' => 0,
+      'totalItems' => $storage->getActivityCount($conditions),
     ];
   }
 
@@ -65,8 +71,11 @@ class OutboxController extends ControllerBase {
    * @param int $page
    *
    * @return array
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionItems(ActivitypubActorInterface $activitypub_actor, $page) {
+  protected function getCollectionItems(ActivitypubActorInterface $activitypub_actor, int $page) {
 
     $data = [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
@@ -76,6 +85,13 @@ class OutboxController extends ControllerBase {
     ];
 
     $items = [];
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
+    $conditions = ['uid' => $activitypub_actor->getOwnerId()];
+    $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+    foreach ($activities as $activity) {
+      $items[] = $activity->getType();
+    }
+
     $data['orderedItems'] = $items;
 
     return $data;

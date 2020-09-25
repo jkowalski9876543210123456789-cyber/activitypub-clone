@@ -6,6 +6,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\user\EntityOwnerInterface;
@@ -29,6 +30,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $objectMapStorage;
 
   /**
+   * The ActivityPub Activity  storage.
+   *
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface
+   */
+  protected $activityStorage;
+
+  /**
    * The ActivityPub keys service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
@@ -43,6 +51,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $activityPubUtility;
 
   /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountInterface
+   */
+  protected $current_user;
+
+  /**
    * Constructs a new ActivityPubFormAlter.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -51,14 +66,19 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *   The ActivityPub keys service.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
    *   The ActivityPub utility service.
+   * @param \Drupal\Core\Session\AccountInterface $current_user
+   *   The current user.
+   *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->objectMapStorage = $entity_type_manager->getStorage('activitypub_object_mapping');
+    $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
+    $this->current_user = $current_user;
   }
 
   /**
@@ -120,7 +140,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @param $form
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    */
-  function validateSettingsForm($form, FormStateInterface $form_state) {
+  public function validateSettingsForm($form, FormStateInterface $form_state) {
     if ($form_state->getValue('activitypub_enable')) {
       $name = trim($form_state->getValue('activitypub_name'));
       if (empty($name)) {
@@ -143,7 +163,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  function submitSettingsForm($form, FormStateInterface $form_state) {
+  public function submitSettingsForm($form, FormStateInterface $form_state) {
     if ($form_state->getValue('activitypub_enable')) {
 
       $entity = $form_state->getFormObject()->getEntity();
@@ -173,6 +193,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
 
+    $actor = $this->actorStorage->loadActorByEntityIdAndType($this->current_user->id(), 'person');
+    if (!$actor) {
+      return;
+    }
+
     $entities = $this->objectMapStorage->loadByProperties(['status' => TRUE, 'target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
     if ($entities) {
       $form['activitypub_wrapper'] = [
@@ -181,11 +206,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#group' => 'advanced',
       ];
 
-      $options = [];
+      $options = ['' => $this->t('- Select -')];
       foreach ($entities as $entity) {
         $options[$entity->id()] = $entity->label();
       }
-      $form['activitypub_wrapper']['object'] = [
+      $form['activitypub_wrapper']['activitypub_mapping'] = [
         '#type' => 'select',
         '#title' => $this->t('Object'),
         '#options' => $options,
@@ -196,6 +221,36 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
           $form['actions'][$action]['#submit'][] = [$this, 'submitOutboxForm'];
         }
       }
+    }
+  }
+
+  /**
+   * Submit outbox form.
+   *
+   * @param $form
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function submitOutboxForm($form, FormStateInterface $form_state) {
+    /** @var \Drupal\Core\Entity\EntityInterface $entity */
+    $entity = $form_state->getFormObject()->getEntity();
+    if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($map = $form_state->getValue('activitypub_mapping'))) {
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $mapping */
+      $mapping = $this->objectMapStorage->load($map);
+      $actor = $this->actorStorage->loadActorByEntityIdAndType($this->current_user->id(), 'person');
+
+      $values = [
+        'status' => TRUE,
+        'type' => $mapping->getActivityPubObject(),
+        'actor' => $this->activityPubUtility->getActivityPubURL($actor),
+        'target' => '',
+        'object' => '',
+        'uid' => $this->current_user->id(),
+      ];
+      $activity = $this->activityStorage->create($values);
+      $activity->save();
     }
   }
 
