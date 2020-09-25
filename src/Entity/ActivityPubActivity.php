@@ -87,6 +87,11 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     $fields = parent::baseFieldDefinitions($entity_type);
     $fields += static::ownerBaseFieldDefinitions($entity_type);
 
+    $fields['collection'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Collection'))
+      ->setRequired(TRUE)
+      ->setSetting('max_length', 40);
+
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
       ->setRequired(TRUE)

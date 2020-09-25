@@ -16,7 +16,8 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     $query = $this->database->select($this->getBaseTable(), 't');
     $query->fields('t', ['id']);
     foreach ($conditions as $key => $value) {
-      $query->condition($key, $value);
+      $operator = is_array($value) ? 'IN' : '=';
+      $query->condition($key, $value, $operator);
     }
     return $query->countQuery()->execute()->fetchField();
   }

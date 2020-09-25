@@ -106,6 +106,11 @@ class ActivityTest extends ActivityPubTestBase {
     $payload['actor'] = 'http://allowed.domain/user/good';
     $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
     self::assertEquals(201, $response->getStatusCode());
+
+    $this->drupalGet('nodeinfo/content');
+    $content = json_decode($page->getContent());
+    self::assertEquals(2, $content->usage->users->total);
+    self::assertEquals(0, $content->usage->localPosts);
   }
 
 }

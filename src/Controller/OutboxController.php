@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Controller;
 
-use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;

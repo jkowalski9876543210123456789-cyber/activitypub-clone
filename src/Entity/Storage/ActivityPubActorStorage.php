@@ -12,6 +12,19 @@ class ActivityPubActorStorage extends SqlContentEntityStorage implements Activit
   /**
    * {@inheritdoc}
    */
+  public function getActorCount($conditions = []) {
+    $query = $this->database->select($this->getBaseTable(), 't');
+    $query->fields('t', ['id']);
+    foreach ($conditions as $key => $value) {
+      $operator = is_array($value) ? 'IN' : '=';
+      $query->condition($key, $value, $operator);
+    }
+    return $query->countQuery()->execute()->fetchField();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function loadActorByEntityIdAndType($entity_id, $type) {
     $entities = $this->loadByProperties(['entity_id' => $entity_id, 'type' => $type]);
     if ($entities) {

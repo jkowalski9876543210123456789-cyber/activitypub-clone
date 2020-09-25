@@ -10,6 +10,15 @@ use Drupal\Core\Entity\ContentEntityStorageInterface;
 interface ActivityPubActorStorageInterface extends ContentEntityStorageInterface {
 
   /**
+   * Get actor count.
+   *
+   * @param array $conditions
+   *
+   * @return int
+   */
+  public function getActorCount($conditions = []);
+
+  /**
    * Load an actor by entity id and type.
    *
    * @param $entity_id

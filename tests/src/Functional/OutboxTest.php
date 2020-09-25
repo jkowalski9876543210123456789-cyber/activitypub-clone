@@ -65,6 +65,12 @@ class OutboxTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(1, count($content->orderedItems));
+
+    $this->drupalGet('nodeinfo/content');
+    $content = json_decode($page->getContent());
+    self::assertEquals(1, $content->usage->users->total);
+    self::assertEquals(1, $content->usage->users->total);
+
   }
 
 }

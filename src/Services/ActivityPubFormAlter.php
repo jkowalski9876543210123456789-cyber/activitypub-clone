@@ -274,6 +274,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       $values = [
         'status' => TRUE,
+        'collection' => 'outbox',
         'type' => $mapping->getActivityPubObject(),
         'actor' => $this->activityPubUtility->getActivityPubURL($actor),
         'target' => '',

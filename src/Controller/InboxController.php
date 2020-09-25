@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 class InboxController extends ControllerBase {
 
   /**
-   * The path macher.
+   * The path matcher.
    *
    * @var \Drupal\Core\Path\PathMatcherInterface
    */
@@ -65,6 +65,7 @@ class InboxController extends ControllerBase {
         $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
         $values = [
           'uid' => $user->id(),
+          'collection' => 'inbox',
           'type' => $activity->get('type'),
           'actor' => $activity->get('actor'),
           'target' => $activity->get('object'),

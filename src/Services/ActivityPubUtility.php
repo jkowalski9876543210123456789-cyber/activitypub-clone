@@ -19,6 +19,20 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $imageStyleStorage;
 
   /**
+   * The actor storage.
+   *
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface
+   */
+  protected $actorStorage;
+
+  /**
+   * The activitypub storage.
+   *
+   * @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface
+   */
+  protected $activityStorage;
+
+  /**
    * The request stack
    *
    * @var \Symfony\Component\HttpFoundation\RequestStack $requestStack
@@ -44,6 +58,8 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    */
   public function __construct(EntityTypeManagerInterface $entityTypeManager, RequestStack $requestStack, ConfigFactoryInterface $configFactory) {
     $this->imageStyleStorage = $entityTypeManager->getStorage('image_style');
+    $this->actorStorage = $entityTypeManager->getStorage('activitypub_actor');
+    $this->activityStorage = $entityTypeManager->getStorage('activitypub_activity');
     $this->requestStack = $requestStack;
     $this->configFactory = $configFactory;
   }
@@ -104,8 +120,8 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    */
   public function alterNodeInfo(array &$data) {
     $data['protocols'] = ['activitypub'];
-    $data['usage']['users']['total'] = 2;
-    $data['usage']['localPosts'] = 2;
+    $data['usage']['users']['total'] = $this->actorStorage->getActorCount(['status' => 1]);
+    $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1]);
 
   }
 
