@@ -83,6 +83,29 @@ class ActivityTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals($content->orderedItems[0], $actor_href);
+
+    // Allow to block incoming domains.
+    $this->drupalLogin($this->authenticatedUserTwo);
+    $edit = [
+      'activitypub_blocked_domains' => 'http://blocked.domain*',
+    ];
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    $assert_session->responseContains('http://blocked.domain*');
+    $this->drupalLogout();
+
+    $payload = [
+      'type' => 'Follow',
+      '@context' => 'https://www.w3.org/ns/activitystreams',
+      'id' => $actor_href . '/follow/1',
+      'actor' => 'http://blocked.domain/user/spammer',
+      'object' => $follow_href,
+    ];
+    $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
+    self::assertEquals(403, $response->getStatusCode());
+
+    $payload['actor'] = 'http://allowed.domain/user/good';
+    $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
+    self::assertEquals(201, $response->getStatusCode());
   }
 
 }

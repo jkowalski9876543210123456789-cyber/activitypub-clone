@@ -104,7 +104,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
       ];
       $form['activitypub']['delete'] = [
+        '#weight' => 20,
         '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['activitypub_actor' => $actor->getName()]))->toString() . '</p>',
+      ];
+      $form['activitypub']['activitypub_actor'] = [
+        '#type' => 'value',
+        '#value' => $actor->id(),
       ];
     }
     else {
@@ -129,9 +134,24 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       ];
 
       $form['#validate'][] = [$this, 'validateSettingsForm'];
-      $form['actions']['submit']['#submit'][] = [$this, 'submitSettingsForm'];
     }
 
+    $form['activitypub']['activitypub_blocked_domains'] = [
+      '#type' => 'textarea',
+      '#title' => t('Blocked domains'),
+      '#description' => $this->t(' Block domains from sending messages to your Inbox. Enter domains line per line. Wildcards are supported.'),
+    ];
+
+    if (!$actor) {
+      $form['activitypub']['activitypub_blocked_domains']['#states'] = [
+        'visible' => [':input[name="activitypub_enable"]' => ['checked' => TRUE]]
+      ];
+    }
+    else {
+      $form['activitypub']['activitypub_blocked_domains']['#default_value'] = $actor->getBlockedDomains();
+    }
+
+    $form['actions']['submit']['#submit'][] = [$this, 'submitSettingsForm'];
   }
 
   /**
@@ -173,6 +193,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'type' => $form_state->getValue('activitypub_type'),
         'name' => trim($form_state->getValue('activitypub_name')),
       ];
+
+      if (!empty($form_state->getValue('activitypub_blocked_domains'))) {
+        $values['blocked_domains'] = $form_state->getValue('activitypub_blocked_domains');
+      }
+
       if ($entity instanceof EntityOwnerInterface) {
         $values['uid'] = $entity->getOwnerId();
       }
@@ -185,6 +210,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         $this->activityPubKeys->generateKeys($actor->getName());
       }
 
+    }
+    elseif ($form_state->getValue('activitypub_actor')) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+      $actor = $this->actorStorage->load($form_state->getValue('activitypub_actor'));
+      $actor->set('blocked_domains', $form_state->getValue('activitypub_blocked_domains'));
+      $actor->save();
     }
   }
 

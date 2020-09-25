@@ -143,6 +143,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   /**
    * Create a mapping config entity.
    *
+   * @param $activity
    * @param $bundle
    * @param $object
    *
@@ -150,7 +151,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createMapping($bundle, $object) {
+  protected function createMapping($activity, $bundle, $object) {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
       $this->drupalCreateContentType(['type' => 'page']);
@@ -161,6 +162,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       'status' => TRUE,
       'target_bundle' => $bundle,
       'target_entity_type_id' => 'node',
+      'activity' => $activity,
       'object' => $object,
       'label' => $bundle . ' - ' . $object,
       'id' => $bundle . '_' . strtolower($object),

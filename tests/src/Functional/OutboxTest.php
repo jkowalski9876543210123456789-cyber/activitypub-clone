@@ -40,7 +40,7 @@ class OutboxTest extends ActivityPubTestBase {
     self::assertEquals($first_page, $content->id);
 
     // Create mapping.
-    $this->createMapping('page', 'Note');
+    $this->createMapping('Create', 'page', 'Note');
 
     // Send to outbox.
     $this->drupalLogin($this->authenticatedUserOne);

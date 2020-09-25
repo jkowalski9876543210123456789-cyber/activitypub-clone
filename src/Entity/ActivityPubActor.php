@@ -62,6 +62,13 @@ class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInte
   /**
    * {@inheritdoc}
    */
+  public function getBlockedDomains() {
+    return $this->get('blocked_domains')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function isEnabled() {
     return (bool) $this->get('status')->value;
   }
@@ -90,6 +97,9 @@ class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInte
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(new TranslatableMarkup('Status'))
       ->setDefaultValue(TRUE);
+
+    $fields['blocked_domains'] = BaseFieldDefinition::create('string_long')
+      ->setLabel('Blocked domains');
 
     return $fields;
   }

@@ -18,6 +18,13 @@ interface ActivityPubActorInterface extends ContentEntityInterface, EntityOwnerI
   public function getName();
 
   /**
+   * Returns the blocked domains of the Actor.
+   *
+   * @return string
+   */
+  public function getBlockedDomains();
+
+  /**
    * Returns whether the actor type is enabled or not.
    *
    * @return boolean

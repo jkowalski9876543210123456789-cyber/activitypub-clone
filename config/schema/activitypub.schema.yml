@@ -17,6 +17,9 @@ activitypub.activitypub_object_mapping.*:
     target_bundle:
       type: string
       label: Bundle
+    activity:
+      type: string
+      label: ActivityPub activity
     object:
       type: string
       label: ActivityPub object

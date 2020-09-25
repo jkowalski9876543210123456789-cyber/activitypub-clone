@@ -41,6 +41,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *   config_export = {
  *     "id",
  *     "label",
+ *     "activity",
  *     "object",
  *     "target_entity_type_id",
  *     "target_bundle",
@@ -86,6 +87,13 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
   protected $target_bundle;
 
   /**
+   * The ActivityPub activity.
+   *
+   * @var string
+   */
+  protected $activity;
+
+  /**
    * The ActivityPub object.
    *
    * @var string
@@ -102,10 +110,20 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
   /**
    * {@inheritdoc}
    */
+  public function getActivityPubActivity() {
+    return $this->activity;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getActivityPubObject() {
     return $this->object;
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function getTargetEntityTypeId() {
     return $this->target_entity_type_id;
   }

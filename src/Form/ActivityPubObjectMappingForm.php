@@ -107,15 +107,28 @@ class ActivityPubObjectMappingForm extends EntityForm {
       ],
     ];
 
+    $activitypub_activity_options = ['' => $this->t('- Select -')];
     $activitypub_object_options = ['' => $this->t('- Select -')];
     foreach ($this->objectPluginManager->getDefinitions() as $id => $definition) {
       /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
       $object = $this->objectPluginManager->createInstance($id);
+
+      foreach ($object->getActivities() as $a) {
+        $activitypub_activity_options[$a] = $a;
+      }
+
       foreach ($object->getObjects() as $o) {
         $option_id = $id . '::' . $o;
         $activitypub_object_options[$option_id] = $o;
       }
     }
+
+    $form['activity'] = [
+      '#type' => 'select',
+      '#title' => $this->t('ActivityPub activity'),
+      '#default_value' => $this->entity->getActivityPubActivity(),
+      '#options' => $activitypub_activity_options,
+    ];
 
     $form['object'] = [
       '#type' => 'select',

@@ -10,6 +10,13 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
 interface ActivityPubObjectMappingInterface extends ConfigEntityInterface {
 
   /**
+   * Returns the ActivityPub activity.
+   *
+   * @return string
+   */
+  public function getActivityPubActivity();
+
+  /**
    * Returns the ActivityPub object.
    *
    * @return string
