@@ -59,6 +59,13 @@ class ActorTest extends ActivityPubTestBase {
 
     $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(404);
+
+    $this->enableActivityPub($assert_session);
+    $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($this->authenticatedUserOne->id(), 'person');
+    self::assertEquals($actor->getOwnerId(), $this->authenticatedUserOne->id());
+    \Drupal::entityTypeManager()->getStorage('user')->load($this->authenticatedUserOne->id())->delete();
+    $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($this->authenticatedUserOne->id(), 'person');
+    self::assertNull($actor);
   }
 
 }

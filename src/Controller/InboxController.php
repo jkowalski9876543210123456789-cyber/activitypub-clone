@@ -5,8 +5,6 @@ namespace Drupal\activitypub\Controller;
 use ActivityPhp\Type;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\activitypub\Services\ActivityPubKeysInterface;
-use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Path\PathMatcherInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
