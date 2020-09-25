@@ -27,7 +27,7 @@ class ActivityStreamController extends ControllerBase {
   protected $activityPubUtility;
 
   /**
-   * ActivityStreamController constructor.
+   * ActivityStreamController constructor
    *
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activityPubKeys
    *   The ActivityPub keys service.

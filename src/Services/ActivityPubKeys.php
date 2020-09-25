@@ -23,7 +23,7 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   protected $logger;
 
   /**
-   * Constructs a ActivityPubKeys object.
+   * ActivityPubKeys constructor
    *
    * @param \Drupal\Core\File\FileSystemInterface $file_system
    * @param \Psr\Log\LoggerInterface $logger

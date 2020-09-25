@@ -47,7 +47,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $configFactory;
 
   /**
-   * Constructs a ActivityPubUtility object.
+   * ActivityPubUtility constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack

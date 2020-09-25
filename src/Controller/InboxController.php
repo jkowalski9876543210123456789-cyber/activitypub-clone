@@ -23,7 +23,7 @@ class InboxController extends ControllerBase {
   protected $pathMatcher;
 
   /**
-   * InboxController constructor.
+   * InboxController constructor
    *
    * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
    *   The path matcher.

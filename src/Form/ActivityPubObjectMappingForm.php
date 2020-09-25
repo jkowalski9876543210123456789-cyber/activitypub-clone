@@ -30,7 +30,7 @@ class ActivityPubObjectMappingForm extends EntityForm {
   protected $entityFieldManager;
 
   /**
-   * Constructs an ActivitypubObjectMappingForm object.
+   * ActivitypubObjectMappingForm constructor
    *
    * @param \Drupal\activitypub\Services\Object\ObjectPluginManager $widget_plugin_manager
    * @param \Drupal\Core\Entity\EntityFieldManagerInterface $entity_field_manager

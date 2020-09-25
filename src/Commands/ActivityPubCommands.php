@@ -20,10 +20,6 @@ class ActivityPubCommands extends DrushCommands {
    * @command activitypub:webfinger-info
    */
   public function getWebfingerInfo($handle, $debug = 1) {
-    // TODO the library only finds one link, even though the response is fine.
-    // @see https://github.com/landrok/activitypub/issues/7
-    // @see
-    /** @var \Drupal\activitypub\Services\ActivityPubUtilityInterface $utility */
     $utility = \Drupal::service('activitypub.utility');
     $server = $utility->getServer(['instance' => ['debug' => (bool) $debug]]);
 

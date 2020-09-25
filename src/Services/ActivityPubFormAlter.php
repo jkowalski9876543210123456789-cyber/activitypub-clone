@@ -58,7 +58,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $current_user;
 
   /**
-   * Constructs a new ActivityPubFormAlter.
+   * ActivityPubFormAlter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.

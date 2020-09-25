@@ -18,7 +18,7 @@ class ActivityPubActorConverter implements ParamConverterInterface {
   protected $actorStorage;
 
   /**
-   * Constructs a new ActivityPubActorConverter.
+   * ActivityPubActorConverter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    */

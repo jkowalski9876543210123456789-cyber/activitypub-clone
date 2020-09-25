@@ -28,7 +28,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
   protected $fieldTypePluginManager;
 
   /**
-   * Constructs a \Drupal\aggregator\SettingsForm object.
+   * SettingsForm constructor
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The factory for configuration objects.

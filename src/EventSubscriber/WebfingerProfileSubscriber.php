@@ -47,7 +47,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $activityPubUtility;
 
   /**
-   * Constructs a \Drupal\webfinger\EventSubscriber\WebfingerProfileSubscriber instance.
+   * WebfingerProfileSubscriber constructor
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
    *   The Activitypub utility service.
