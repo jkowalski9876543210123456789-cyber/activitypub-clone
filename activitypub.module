@@ -41,19 +41,12 @@ function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state
 }
 
 /**
- * Implements hook_entity_delete().
+ * Implements hook_user_delete().
  *
  * @param \Drupal\user\UserInterface $account
- *
- * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
- * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
- * @throws \Drupal\Core\Entity\EntityStorageException
  */
 function activitypub_user_delete(UserInterface $account) {
-  $actors = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadByProperties(['uid' => $account->id()]);
-  \Drupal::entityTypeManager()->getStorage('activitypub_actor')->delete($actors);
-  $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties(['uid' => $account->id()]);
-  \Drupal::entityTypeManager()->getStorage('activitypub_actor')->delete($activities);
+  \Drupal::service('activitypub.utility')->onUserDelete($account);
 }
 
 /**

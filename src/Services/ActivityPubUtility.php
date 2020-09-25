@@ -122,7 +122,16 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $data['protocols'] = ['activitypub'];
     $data['usage']['users']['total'] = $this->actorStorage->getActorCount(['status' => 1]);
     $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1]);
+  }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function onUserDelete(UserInterface $account) {
+    $actors = $this->actorStorage->loadByProperties(['uid' => $account->id()]);
+    $this->actorStorage->delete($actors);
+    $activities = $this->activityStorage->loadByProperties(['uid' => $account->id()]);
+    $this->activityStorage->delete($activities);
   }
 
 }

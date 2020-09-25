@@ -50,4 +50,11 @@ interface ActivityPubUtilityInterface {
    */
   public function alterNodeInfo(array &$data);
 
+  /**
+   * Act on user delete.
+   *
+   * @param \Drupal\user\UserInterface $account
+   */
+  public function onUserDelete(UserInterface $account);
+
 }
