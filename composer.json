@@ -15,8 +15,8 @@
   "minimum-stability": "dev",
   "require": {
     "drupal/core": "^8.8 || ^9",
-    "drupal/webfinger": "^8.8 || ^9",
-    "drupal/nodeinfo": "^8.8 || ^9",
+    "drupal/webfinger": "~1.0",
+    "drupal/nodeinfo": "~1.0",
     "landrok/activitypub": "^0.3.0",
     "ext-json": "*"
   },
