@@ -130,7 +130,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   public function onUserDelete(UserInterface $account) {
     $actors = $this->actorStorage->loadByProperties(['uid' => $account->id()]);
     $this->actorStorage->delete($actors);
-    $activities = $this->activityStorage->loadByProperties(['uid' => $account->id()]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onActorDelete(ActivityPubActorInterface $actor) {
+    $activities = $this->activityStorage->loadByProperties(['uid' => $actor->getOwnerId()]);
     $this->activityStorage->delete($activities);
   }
 

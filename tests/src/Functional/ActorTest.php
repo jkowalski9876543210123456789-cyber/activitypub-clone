@@ -15,6 +15,9 @@ class ActorTest extends ActivityPubTestBase {
    * Tests opt in/out.
    *
    * @throws \Behat\Mink\Exception\ExpectationException
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function testOptInAndOptOut() {
     $assert_session = $this->assertSession();
@@ -53,6 +56,7 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalGet('activitypub/actor/delete/unknown');
     $assert_session->statusCodeEquals(404);
     $this->drupalPostForm('activitypub/actor/delete/' . $this->accountNameOne, array(), 'Confirm');
+    self::assertTrue(!file_exists('private://activitypub/keys/' . $this->accountNameOne . '/public.pem'));
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/edit');
     $assert_session->responseNotContains('ActivityPub is enabled.');
     $this->drupalLogout();
@@ -61,11 +65,52 @@ class ActorTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(404);
 
     $this->enableActivityPub($assert_session);
+    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($this->authenticatedUserOne->id(), 'person');
     self::assertEquals($actor->getOwnerId(), $this->authenticatedUserOne->id());
+    $this->createActivity($this->authenticatedUserOne->id());
+    $this->createActivity($this->authenticatedUserTwo->id());
+    $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties(['uid' => $this->authenticatedUserOne->id()]);
+    self::assertEquals(1, count($activities));
+
+    // Block user.
+    $this->checkRouteAccess($assert_session);
+    $this->authenticatedUserOne->block()->save();
+    // Let's do this in
+    //$this->checkRouteAccess($assert_session, TRUE);
+
+    // Delete user.
     \Drupal::entityTypeManager()->getStorage('user')->load($this->authenticatedUserOne->id())->delete();
     $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($this->authenticatedUserOne->id(), 'person');
     self::assertNull($actor);
+    self::assertTrue(!file_exists('private://activitypub/keys/' . $this->accountNameOne . '/public.pem'));
+    $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties(['uid' => $this->authenticatedUserOne->id()]);
+    self::assertEquals(0, count($activities));
+    $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties(['uid' => $this->authenticatedUserTwo->id()]);
+    self::assertEquals(1, count($activities));
+  }
+
+  /**
+   * Check route access on several AP paths.
+   *
+   * @param $assert_session
+   * @param $blocked
+   */
+  protected function checkRouteAccess($assert_session, $blocked = FALSE) {
+    $actor_stream_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()])->toString();
+    $this->drupalGet($actor_stream_href);
+    $assert_session->statusCodeEquals($blocked ? 403 : 200);
+    foreach (['activitypub.outbox', 'activitypub.inbox', 'activitypub.followers', 'activitypub.following'] as $route_name) {
+      $href = Url::fromRoute($route_name, ['activitypub_actor' => $this->accountNameOne])->toString();
+      $this->drupalGet($href);
+      $status = $blocked ? 403 : 200;
+      // 400 is fine as an assert for 'ok' for inbox.
+      if ($route_name == 'activitypub.inbox' && !$blocked) {
+        $status = 400;
+      }
+
+      $assert_session->statusCodeEquals($status, 'route ' . $route_name . ' equals ' . $status);
+    }
   }
 
 }

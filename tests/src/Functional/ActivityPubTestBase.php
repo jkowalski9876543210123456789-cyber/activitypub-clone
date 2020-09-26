@@ -5,6 +5,8 @@ namespace Drupal\Tests\activitypub\Functional;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
 use Drupal\user\UserInterface;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ServerException;
@@ -80,7 +82,8 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected $authenticatedUserPermissions = [
     'allow users to enable activitypub',
     'administer nodes',
-    'bypass node access'
+    'bypass node access',
+    'access user profiles'
   ];
 
   /**
@@ -95,6 +98,10 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected function setUp() {
     parent::setUp();
+
+    /** @var \Drupal\user\RoleInterface $role */
+    $role = Role::load(RoleInterface::ANONYMOUS_ID);
+    $this->grantPermissions($role, ['access user profiles']);
 
     try {
       $this->adminUser = $this->createUser([], 'administrator', TRUE);
@@ -178,6 +185,29 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       ],
     ];
     $entity = \Drupal::entityTypeManager()->getStorage('activitypub_object_mapping')->create($values);
+    $entity->save();
+  }
+
+  /**
+   * Generate dummy Activity for a user id.
+   *
+   * @param $uid
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function createActivity($uid) {
+    $values = [
+      'status' => TRUE,
+      'uid' => $uid,
+      'collection' => 'inbox',
+      'type' => 'Type',
+      'actor' => 'actor',
+      'target' => 'target',
+      'object' => 'object',
+    ];
+    $entity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->create($values);
     $entity->save();
   }
 

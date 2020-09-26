@@ -14,6 +14,13 @@ interface ActivityPubKeysInterface {
   public function generateKeys($path);
 
   /**
+   * Delete keys.
+   *
+   * @param $path
+   */
+  public function deleteKeys($path);
+
+  /**
    * Get the public key for a path.
    *
    * @param $path

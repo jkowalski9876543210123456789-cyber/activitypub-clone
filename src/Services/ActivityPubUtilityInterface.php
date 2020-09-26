@@ -57,4 +57,11 @@ interface ActivityPubUtilityInterface {
    */
   public function onUserDelete(UserInterface $account);
 
+  /**
+   * Act on actor delete.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
+   */
+  public function onActorDelete(ActivityPubActorInterface $actor);
+
 }

@@ -5,6 +5,7 @@
  * ActivityPub module file.
  */
 
+use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
@@ -47,6 +48,16 @@ function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state
  */
 function activitypub_user_delete(UserInterface $account) {
   \Drupal::service('activitypub.utility')->onUserDelete($account);
+}
+
+/**
+ * Implements hook_activitypub_actor_delete().
+ *
+ * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
+ */
+function activitypub_activitypub_actor_delete(ActivityPubActorInterface $actor) {
+  \Drupal::service('activitypub.keys')->deleteKeys($actor->getName());
+  \Drupal::service('activitypub.utility')->onActorDelete($actor);
 }
 
 /**

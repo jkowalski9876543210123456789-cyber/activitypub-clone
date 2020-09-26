@@ -99,7 +99,6 @@ activitypub.actor.delete:
     _form: '\Drupal\activitypub\Form\ConfirmActivityPubActorDeleteForm'
     _title: 'Delete actor'
   requirements:
-    # todo access method?
     _permission: 'access content'
   options:
     parameters:
@@ -112,8 +111,7 @@ activitypub.stream.user:
     _controller: '\Drupal\activitypub\Controller\ActivityStreamController::stream'
     _title: 'Stream'
   requirements:
-    # todo access method?
-    _permission: 'access content'
+    _entity_access: 'user.view'
 
 activitypub.host.meta:
   path: '/.well-known/host-meta'

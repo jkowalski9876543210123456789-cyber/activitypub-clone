@@ -104,4 +104,12 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
 
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function deleteKeys($path) {
+    $dir_path = rtrim(activitypub_keys_path(), '/') . '/' . $path;
+    $this->fileSystem->deleteRecursive($dir_path);
+  }
+
 }
