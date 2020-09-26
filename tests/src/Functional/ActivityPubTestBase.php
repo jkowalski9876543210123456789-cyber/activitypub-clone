@@ -170,9 +170,9 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       'target_bundle' => $bundle,
       'target_entity_type_id' => 'node',
       'activity' => $activity,
-      'object' => $object,
+      'object' => 'activitypub_core_types::' . $object,
       'label' => $bundle . ' - ' . $object,
-      'id' => $bundle . '_' . strtolower($object),
+      'id' => 'map',
       'field_mapping' => [
         [
           'field_name' => 'published',

@@ -17,6 +17,20 @@ interface ActivityPubObjectMappingInterface extends ConfigEntityInterface {
   public function getActivityPubActivity();
 
   /**
+   * Returns the ActivityPub plugin and object.
+   *
+   * @return string
+   */
+  public function getPluginAndObject();
+
+  /**
+   * Returns the Plugin.
+   *
+   * @return string
+   */
+  public function getActivityPubPlugin();
+
+  /**
    * Returns the ActivityPub object.
    *
    * @return string

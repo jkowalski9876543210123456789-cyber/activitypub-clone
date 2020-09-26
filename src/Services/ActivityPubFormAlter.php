@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Services;
 
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -14,6 +15,9 @@ use Drupal\user\EntityOwnerInterface;
 class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
   use StringTranslationTrait;
+  use DependencySerializationTrait {
+    __sleep as traitSleep;
+  }
 
   /**
    * The ActivityPub Actor storage.
@@ -55,7 +59,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *
    * @var \Drupal\Core\Session\AccountInterface
    */
-  protected $current_user;
+  protected $currentUser;
 
   /**
    * ActivityPubFormAlter constructor
@@ -78,7 +82,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
-    $this->current_user = $current_user;
+    $this->currentUser = $current_user;
   }
 
   /**
@@ -231,7 +235,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
 
-    $actor = $this->actorStorage->loadActorByEntityIdAndType($this->current_user->id(), 'person');
+    $actor = $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
     if (!$actor) {
       return;
     }
@@ -275,18 +279,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $entity = $form_state->getFormObject()->getEntity();
     if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($map = $form_state->getValue('activitypub_mapping'))) {
 
-      /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $mapping */
-      $mapping = $this->objectMapStorage->load($map);
-      $actor = $this->actorStorage->loadActorByEntityIdAndType($this->current_user->id(), 'person');
-
       $values = [
         'status' => TRUE,
         'collection' => 'outbox',
-        'type' => $mapping->getActivityPubObject(),
-        'actor' => $this->activityPubUtility->getActivityPubURL($actor),
-        'target' => '',
-        'object' => '',
-        'uid' => $this->current_user->id(),
+        'type' => $map,
+        'uid' => $this->currentUser->id(),
+        'entity_type_id' => $entity->getEntityTypeId(),
+        'entity_id' => $entity->id(),
       ];
       $activity = $this->activityStorage->create($values);
       $activity->save();

@@ -51,7 +51,7 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
-      'activitypub_mapping' => 'page_note',
+      'activitypub_mapping' => 'map',
     ];
     $this->drupalPostForm(NULL, $edit, 'Save');
     $assert_session->addressEquals('node/1');

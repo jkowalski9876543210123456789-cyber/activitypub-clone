@@ -133,7 +133,7 @@ class ActivityPubObjectMappingForm extends EntityForm {
     $form['object'] = [
       '#type' => 'select',
       '#title' => $this->t('ActivityPub object'),
-      '#default_value' => $this->entity->getActivityPubObject(),
+      '#default_value' => $this->entity->getPluginAndObject(),
       '#options' => $activitypub_object_options,
       '#ajax' => [
         'trigger_as' => ['name' => 'mapping_configure'],
@@ -166,7 +166,7 @@ class ActivityPubObjectMappingForm extends EntityForm {
     ];
 
     $bundle = $form_state->getValue('target_bundle') ?: $this->entity->getTargetBundle();
-    $object = $form_state->getValue('object') ?: $this->entity->getActivityPubObject();
+    $object = $form_state->getValue('object') ?: $this->entity->getPluginAndObject();
 
     if (!empty($bundle) && !empty($object)) {
 

@@ -17,14 +17,14 @@ use Drupal\Component\Annotation\Plugin;
 class ActivityPubObject extends Plugin {
 
   /**
-   * The widget plugin id.
+   * The plugin id.
    *
    * @var string
    */
   public $id;
 
   /**
-   * The human-readable name of the widget plugin.
+   * The human-readable name of the plugin.
    *
    * @var \Drupal\Core\Annotation\Translation
    *
@@ -42,7 +42,7 @@ class ActivityPubObject extends Plugin {
   public $description;
 
   /**
-   * Class used to retrieve derivative definitions of the facet_manager.
+   * Class used to retrieve derivative definitions.
    *
    * @var string
    */

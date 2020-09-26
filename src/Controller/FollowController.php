@@ -66,6 +66,7 @@ class FollowController extends BaseController {
 
     try {
 
+      // TODO paging
       $page = $request->get('page');
       if (!isset($page)) {
         $data = $this->getCollectionInfo($user, $activitypub_actor, $type);

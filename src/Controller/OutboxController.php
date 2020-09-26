@@ -3,13 +3,41 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\Core\Controller\ControllerBase;
+use Drupal\activitypub\Services\ActivityPubKeysInterface;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
+use Drupal\activitypub\Services\Object\ObjectPluginManager;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 class OutboxController extends BaseController {
+
+  /**
+   * The ActivityPub object plugin manager.
+   *
+   * @var \Drupal\activitypub\Services\Object\ObjectPluginManager
+   */
+  protected $objectPluginManager;
+
+  /**
+   * Outbox constructor
+   *
+   * @param \Drupal\activitypub\Services\Object\ObjectPluginManager $objectPluginManager
+   */
+  public function __construct(ObjectPluginManager $objectPluginManager) {
+    $this->objectPluginManager = $objectPluginManager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static(
+      $container->get('plugin.manager.activitypub.object')
+    );
+  }
 
   /**
    * Outbox routing callback.
@@ -87,12 +115,20 @@ class OutboxController extends BaseController {
       'id' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
     ];
 
+    // TODO paging.
     $items = [];
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
-    $conditions = ['uid' => $activitypub_actor->getOwnerId()];
-    $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+    $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+    $ids = $storage->getQuery()
+      ->condition('uid', $activitypub_actor->getOwnerId())
+      ->sort('id', 'DESC')
+      ->execute();
+    $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
-      $items[] = $activity->getType();
+      /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $activityPubObjectMapping */
+      $activityPubObjectMapping = $this->entityTypeManager()->getStorage('activitypub_object_mapping')->load($activity->getType());
+      $entity = $this->entityTypeManager()->getStorage($activity->getTargetEntityTypeId())->load($activity->getTargetEntityId());
+      $items[] = $activity->generateActivity($activityPubObjectMapping, $this->objectPluginManager, $entity);
     }
 
     $data['orderedItems'] = $items;

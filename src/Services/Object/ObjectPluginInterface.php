@@ -2,8 +2,11 @@
 
 namespace Drupal\activitypub\Services\Object;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Entity\ActivityPubObjectMappingInterface;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\DependentPluginInterface;
+use Drupal\Core\Entity\EntityInterface;
 
 /**
  * Provides an interface describing the activitypub objects.
@@ -35,5 +38,16 @@ interface ObjectPluginInterface extends ConfigurableInterface, DependentPluginIn
    *   A collection of objects.
    */
   public function getProperties($object);
+
+  /**
+   * Generate the activity.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   * @param \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $objectMapping
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *
+   * @return array
+   */
+  public function generate(ActivityPubActivityInterface $activity, ActivityPubObjectMappingInterface $objectMapping, EntityInterface $entity);
 
 }

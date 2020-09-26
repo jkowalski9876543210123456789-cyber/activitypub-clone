@@ -117,8 +117,24 @@ class ActivityPubObjectMapping extends ConfigEntityBase implements ActivityPubOb
   /**
    * {@inheritdoc}
    */
-  public function getActivityPubObject() {
+  public function getPluginAndObject() {
     return $this->object;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getActivityPubPlugin() {
+    $ex = explode('::', $this->object);
+    return $ex[0];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getActivityPubObject() {
+    $ex = explode('::', $this->object);
+    return $ex[1];
   }
 
   /**

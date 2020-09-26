@@ -2,7 +2,9 @@
 
 namespace Drupal\activitypub\Entity;
 
+use Drupal\activitypub\Services\Object\ObjectPluginManager;
 use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -83,6 +85,29 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getTargetEntityTypeId() {
+    return $this->get('entity_type_id')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getTargetEntityId() {
+    return $this->get('entity_id')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function generateActivity(ActivityPubObjectMappingInterface $activityPubMapping, ObjectPluginManager $objectPluginManager, EntityInterface $entity) {
+    /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
+    $object = $objectPluginManager->createInstance($activityPubMapping->getActivityPubPlugin());
+    return $object->generate($this, $activityPubMapping, $entity);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
     $fields = parent::baseFieldDefinitions($entity_type);
     $fields += static::ownerBaseFieldDefinitions($entity_type);
@@ -110,6 +135,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     $fields['object'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Object'))
       ->setSetting('max_length', 255);
+
+    $fields['entity_type_id'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Entity Type'))
+      ->setSetting('max_length', 255);
+
+    $fields['entity_id'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Entity ID'));
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(new TranslatableMarkup('Status'))

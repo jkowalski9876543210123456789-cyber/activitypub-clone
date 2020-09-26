@@ -50,7 +50,6 @@ class InboxController extends BaseController {
    */
   public function inbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
-    $user = $activitypub_actor->getOwner();
 
     try {
       $payload = Util::decodeJson((string)$request->getContent());

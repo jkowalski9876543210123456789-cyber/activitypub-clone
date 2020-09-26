@@ -23,15 +23,50 @@ abstract class ObjectPluginBase extends PluginBase implements ObjectPluginInterf
    */
   public function getActivities() {
     return [
-      'Create', 'Like', 'Follow'
+      'Create', 'Like'
     ];
+  }
+
+  /**
+   * Get value for a property.
+   *
+   * @param $property
+   * @param $value
+   *
+   * @return array|mixed|null
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function getvalue($property, $value) {
+    $return = NULL;
+
+    switch ($property) {
+      case 'published':
+        $return = \Drupal::service('date.formatter')->format($value[0]['value'], 'custom', 'Y-m-d\TH:i:s\Z');
+        break;
+      case 'content':
+        $return = $value[0]['value'];
+        break;
+      case 'inReplyTo':
+        $return = $value[0]['uri'];
+        break;
+      case 'attachment':
+        $file = \Drupal::entityTypeManager()->getStorage('file')->load($value[0]['target_id']);
+        $return = [
+          'type' => 'Image',
+          'url' => file_create_url($file->getFileUri()),
+        ];
+        break;
+    }
+
+    return $return;
   }
 
   /**
    * {@inheritdoc}
    */
   public function defaultConfiguration() {
-    return ['show_numbers' => FALSE];
+    return [];
   }
 
   /**
