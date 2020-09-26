@@ -44,7 +44,8 @@ activitypub.user:
     _form: '\Drupal\activitypub\Form\ActivityPubUserForm'
     _title: 'ActivityPub'
   requirements:
-    _permission: 'allow users to enable activitypub'
+    _entity_access: 'user.update'
+    _custom_access: '\Drupal\activitypub\Form\ActivityPubUserForm::currentUserCheck'
 
 activitypub.user.self:
   path: '/user/{user}/activitypub/{activitypub_actor}'

@@ -2,7 +2,9 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubFormAlterInterface;
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\user\UserInterface;
@@ -40,6 +42,23 @@ class ActivityPubUserForm extends FormBase {
    */
   public function getFormId() {
     return 'activitypub_user_form';
+  }
+
+  /**
+   * Check that the actor points to the user.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   The access result.
+   */
+  public function currentUserCheck(UserInterface $user) {
+
+    if ($user->id() == $this->currentUser()->id()) {
+      return AccessResult::allowedIfHasPermission($user,'allow users to enable activitypub');
+    }
+
+    return AccessResult::forbidden();
   }
 
   /**

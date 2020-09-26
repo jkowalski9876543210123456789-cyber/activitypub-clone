@@ -37,7 +37,6 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
    * Check that the actor points to the user.
    *
    * @param \Drupal\user\UserInterface $user
-   *
    * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
    *
    * @return \Drupal\Core\Access\AccessResultInterface
