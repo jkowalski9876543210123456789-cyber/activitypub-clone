@@ -55,6 +55,20 @@ class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInte
   /**
    * {@inheritdoc}
    */
+  public function getTargetEntityId() {
+    return $this->get('entity_id')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getType() {
+    return $this->get('type')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getName() {
     return $this->get('name')->value;
   }

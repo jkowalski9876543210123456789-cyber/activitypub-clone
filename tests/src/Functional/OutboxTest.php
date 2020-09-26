@@ -27,7 +27,7 @@ class OutboxTest extends ActivityPubTestBase {
     $this->enableActivityPub($assert_session);
     $this->drupalLogout();
 
-    $outbox = Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
+    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
     $this->drupalGet($outbox);
     $assert_session->statusCodeEquals(200);
 

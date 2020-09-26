@@ -5,13 +5,13 @@ namespace Drupal\activitypub\Controller;
 use ActivityPhp\Type;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Path\PathMatcherInterface;
+use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-class InboxController extends ControllerBase {
+class InboxController extends BaseController {
 
   /**
    * The path matcher.
@@ -43,11 +43,12 @@ class InboxController extends ControllerBase {
    * Inbox routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
-  public function inbox(Request $request, ActivitypubActorInterface $activitypub_actor) {
+  public function inbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
     $user = $activitypub_actor->getOwner();
 

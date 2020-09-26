@@ -11,37 +11,6 @@ use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
 
 /**
- * Implements hook_entity_extra_field_info().
- */
-function activitypub_entity_extra_field_info() {
-  $fields = [];
-
-  $fields['user']['user']['form']['activitypub'] = [
-    'label' => t('ActivityPub settings'),
-    'description' => t('ActivityPub module form element.'),
-    'weight' => 5,
-  ];
-
-  return $fields;
-}
-
-/**
- * Implements hook_form_FORM_ID_alter().
- *
- * Add the ActivityPub form element to the user edit page.
- *
- * @param $form
- * @param \Drupal\Core\Form\FormStateInterface $form_state
- */
-function activitypub_form_user_form_alter(&$form, FormStateInterface $form_state) {
-  /** @var \Drupal\user\UserInterface $account */
-  $account = $form_state->getFormObject()->getEntity();
-  if ($account->id() && $account->hasPermission('allow users to enable activitypub')) {
-    \Drupal::service('activitypub.form_alter')->addActivityPubSettingsFormElement($form, $form_state, $account, 'person');
-  }
-}
-
-/**
  * Implements hook_user_delete().
  *
  * @param \Drupal\user\UserInterface $account

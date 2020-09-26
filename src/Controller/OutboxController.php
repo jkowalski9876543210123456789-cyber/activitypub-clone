@@ -5,20 +5,22 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
+use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-class OutboxController extends ControllerBase {
+class OutboxController extends BaseController {
 
   /**
    * Outbox routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
-  public function outbox(Request $request, ActivitypubActorInterface $activitypub_actor) {
+  public function outbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
     $data = NULL;
 
@@ -26,10 +28,10 @@ class OutboxController extends ControllerBase {
 
       $page = $request->get('page');
       if (!isset($page)) {
-        $data = $this->getCollectionInfo($activitypub_actor);
+        $data = $this->getCollectionInfo($user, $activitypub_actor);
       }
       else {
-        $data = $this->getCollectionItems($activitypub_actor, $page);
+        $data = $this->getCollectionItems($user, $activitypub_actor, $page);
       }
 
       $status = 200;
@@ -44,21 +46,22 @@ class OutboxController extends ControllerBase {
   /**
    * Get collection info.
    *
+   * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    *
    * @return array
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionInfo(ActivitypubActorInterface $activitypub_actor) {
+  protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $conditions = ['uid' => $activitypub_actor->getOwnerId()];
     return [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'type' => 'OrderedCollection',
-      'id' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'first' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
+      'id' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
+      'first' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
       'totalItems' => $storage->getActivityCount($conditions),
     ];
   }
@@ -66,6 +69,7 @@ class OutboxController extends ControllerBase {
   /**
    * Get collection items.
    *
+   * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    * @param int $page
    *
@@ -74,13 +78,13 @@ class OutboxController extends ControllerBase {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionItems(ActivitypubActorInterface $activitypub_actor, int $page) {
+  protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page) {
 
     $data = [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'type' => 'OrderedCollectionPage',
-      'partOf' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'id' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
+      'partOf' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
+      'id' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
     ];
 
     $items = [];

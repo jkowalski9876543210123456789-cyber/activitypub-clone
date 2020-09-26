@@ -31,37 +31,41 @@ class ActorTest extends ActivityPubTestBase {
       'activitypub_name' => 'fediverse accountname',
     ];
     $this->drupalLogin($this->authenticatedUserTwo);
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = 'fediverseaccountname_';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = $this->accountNameOne;
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     $assert_session->responseContains('This username is already taken.');
+    $edit['activitypub_name'] = $this->accountNameTwo;
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     $this->drupalLogout();
 
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
+    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
     // By default we'll get back a 400, that's ok as an assertion :)
     $assert_session->statusCodeEquals(400);
 
-    $this->drupalGet(Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()])->toString());
+    $this->drupalGet(Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertTrue(strpos($content->image[0]->url, 'assets/avatar.png') !== FALSE);
 
     $this->drupalLogin($this->authenticatedUserOne);
-    $this->drupalGet('activitypub/actor/delete/unknown');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/unknown');
     $assert_session->statusCodeEquals(404);
-    $this->drupalPostForm('activitypub/actor/delete/' . $this->accountNameOne, array(), 'Confirm');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/' . $this->accountNameTwo);
+    $assert_session->statusCodeEquals(403);
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/' . $this->accountNameOne, array(), 'Confirm');
     self::assertTrue(!file_exists('private://activitypub/keys/' . $this->accountNameOne . '/public.pem'));
-    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/edit');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
     $assert_session->responseNotContains('ActivityPub is enabled.');
     $this->drupalLogout();
 
-    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameOne])->toString());
+    $this->drupalGet(Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(404);
 
     $this->enableActivityPub($assert_session);
@@ -76,8 +80,7 @@ class ActorTest extends ActivityPubTestBase {
     // Block user.
     $this->checkRouteAccess($assert_session);
     $this->authenticatedUserOne->block()->save();
-    // Let's do this in
-    //$this->checkRouteAccess($assert_session, TRUE);
+    $this->checkRouteAccess($assert_session, TRUE);
 
     // Delete user.
     \Drupal::entityTypeManager()->getStorage('user')->load($this->authenticatedUserOne->id())->delete();
@@ -97,11 +100,11 @@ class ActorTest extends ActivityPubTestBase {
    * @param $blocked
    */
   protected function checkRouteAccess($assert_session, $blocked = FALSE) {
-    $actor_stream_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()])->toString();
+    $actor_stream_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString();
     $this->drupalGet($actor_stream_href);
     $assert_session->statusCodeEquals($blocked ? 403 : 200);
     foreach (['activitypub.outbox', 'activitypub.inbox', 'activitypub.followers', 'activitypub.following'] as $route_name) {
-      $href = Url::fromRoute($route_name, ['activitypub_actor' => $this->accountNameOne])->toString();
+      $href = Url::fromRoute($route_name, ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString();
       $this->drupalGet($href);
       $status = $blocked ? 403 : 200;
       // 400 is fine as an assert for 'ok' for inbox.

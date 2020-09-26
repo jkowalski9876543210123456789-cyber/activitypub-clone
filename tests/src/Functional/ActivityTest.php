@@ -26,8 +26,8 @@ class ActivityTest extends ActivityPubTestBase {
     $this->enableActivityPub($assert_session, TRUE);
     $this->drupalLogout();
 
-    $actor_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserOne->id()], ['absolute' => TRUE])->toString();
-    $follow_href = Url::fromRoute('activitypub.stream.user', ['user' => $this->authenticatedUserTwo->id()], ['absolute' => TRUE])->toString();
+    $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
+    $follow_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
     $payload = [
       'type' => 'Follow',
@@ -36,7 +36,7 @@ class ActivityTest extends ActivityPubTestBase {
       'actor' => $actor_href,
       'object' => $follow_href,
     ];
-    $inbox = Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $this->accountNameTwo])->toString();
+    $inbox = Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo])->toString();
     $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
     self::assertEquals(201, $response->getStatusCode());
 
@@ -49,37 +49,37 @@ class ActivityTest extends ActivityPubTestBase {
     self::assertEquals($follow_href, $activity->getTarget());
 
     // Get followers of account 1.
-    $this->drupalGet('person/' . $this->accountNameOne . '/followers');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/followers');
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(0, $content->totalItems);
 
     // Get following of account 1.
-    $this->drupalGet('person/' . $this->accountNameOne . '/following');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/following');
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(1, $content->totalItems);
 
     // Get following of account 1.
-    $this->drupalGet('person/' . $this->accountNameOne . '/following', ['query' => ['page' => 0]]);
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/following', ['query' => ['page' => 0]]);
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals($content->orderedItems[0], $follow_href);
 
     // Get followers of account 2.
-    $this->drupalGet('person/' . $this->accountNameTwo . '/followers');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/followers');
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(1, $content->totalItems);
 
     // Get following of account 2.
-    $this->drupalGet('person/' . $this->accountNameTwo . '/following');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/following');
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(0, $content->totalItems);
 
     // Get following of account 2.
-    $this->drupalGet('person/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals($content->orderedItems[0], $actor_href);
@@ -89,7 +89,7 @@ class ActivityTest extends ActivityPubTestBase {
     $edit = [
       'activitypub_blocked_domains' => 'http://blocked.domain*',
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     $assert_session->responseContains('http://blocked.domain*');
     $this->drupalLogout();
 

@@ -90,10 +90,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $actor = $this->actorStorage->loadActorByEntityIdAndType($entity->id(), $type);
 
     $form['activitypub'] = [
-      '#type' => 'details',
-      '#title' => $this->t('ActivityPub settings'),
-      '#open' => TRUE,
-      '#weight' => 0,
+      '#type' => 'container',
+    ];
+
+    $form['activitypub']['entity'] = [
+      '#type' => 'value',
+      '#value' => $entity,
     ];
 
     if ($actor) {
@@ -105,7 +107,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       ];
       $form['activitypub']['delete'] = [
         '#weight' => 20,
-        '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['activitypub_actor' => $actor->getName()]))->toString() . '</p>',
+        '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()]))->toString() . '</p>',
       ];
       $form['activitypub']['activitypub_actor'] = [
         '#type' => 'value',
@@ -151,7 +153,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $form['activitypub']['activitypub_blocked_domains']['#default_value'] = $actor->getBlockedDomains();
     }
 
-    $form['actions']['submit']['#submit'][] = [$this, 'submitSettingsForm'];
+    $form['submit'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Save'),
+    ];
+
+    $form['#submit'][] = [$this, 'submitSettingsForm'];
   }
 
   /**
@@ -186,7 +193,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   public function submitSettingsForm($form, FormStateInterface $form_state) {
     if ($form_state->getValue('activitypub_enable')) {
 
-      $entity = $form_state->getFormObject()->getEntity();
+      $entity = $form_state->getValue('entity');
 
       $values = [
         'entity_id' => $entity->id(),

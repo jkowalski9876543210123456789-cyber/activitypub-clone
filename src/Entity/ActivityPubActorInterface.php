@@ -11,6 +11,16 @@ use Drupal\user\EntityOwnerInterface;
 interface ActivityPubActorInterface extends ContentEntityInterface, EntityOwnerInterface {
 
   /**
+   * Returns the entity id.
+   */
+  public function getTargetEntityId();
+
+  /**
+   * Returns the type.
+   */
+  public function getType();
+
+  /**
    * Returns the name of the Actor.
    *
    * @return string

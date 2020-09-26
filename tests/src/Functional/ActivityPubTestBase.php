@@ -129,13 +129,13 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $edit = [
       'activitypub_enable' => TRUE,
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub', $edit, 'Save');
     $assert_session->responseContains('Please enter your ActivityPub username.');
     $edit = [
       'activitypub_enable' => TRUE,
       'activitypub_name' => $this->accountNameOne,
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/edit', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub', $edit, 'Save');
 
     if ($enable_second_account) {
       $this->drupalLogin($this->authenticatedUserTwo);
@@ -143,7 +143,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
         'activitypub_enable' => TRUE,
         'activitypub_name' => $this->accountNameTwo,
       ];
-      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/edit', $edit, 'Save');
+      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
     }
   }
 

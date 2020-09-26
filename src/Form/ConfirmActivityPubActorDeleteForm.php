@@ -3,10 +3,12 @@
 namespace Drupal\activitypub\Form;
 
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\user\UserInterface;
 
 class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
 
@@ -21,8 +23,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getCancelUrl() {
-    // TODO
-    return Url::fromRoute('<front>');
+    return Url::fromRoute('activitypub.user', ['user' => $this->currentUser()->id()]);
   }
 
   /**
@@ -33,10 +34,30 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
   }
 
   /**
+   * Check that the actor points to the user.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   The access result.
+   */
+  public function actorUserCheck(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
+
+    if ($user->id() == $activitypub_actor->getTargetEntityId()) {
+      return AccessResult::allowed();
+    }
+
+    return AccessResult::forbidden();
+  }
+
+  /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ActivityPubActorInterface $activitypub_actor = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, UserInterface $user = NULL, ActivityPubActorInterface $activitypub_actor = NULL) {
     $form = parent::buildForm($form, $form_state);
+
     $form['activitypub_actor'] = [
       '#type' => 'value',
       '#value' => $activitypub_actor,
@@ -55,7 +76,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
     $this->messenger()->addMessage($this->t('ActivityPub profile has been deleted.'));
     // TODO fix this, to broad
     Cache::invalidateTags(['rendered']);
-    $form_state->setRedirectUrl(Url::fromRoute('entity.user.edit_form', ['user' => $activitypub_actor->getOwnerId()]));
+    $form_state->setRedirectUrl(Url::fromRoute('activitypub.user', ['user' => $activitypub_actor->getOwnerId()]));
   }
 
 }

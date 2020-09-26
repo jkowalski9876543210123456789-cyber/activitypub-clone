@@ -2,15 +2,15 @@
 
 namespace Drupal\activitypub\Controller;
 
+use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
-use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
-class ActivityStreamController extends ControllerBase {
+class UserController extends BaseController {
 
   /**
    * The ActivityPub keys service.
@@ -27,7 +27,7 @@ class ActivityStreamController extends ControllerBase {
   protected $activityPubUtility;
 
   /**
-   * ActivityStreamController constructor
+   * SelfController constructor
    *
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activityPubKeys
    *   The ActivityPub keys service.
@@ -50,20 +50,26 @@ class ActivityStreamController extends ControllerBase {
   }
 
   /**
-   * AP info routing callback.
+   * AP configure callback.
    *
    * @param \Drupal\user\UserInterface $user
    *
-   * @return \Symfony\Component\HttpFoundation\JsonResponse
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @return array $build
    */
-  public function stream(UserInterface $user) {
+  public function user(UserInterface $user) {
+    //return ['form' => $this->ac];
+    return 'jow';
+  }
 
-    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
-    $storage = $this->entityTypeManager()->getStorage('activitypub_actor');
-    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
-    $actor = $storage->loadActorByEntityIdAndType($user->id(), 'person');
+  /**
+   * Self routing callback.
+   *
+   * @param \Drupal\user\UserInterface $user
+   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
+   *
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
+   */
+  public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
 
     $data = [
       'type' => 'Person',
@@ -71,12 +77,12 @@ class ActivityStreamController extends ControllerBase {
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
-      'id' => $this->activityPubUtility->getActivityPubURL($actor),
-      'inbox' => Url::fromRoute('activitypub.inbox', ['activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(),
-      'outbox' => Url::fromRoute('activitypub.outbox', ['activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(),
+      'id' => $this->activityPubUtility->getActivityPubURL($activitypub_actor),
+      'inbox' => Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
+      'outbox' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'publicKey' => [
-        'id' => $actor->getName(),
-        'publicKeyPem' => $this->activityPubKeys->getPublicKey($actor->getName()),
+        'id' => $activitypub_actor->getName(),
+        'publicKeyPem' => $this->activityPubKeys->getPublicKey($activitypub_actor->getName()),
       ],
     ];
 

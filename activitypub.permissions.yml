@@ -5,8 +5,5 @@ administer activitypub settings:
   title: 'Administer ActivityPub settings'
   description: ''
 
-access activitypub actor overview:
-  title: 'Access activitypub actor overview page'
-
 allow users to enable activitypub:
   title: 'Allow users to enable ActivityPub for their account'

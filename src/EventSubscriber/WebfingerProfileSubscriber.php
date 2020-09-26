@@ -85,7 +85,6 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
       $json_rd->setSubject($subject);
     }
 
-    // TODO the library only finds one link, even though the response is fine.
     // Determine if there is a user account path for a requested name.
     if (isset($params[WebfingerParameters::ACCOUNT_KEY_NAME]) && ($actor = $this->getActor($params[WebfingerParameters::ACCOUNT_KEY_NAME])) && ($user = $this->getUserByUid($actor->getOwnerId()))) {
 
@@ -100,10 +99,14 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         ->setHref($account_href);
       $json_rd->addLink($link);
 
+      $url = Url::fromRoute('activitypub.user.self', ['user' => $user->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $response_cacheability->addCacheableDependency($url);
+      $self_href = $url->getGeneratedUrl();
+
       $link = new JsonRdLink();
       $link->setRel('self')
         ->setType('application/activity+json')
-        ->setHref($account_href . '/activitypub-stream');
+        ->setHref($self_href);
       $json_rd->addLink($link);
 
       if ($image_style_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {

@@ -38,85 +38,101 @@ activitypub.settings:
   requirements:
     _permission: 'administer activitypub settings'
 
+activitypub.user:
+  path: '/user/{user}/activitypub'
+  defaults:
+    _form: '\Drupal\activitypub\Form\ActivityPubUserForm'
+    _title: 'ActivityPub'
+  requirements:
+    _permission: 'allow users to enable activitypub'
+
+activitypub.user.self:
+  path: '/user/{user}/activitypub/{activitypub_actor}'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\UserController::self'
+    _title: 'Self'
+  methods: [GET]
+  requirements:
+    _entity_access: 'user.view'
+    _custom_access: '\Drupal\activitypub\Controller\UserController::actorUserCheck'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
 activitypub.inbox:
-  path: '/person/{activitypub_actor}/inbox'
+  path: '/user/{user}/activitypub/{activitypub_actor}/inbox'
   defaults:
     _controller: '\Drupal\activitypub\Controller\InboxController::inbox'
     _title: 'Inbox'
   requirements:
-    # todo restrict to post?
-    # todo access method?
-    _permission: 'access content'
-  options:
-    parameters:
-      activitypub_actor:
-        type: 'activitypub_actor'
-
-activitypub.followers:
-  path: '/person/{activitypub_actor}/followers'
-  defaults:
-    _controller: '\Drupal\activitypub\Controller\FollowController::followers'
-    _title: 'Followers'
-  requirements:
-    # todo restrict to get?
-    # todo access method?
-    _permission: 'access content'
-  options:
-    parameters:
-      activitypub_actor:
-        type: 'activitypub_actor'
-
-activitypub.following:
-  path: '/person/{activitypub_actor}/following'
-  defaults:
-    _controller: '\Drupal\activitypub\Controller\FollowController::following'
-    _title: 'Following'
-  requirements:
-    # todo restrict to get?
-    # todo access method?
-    _permission: 'access content'
+    _entity_access: 'user.view'
+    _custom_access: '\Drupal\activitypub\Controller\InboxController::actorUserCheck'
   options:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
 
 activitypub.outbox:
-  path: '/person/{activitypub_actor}/outbox'
+  path: '/user/{user}/activitypub/{activitypub_actor}/outbox'
   defaults:
     _controller: '\Drupal\activitypub\Controller\OutboxController::outbox'
     _title: 'Outbox'
+  methods: [GET]
   requirements:
-    # todo access method?
-    _permission: 'access content'
+    _entity_access: 'user.view'
+    _custom_access: '\Drupal\activitypub\Controller\OutboxController::actorUserCheck'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
+activitypub.followers:
+  path: '/user/{user}/activitypub/{activitypub_actor}/followers'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\FollowController::followers'
+    _title: 'Followers'
+  methods: [GET]
+  requirements:
+    _entity_access: 'user.view'
+    _custom_access: '\Drupal\activitypub\Controller\FollowController::actorFollowUserCheck'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+
+activitypub.following:
+  path: '/user/{user}/activitypub/{activitypub_actor}/following'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\FollowController::following'
+    _title: 'Following'
+  methods: [GET]
+  requirements:
+    _entity_access: 'user.view'
+    _custom_access: '\Drupal\activitypub\Controller\FollowController::actorFollowUserCheck'
   options:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
 
 activitypub.actor.delete:
-  path: '/activitypub/actor/delete/{activitypub_actor}'
+  path: '/user/{user}/activitypub/delete/{activitypub_actor}'
   defaults:
     _form: '\Drupal\activitypub\Form\ConfirmActivityPubActorDeleteForm'
     _title: 'Delete actor'
   requirements:
-    _permission: 'access content'
+    _entity_access: 'user.update'
+    _custom_access: '\Drupal\activitypub\Form\ConfirmActivityPubActorDeleteForm::actorUserCheck'
   options:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
-
-activitypub.stream.user:
-  path: '/user/{user}/activitypub-stream'
-  defaults:
-    _controller: '\Drupal\activitypub\Controller\ActivityStreamController::stream'
-    _title: 'Stream'
-  requirements:
-    _entity_access: 'user.view'
 
 activitypub.host.meta:
   path: '/.well-known/host-meta'
   defaults:
     _controller: '\Drupal\activitypub\Controller\WellKnownController::hostMeta'
     _title: 'Host meta'
+  methods: [GET]
   requirements:
     _permission: 'access content'
