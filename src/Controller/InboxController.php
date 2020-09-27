@@ -2,9 +2,11 @@
 
 namespace Drupal\activitypub\Controller;
 
+use ActivityPhp\Server\Http\HttpSignature;
 use ActivityPhp\Type;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -21,13 +23,21 @@ class InboxController extends BaseController {
   protected $pathMatcher;
 
   /**
+   * The ActivityPub Utility service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
+   */
+  protected $activityPubUtility;
+
+  /**
    * InboxController constructor
    *
    * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
    *   The path matcher.
    */
-  public function __construct(PathMatcherInterface $path_matcher) {
+  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility) {
     $this->pathMatcher = $path_matcher;
+    $this->activityPubUtility = $activitypub_utility;
   }
 
   /**
@@ -35,7 +45,8 @@ class InboxController extends BaseController {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('path.matcher')
+      $container->get('path.matcher'),
+      $container->get('activitypub.utility')
     );
   }
 
@@ -54,24 +65,39 @@ class InboxController extends BaseController {
     try {
       $payload = Util::decodeJson((string)$request->getContent());
 
-      // Cast as an ActivityStreams type
-      $activity = Type::create($payload);
+      // In tests, we can't use the verification as the server has no clue
+      // about the test. Need to figure out how to get around that.
+      if ($this->moduleHandler()->moduleExists('activitypub_test')) {
+        $verified = TRUE;
+      }
+      else {
+        $httpSignature = new HttpSignature($this->activityPubUtility->getServer());
+        $verified = $httpSignature->verify($request);
+      }
 
-      // Check blocked domains.
-      if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activity->get('actor'))) {
-        /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
-        $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-        $values = [
-          'uid' => $user->id(),
-          'collection' => 'inbox',
-          'type' => $activity->get('type'),
-          'actor' => $activity->get('actor'),
-          'target' => $activity->get('object'),
-        ];
-        $activity = $storage->create($values);
-        $activity->save();
+      if ($verified) {
+        // Cast as an ActivityStreams type.
+        $activity = Type::create($payload);
 
-        $status = 201;
+        // Check blocked domains.
+        if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activity->get('actor'))) {
+          /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
+          $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+          $values = [
+            'uid' => $user->id(),
+            'collection' => 'inbox',
+            'type' => $activity->get('type'),
+            'actor' => $activity->get('actor'),
+            'target' => $activity->get('object'),
+          ];
+          $activity = $storage->create($values);
+          $activity->save();
+
+          $status = 201;
+        }
+        else {
+          $status = 403;
+        }
       }
       else {
         $status = 403;

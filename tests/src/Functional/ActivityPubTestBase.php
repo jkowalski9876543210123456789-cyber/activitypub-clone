@@ -18,6 +18,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected static $modules = [
     'activitypub',
+    'activitypub_test',
     'webfinger',
     'nodeinfo',
     'block',
@@ -253,12 +254,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $keys = \Drupal::service('activitypub.keys');
     $signature = $keys->createSignature($actorOne->getName(), $url, $date);
 
+    file_put_contents('inbox_debug', "hello\n");
+
     $headers = [
       'accept' => 'application/activity+json',
       'host' => $host,
       'date' => $date,
-      'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"'
+      'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
     ];
+
+    file_put_contents('inbox_debug', "in test: " . $headers['Signature'] . "\n", FILE_APPEND);
 
     try {
       $response = $this->httpClient->request('post', $url, ['json' => $payload, 'headers' => $headers]);
