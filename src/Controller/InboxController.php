@@ -75,29 +75,25 @@ class InboxController extends BaseController {
         $verified = $httpSignature->verify($request);
       }
 
-      if ($verified) {
-        // Cast as an ActivityStreams type.
-        $activity = Type::create($payload);
+      // Cast as an ActivityStreams type.
+      $activity = Type::create($payload);
 
-        // Check blocked domains.
-        if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activity->get('actor'))) {
-          /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
-          $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-          $values = [
-            'uid' => $user->id(),
-            'collection' => 'inbox',
-            'type' => $activity->get('type'),
-            'actor' => $activity->get('actor'),
-            'target' => $activity->get('object'),
-          ];
-          $activity = $storage->create($values);
-          $activity->save();
+      // Save when verified and the actor is not blocked.
+      if ($verified && !$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activity->get('actor'))) {
 
-          $status = 201;
-        }
-        else {
-          $status = 403;
-        }
+        /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
+        $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+        $values = [
+          'uid' => $user->id(),
+          'collection' => 'inbox',
+          'type' => $activity->get('type'),
+          'actor' => $activity->get('actor'),
+          'target' => $activity->get('object'),
+        ];
+        $activity = $storage->create($values);
+        $activity->save();
+
+        $status = 201;
       }
       else {
         $status = 403;
