@@ -17,7 +17,7 @@ class ActivityPubCommands extends DrushCommands {
    */
   public function sendActivities() {
     if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
-      \Drupal::service('activitypub.outbox.client')->handleQueue();
+      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue();
     }
   }
 

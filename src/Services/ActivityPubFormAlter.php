@@ -313,6 +313,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'uid' => $this->currentUser->id(),
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
+        'sent' => FALSE,
       ];
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
