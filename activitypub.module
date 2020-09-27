@@ -10,6 +10,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
 
+define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
+
 /**
  * Implements hook_user_delete().
  *

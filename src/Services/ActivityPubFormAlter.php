@@ -62,6 +62,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $currentUser;
 
   /**
+   * The outbox client.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubOutboxClientInterface
+   */
+  protected $activityPubOutboxClient;
+
+  /**
    * ActivityPubFormAlter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -72,17 +79,20 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *   The ActivityPub utility service.
    * @param \Drupal\Core\Session\AccountInterface $current_user
    *   The current user.
+   * @param \Drupal\activitypub\Services\ActivityPubOutboxClientInterface $activitypub_outbox_Client
+   *   The ActivityPub Outbox client service.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubOutboxClientInterface $activitypub_outbox_Client) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->objectMapStorage = $entity_type_manager->getStorage('activitypub_object_mapping');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
     $this->currentUser = $current_user;
+    $this->activityPubOutboxClient = $activitypub_outbox_Client;
   }
 
   /**
@@ -304,8 +314,10 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
       ];
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
       $activity->save();
+      $this->activityPubOutboxClient->createQueueItem($activity);
     }
   }
 

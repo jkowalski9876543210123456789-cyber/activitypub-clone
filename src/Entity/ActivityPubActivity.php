@@ -12,7 +12,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\EntityOwnerTrait;
 
 /**
- * Defines the activitypub activity entity class.
+ * Defines the ActivityPub activity entity class.
  *
  * @ContentEntityType(
  *   id = "activitypub_activity",
@@ -142,6 +142,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['entity_id'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Entity ID'));
+
+    $fields['sent'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(new TranslatableMarkup('Sent'))
+      ->setDefaultValue(FALSE);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(new TranslatableMarkup('Status'))
