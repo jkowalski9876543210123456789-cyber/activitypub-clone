@@ -53,6 +53,15 @@ function activitypub_nodeinfo_alter(&$data) {
 }
 
 /**
+ * Implements hook_cron().
+ */
+function activitypub_cron() {
+  if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'cron') {
+    \Drupal::service('activitypub.outbox.client')->handleQueue();
+  }
+}
+
+/**
  * Returns the path where the keys are stored.
  *
  * @return mixed|null

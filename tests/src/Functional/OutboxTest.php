@@ -55,6 +55,8 @@ class OutboxTest extends ActivityPubTestBase {
     ];
     $this->drupalPostForm(NULL, $edit, 'Save');
     $assert_session->addressEquals('node/1');
+    $this->drupalGet('node/1/edit');
+    $assert_session->pageTextContains('This post has been sent to the outbox.');
     $this->drupalLogout();
 
     $this->drupalGet($outbox);

@@ -10,6 +10,18 @@ use Drush\Commands\DrushCommands;
 class ActivityPubCommands extends DrushCommands {
 
   /**
+   * Send activities.
+   *
+   * @command activitypub:send-activities
+   * @aliases asa,activitypub-send-activities
+   */
+  public function sendActivities() {
+    if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
+      \Drupal::service('activitypub.outbox.client')->handleQueue();
+    }
+  }
+
+  /**
    * Get info about a name via WebFinger.
    *
    * @param $handle

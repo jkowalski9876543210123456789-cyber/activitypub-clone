@@ -1,2 +1,3 @@
 avatar_user_style: 'thumbnail'
 avatar_user_field: 'user_picture'
+send_outbox_handler: ''

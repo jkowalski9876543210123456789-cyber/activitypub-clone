@@ -33,7 +33,6 @@ activitypub.activitypub_object_mapping.*:
           property:
             type: string
 
-
 # schema for activitypub.settings
 activitypub.settings:
   type: config_object
@@ -45,3 +44,6 @@ activitypub.settings:
     avatar_user_field:
       type: string
       label: 'Avatar user field'
+    send_outbox_handler:
+      type: string
+      label: 'Send outbox handler'

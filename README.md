@@ -9,6 +9,11 @@ The default path can be overridden in settings.php via settings:
 $settings['activitypub_keys_path'] = '/your/path/';
 ```
 
+## Sending posts to followers
+
+Activities in the outbox are stored in a queue and send either by
+cron or drush.
+
 ## Default avatar
 
 The default avatar path can be overridden in settings.php via settings:

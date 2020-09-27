@@ -25,3 +25,5 @@ services:
   logger.channel.activitypub:
     parent: logger.channel_base
     arguments: ['activitypub']
+  activitypub.outbox.client:
+    class: Drupal\activitypub\Services\ActivityPubOutboxClient

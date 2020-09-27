@@ -240,18 +240,30 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       return;
     }
 
-    $entities = $this->objectMapStorage->loadByProperties(['status' => TRUE, 'target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
-    if ($entities) {
-      $form['activitypub_wrapper'] = [
-        '#type' => 'details',
-        '#title' => t('ActivityPub outbox'),
-        '#group' => 'advanced',
-      ];
-
-      $options = ['' => $this->t('- Select -')];
-      foreach ($entities as $entity) {
+    $options = [];
+    $outbox_selected = [];
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $outboxEntities */
+    if ($entity->id()) {
+      $outboxEntities = $this->activityStorage->loadByProperties(['entity_type_id' => $entity->getEntityTypeId(), 'entity_id' => $entity->id(), 'collection' => 'outbox']);
+      foreach ($outboxEntities as $outboxEntity) {
+        $outbox_selected[$outboxEntity->getType()] = $outboxEntity->getType();
+      }
+    }
+    $mapEntities = $this->objectMapStorage->loadByProperties(['status' => TRUE, 'target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
+    foreach ($mapEntities as $entity) {
+      if (!isset($outbox_selected[$entity->id()])) {
         $options[$entity->id()] = $entity->label();
       }
+    }
+
+    $form['activitypub_wrapper'] = [
+      '#type' => 'details',
+      '#title' => t('ActivityPub outbox'),
+      '#group' => 'advanced',
+    ];
+
+    if ($options) {
+      $options = ['' => $this->t('- Select -')] + $options;
       $form['activitypub_wrapper']['activitypub_mapping'] = [
         '#type' => 'select',
         '#title' => $this->t('Object'),
@@ -263,6 +275,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
           $form['actions'][$action]['#submit'][] = [$this, 'submitOutboxForm'];
         }
       }
+    }
+    else {
+      $form['activitypub_wrapper']['activitypub_sent'] = [
+        '#markup' => $this->t('This post has been sent to the outbox.'),
+      ];
     }
   }
 

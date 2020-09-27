@@ -75,7 +75,12 @@ class ActivityPubSettingsForm extends ConfigFormBase {
 
     $config = $this->config('activitypub.settings');
 
-    $form['avatar_user_style'] = [
+    $form['media'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Media'),
+    ];
+
+    $form['media']['avatar_user_style'] = [
       '#title' => $this->t('Avatar image style'),
       '#description' => $this->t('This image style will be used for the avatar for local and remote users.'),
       '#default_value' => $config->get('avatar_user_style'),
@@ -92,12 +97,29 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       }
     }
 
-    $form['avatar_user_field'] = [
+    $form['media']['avatar_user_field'] = [
       '#title' => $this->t('Avatar field'),
       '#description' => $this->t('Select the field on the user which contains the user avatar.'),
       '#default_value' => $config->get('avatar_user_field'),
       '#type' => 'select',
       '#options' => $user_image_fields,
+    ];
+
+    $form['outbox'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Outbox'),
+    ];
+
+    $form['outbox']['send_outbox_handler'] = [
+      '#title' => $this->t('Send activities'),
+      '#type' => 'radios',
+      '#options' => [
+        '' => $this->t('Disabled'),
+        'cron' => $this->t('On cron run'),
+        'drush' => $this->t('With drush'),
+      ],
+      '#default_value' => $config->get('send_outbox_handler'),
+      '#description' => $this->t('Activities in the Outbox are not send immediately, but are stored in a queue when the content is published.<br />The drush command is <strong>activitypub-send-activities</strong>')
     ];
 
     return parent::buildForm($form, $form_state);
@@ -110,6 +132,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $this->config('activitypub.settings')
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
+      ->set('send_outbox_handler', $form_state->getValue('send_outbox_handler'))
       ->save();
     parent::submitForm($form, $form_state);
   }
