@@ -6,6 +6,8 @@ use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\activitypub\Services\Object\ObjectPluginManager;
+use Drupal\Core\Cache\CacheableJsonResponse;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -13,31 +15,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 class OutboxController extends BaseController {
-
-  /**
-   * The ActivityPub object plugin manager.
-   *
-   * @var \Drupal\activitypub\Services\Object\ObjectPluginManager
-   */
-  protected $objectPluginManager;
-
-  /**
-   * Outbox constructor
-   *
-   * @param \Drupal\activitypub\Services\Object\ObjectPluginManager $objectPluginManager
-   */
-  public function __construct(ObjectPluginManager $objectPluginManager) {
-    $this->objectPluginManager = $objectPluginManager;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    return new static(
-      $container->get('plugin.manager.activitypub.object')
-    );
-  }
 
   /**
    * Outbox routing callback.
@@ -51,15 +28,18 @@ class OutboxController extends BaseController {
   public function outbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
     $data = NULL;
+    $metadata = new CacheableMetadata();
 
     try {
 
+      $metadata->addCacheContexts(['url.query_args:page']);
+      $metadata->addCacheTags(['user:' . $user->id()]);
       $page = $request->get('page');
       if (!isset($page)) {
-        $data = $this->getCollectionInfo($user, $activitypub_actor);
+        $data = $this->getCollectionInfo($user, $activitypub_actor, $metadata);
       }
       else {
-        $data = $this->getCollectionItems($user, $activitypub_actor, $page);
+        $data = $this->getCollectionItems($user, $activitypub_actor, $page, $metadata);
       }
 
       $status = 200;
@@ -68,7 +48,14 @@ class OutboxController extends BaseController {
       $this->getLogger('activitypub')->notice('Outbox error: @message', ['@message' => $e->getMessage()]);
     }
 
-    return new JsonResponse($data, $status);
+    if ($status == 200) {
+      $response = new CacheableJsonResponse($data);
+      $response->addCacheableDependency($metadata);
+      return $response;
+    }
+    else {
+      return new JsonResponse($data, $status);
+    }
   }
 
   /**
@@ -76,20 +63,25 @@ class OutboxController extends BaseController {
    *
    * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
+   * @param \Drupal\Core\Cache\CacheableMetadata $metadata
    *
    * @return array
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
+  protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $conditions = ['uid' => $activitypub_actor->getOwnerId()];
+    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $metadata->addCacheableDependency($id);
+    $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
+    $metadata->addCacheableDependency($first);
     return [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'type' => 'OrderedCollection',
-      'id' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'first' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
+      'id' => $id->getGeneratedUrl(),
+      'first' => $first->getGeneratedUrl(),
       'totalItems' => $storage->getActivityCount($conditions),
     ];
   }
@@ -100,19 +92,25 @@ class OutboxController extends BaseController {
    * @param \Drupal\user\UserInterface $user
    * @param \Drupal\activitypub\Entity\ActivitypubActorInterface $activitypub_actor
    * @param int $page
+   * @param \Drupal\Core\Cache\CacheableMetadata $metadata
    *
    * @return array
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page) {
+  protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page, CacheableMetadata $metadata) {
+
+    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $metadata->addCacheableDependency($id);
+    $page = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
+    $metadata->addCacheableDependency($page);
 
     $data = [
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'type' => 'OrderedCollectionPage',
-      'partOf' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'id' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
+      'partOf' => $id->getGeneratedUrl(),
+      'id' => $page->getGeneratedUrl(),
     ];
 
     // TODO paging.
@@ -125,10 +123,7 @@ class OutboxController extends BaseController {
       ->execute();
     $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
-      /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $activityPubObjectMapping */
-      $activityPubObjectMapping = $this->entityTypeManager()->getStorage('activitypub_object_mapping')->load($activity->getType());
-      $entity = $this->entityTypeManager()->getStorage($activity->getTargetEntityTypeId())->load($activity->getTargetEntityId());
-      $items[] = $activity->generateActivity($activityPubObjectMapping, $this->objectPluginManager, $entity);
+      $items[] = $activity->generateActivity();
     }
 
     $data['orderedItems'] = $items;

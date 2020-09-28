@@ -5,6 +5,8 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
+use Drupal\Core\Cache\CacheableJsonResponse;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -50,18 +52,6 @@ class UserController extends BaseController {
   }
 
   /**
-   * AP configure callback.
-   *
-   * @param \Drupal\user\UserInterface $user
-   *
-   * @return array $build
-   */
-  public function user(UserInterface $user) {
-    //return ['form' => $this->ac];
-    return 'jow';
-  }
-
-  /**
    * Self routing callback.
    *
    * @param \Drupal\user\UserInterface $user
@@ -71,15 +61,21 @@ class UserController extends BaseController {
    */
   public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
 
+    $metadata = new CacheableMetadata();
+    $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $metadata->addCacheableDependency($inbox);
+    $metadata->addCacheableDependency($outbox);
+    $metadata->addCacheTags(['user:' . $user->id()]);
+
     $data = [
       'type' => 'Person',
-      // TODO array or single string fine?
       '@context' => ['https://www.w3.org/ns/activitystreams'],
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
       'id' => $this->activityPubUtility->getActivityPubURL($activitypub_actor),
-      'inbox' => Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'outbox' => Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
+      'inbox' => $inbox->getGeneratedUrl(),
+      'outbox' => $outbox->getGeneratedUrl(),
       'publicKey' => [
         'id' => $activitypub_actor->getName(),
         'publicKeyPem' => $this->activityPubKeys->getPublicKey($activitypub_actor->getName()),
@@ -97,8 +93,8 @@ class UserController extends BaseController {
       $data['icon'] = [(object) $image];
     }
 
-    // TODO cache metadata and cacheable response
-    $response = new JsonResponse($data);
+    $response = new CacheableJsonResponse($data);
+    $response->addCacheableDependency($metadata);
     $response->headers->set('Content-Type', 'application/activity+json; charset=utf-8');
     return $response;
   }

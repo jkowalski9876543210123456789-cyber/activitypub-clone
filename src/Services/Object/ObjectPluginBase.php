@@ -3,7 +3,9 @@
 namespace Drupal\activitypub\Services\Object;
 
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Render\RenderContext;
 
 /**
  * A base class for ActivityPub objects that implements most of the boilerplate.
@@ -60,6 +62,21 @@ abstract class ObjectPluginBase extends PluginBase implements ObjectPluginInterf
     }
 
     return $return;
+  }
+
+  /**
+   * Render a URL.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *
+   * @return string
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
+   */
+  protected function renderUrl(EntityInterface $entity) {
+    return \Drupal::service('renderer')->executeInRenderContext(new RenderContext(), function () use ($entity) {
+      return $entity->toUrl('canonical', ['absolute' => TRUE])->toString();
+    });
   }
 
   /**

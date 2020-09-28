@@ -73,8 +73,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
     $activitypub_actor = $form_state->getValue('activitypub_actor');
     $activitypub_actor->delete();
     $this->messenger()->addMessage($this->t('ActivityPub profile has been deleted.'));
-    // TODO fix this, to broad
-    Cache::invalidateTags(['rendered']);
+    Cache::invalidateTags(['user:' . $activitypub_actor->getOwnerId()]);
     $form_state->setRedirectUrl(Url::fromRoute('activitypub.user', ['user' => $activitypub_actor->getOwnerId()]));
   }
 

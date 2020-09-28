@@ -2,9 +2,7 @@
 
 namespace Drupal\activitypub\Entity;
 
-use Drupal\activitypub\Services\Object\ObjectPluginManager;
 use Drupal\Core\Entity\ContentEntityInterface;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
@@ -60,12 +58,8 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   /**
    * Generate the activity.
    *
-   * @param \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $activityPubMapping
-   * @param \Drupal\activitypub\Services\Object\ObjectPluginManager $objectPluginManager
-   * @param \Drupal\Core\Entity\EntityInterface $entity
-   *
    * @return array
    */
-  public function generateActivity(ActivityPubObjectMappingInterface $activityPubMapping, ObjectPluginManager $objectPluginManager, EntityInterface $entity);
+  public function generateActivity();
 
 }

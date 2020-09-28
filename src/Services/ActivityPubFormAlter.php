@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Services;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -310,7 +311,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'status' => TRUE,
         'collection' => 'outbox',
         'type' => $map,
-        'uid' => $this->currentUser->id(),
+        'uid' => $entity->getOwnerId(),
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
         'sent' => FALSE,
@@ -319,6 +320,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $activity = $this->activityStorage->create($values);
       $activity->save();
       $this->activityPubOutboxClient->createQueueItem($activity);
+      Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
     }
   }
 

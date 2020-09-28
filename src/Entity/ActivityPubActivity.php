@@ -2,9 +2,7 @@
 
 namespace Drupal\activitypub\Entity;
 
-use Drupal\activitypub\Services\Object\ObjectPluginManager;
 use Drupal\Core\Entity\ContentEntityBase;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -42,6 +40,13 @@ use Drupal\user\EntityOwnerTrait;
 class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivityInterface {
 
   use EntityOwnerTrait;
+
+  /**
+   * The object plugin manager.
+   *
+   * @var \Drupal\activitypub\Services\Object\ObjectPluginManager
+   */
+  protected $objectPluginManager;
 
   /**
    * {@inheritdoc}
@@ -97,12 +102,30 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   }
 
   /**
+   * Returns the object plugin manager.
+   *
+   * @return \Drupal\activitypub\Services\Object\ObjectPluginManager
+   */
+  protected function getObjectPluginManager() {
+    return \Drupal::service('plugin.manager.activitypub.object');
+  }
+
+  /**
    * {@inheritdoc}
    */
-  public function generateActivity(ActivityPubObjectMappingInterface $activityPubMapping, ObjectPluginManager $objectPluginManager, EntityInterface $entity) {
+  public function generateActivity() {
+
+    if (!isset($this->objectPluginManager)) {
+      $this->objectPluginManager = $this->getObjectPluginManager();
+    }
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $activityPubObjectMapping */
+    $activityPubObjectMapping = $this->entityTypeManager()->getStorage('activitypub_object_mapping')->load($this->getType());
+    $entity = $this->entityTypeManager()->getStorage($this->getTargetEntityTypeId())->load($this->getTargetEntityId());
+
     /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
-    $object = $objectPluginManager->createInstance($activityPubMapping->getActivityPubPlugin());
-    return $object->generate($this, $activityPubMapping, $entity);
+    $object = $this->objectPluginManager->createInstance($activityPubObjectMapping->getActivityPubPlugin());
+    return $object->generate($this, $activityPubObjectMapping, $entity);
   }
 
   /**

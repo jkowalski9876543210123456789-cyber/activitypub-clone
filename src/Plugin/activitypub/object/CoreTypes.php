@@ -45,7 +45,7 @@ class CoreTypes extends ObjectPluginBase {
   public function generate(ActivityPubActivityInterface $activity, ActivityPubObjectMappingInterface $objectMapping, EntityInterface $entity) {
     $attributes = [
       'type' => $objectMapping->getActivityPubObject(),
-      'id' => $entity->toUrl('canonical', ['absolute' => TRUE])->toString(),
+      'id' => $this->renderUrl($entity),
     ];
 
     foreach ($objectMapping->getFieldMapping() as $mapping) {

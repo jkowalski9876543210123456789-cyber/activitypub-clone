@@ -67,6 +67,8 @@ class ActorTest extends ActivityPubTestBase {
 
     $this->drupalGet(Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(404);
+    $this->drupalGet(Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
+    $assert_session->statusCodeEquals(404);
 
     $this->enableActivityPub($assert_session);
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */

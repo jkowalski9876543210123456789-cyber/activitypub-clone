@@ -71,7 +71,34 @@ class OutboxTest extends ActivityPubTestBase {
     $this->drupalGet('nodeinfo/content');
     $content = json_decode($page->getContent());
     self::assertEquals(1, $content->usage->users->total);
+    self::assertEquals(1, $content->usage->localPosts);
+
+    $this->drupalLogin($this->authenticatedUserOne);
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => 'Page two',
+      'body[0][value]' => 'Hello world!',
+      'activitypub_mapping' => 'map',
+    ];
+    $this->drupalPostForm(NULL, $edit, 'Save');
+    $assert_session->addressEquals('node/2');
+    $this->drupalGet('node/2/edit');
+    $assert_session->pageTextContains('This post has been sent to the outbox.');
+    $this->drupalLogout();
+
+    $this->drupalGet($outbox);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(2, $content->totalItems);
+    $this->drupalGet($content->first);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(2, count($content->orderedItems));
+
+    $this->drupalGet('nodeinfo/content', ['query' => ['page' => 1]]);
+    $content = json_decode($page->getContent());
     self::assertEquals(1, $content->usage->users->total);
+    self::assertEquals(2, $content->usage->localPosts);
 
   }
 
