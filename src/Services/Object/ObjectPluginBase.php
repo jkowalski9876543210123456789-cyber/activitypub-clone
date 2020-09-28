@@ -47,7 +47,7 @@ abstract class ObjectPluginBase extends PluginBase implements ObjectPluginInterf
         $return = \Drupal::service('date.formatter')->format($value[0]['value'], 'custom', 'Y-m-d\TH:i:s\Z');
         break;
       case 'content':
-        $return = $value[0]['value'];
+        $return = trim($value[0]['value']);
         break;
       case 'inReplyTo':
         $return = $value[0]['uri'];
