@@ -78,7 +78,7 @@ class OutboxController extends BaseController {
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
     $metadata->addCacheableDependency($first);
     return [
-      '@context' => ['https://www.w3.org/ns/activitystreams'],
+      '@context' => 'https://www.w3.org/ns/activitystreams',
       'type' => 'OrderedCollection',
       'id' => $id->getGeneratedUrl(),
       'first' => $first->getGeneratedUrl(),
@@ -107,7 +107,7 @@ class OutboxController extends BaseController {
     $metadata->addCacheableDependency($page);
 
     $data = [
-      '@context' => ['https://www.w3.org/ns/activitystreams'],
+      '@context' => 'https://www.w3.org/ns/activitystreams',
       'type' => 'OrderedCollectionPage',
       'partOf' => $id->getGeneratedUrl(),
       'id' => $page->getGeneratedUrl(),

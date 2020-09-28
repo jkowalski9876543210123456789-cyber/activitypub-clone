@@ -70,7 +70,7 @@ class UserController extends BaseController {
 
     $data = [
       'type' => 'Person',
-      '@context' => ['https://www.w3.org/ns/activitystreams'],
+      '@context' => 'https://www.w3.org/ns/activitystreams',
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
       'id' => $this->activityPubUtility->getActivityPubURL($activitypub_actor),

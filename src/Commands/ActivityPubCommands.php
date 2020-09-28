@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Commands;
 
+use Drupal\Core\Url;
 use Drush\Commands\DrushCommands;
 
 /**
@@ -19,6 +20,58 @@ class ActivityPubCommands extends DrushCommands {
     if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
       \Drupal::service('activitypub.outbox.client')->handleOutboxQueue();
     }
+  }
+
+  /**
+   * Send a delete request.
+   *
+   * @param $inbox
+   * @param $uid
+   * @param $object
+   * @param $to
+   *
+   * @command activitypub:send-activities
+   */
+  public function sendDeleteRequest($inbox, $uid, $object, $to = '') {
+
+    $account = \Drupal::entityTypeManager()->getStorage('user')->load($uid);
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+    $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($uid, 'person');
+    $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $account->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
+    $keyId = $actor_href;
+
+    $payload = [
+      '@context' => 'https://www.w3.org/ns/activitystreams',
+      'type' => 'Delete',
+      'actor' => $actor_href,
+      'to' => [
+        'https://www.w3.org/ns/activitystreams#Public',
+      ],
+      'object' => ['id' => $object],
+    ];
+
+    if (!empty($to)) {
+      $payload['to'][] = $to;
+    }
+
+    $host = \Drupal::request()->getHost();
+    $date = gmdate('D, d M Y H:i:s T', time());
+
+    /** @var \Drupal\activitypub\Services\ActivityPubKeysInterface $keys */
+    $keys = \Drupal::service('activitypub.keys');
+    $signature = $keys->createSignature($actor->getName(), $inbox, $date);
+
+    $headers = [
+      'accept' => 'application/activity+json',
+      'host' => $host,
+      'date' => $date,
+      'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
+    ];
+
+    $client = \Drupal::httpClient();
+    $response = $client->post($inbox, ['json' => $payload, 'headers' => $headers]);
+    print_r($response->getBody()->getContents());
   }
 
   /**
