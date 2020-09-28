@@ -74,16 +74,12 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * {@inheritdoc}
    */
-  public function getActivityPubURL(ActivityPubActorInterface $actor) {
+  public function getActivityPubID(ActivityPubActorInterface $actor) {
     return $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost() . '/user/' . $actor->getOwnerId() . '/activitypub/' . $actor->getName();
   }
 
   /**
-   * Returns the image url, if any.
-   *
-   * @param \Drupal\user\UserInterface $user
-   *
-   * @return string
+   * {@inheritdoc}
    */
   public function getActivityPubUserAvatar(UserInterface $user) {
     $config = $this->configFactory->get('activitypub.settings');

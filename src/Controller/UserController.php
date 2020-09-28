@@ -73,7 +73,7 @@ class UserController extends BaseController {
       '@context' => 'https://www.w3.org/ns/activitystreams',
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
-      'id' => $this->activityPubUtility->getActivityPubURL($activitypub_actor),
+      'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
       'inbox' => $inbox->getGeneratedUrl(),
       'outbox' => $outbox->getGeneratedUrl(),
       'publicKey' => [

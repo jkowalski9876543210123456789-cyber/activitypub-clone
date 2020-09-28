@@ -17,13 +17,13 @@ interface ActivityPubUtilityInterface {
   public function getActivityPubName(ActivityPubActorInterface $actor);
 
   /**
-   * Returns the ActivityPub URL based on the Actor.
+   * Returns the ActivityPub ID based on the Actor.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
    *
    * @return string
    */
-  public function getActivityPubURL(ActivityPubActorInterface $actor);
+  public function getActivityPubID(ActivityPubActorInterface $actor);
 
   /**
    * Returns the user avatar, if any.
