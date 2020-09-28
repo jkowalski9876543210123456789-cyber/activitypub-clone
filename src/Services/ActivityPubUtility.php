@@ -75,7 +75,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * {@inheritdoc}
    */
   public function getActivityPubURL(ActivityPubActorInterface $actor) {
-    return $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost() . '/' . $actor->getName();
+    return $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost() . '/user/' . $actor->getOwnerId() . '/activitypub/' . $actor->getName();
   }
 
   /**
