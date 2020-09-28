@@ -6,6 +6,7 @@ use ActivityPhp\Server\Http\HttpSignature;
 use ActivityPhp\Type;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
+use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\user\UserInterface;
@@ -30,14 +31,23 @@ class InboxController extends BaseController {
   protected $activityPubUtility;
 
   /**
+   * The ActivityPub outbox client service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubOutboxClientInterface
+   */
+  protected $activityPubOutboxClient;
+
+  /**
    * InboxController constructor
    *
    * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
-   *   The path matcher.
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
+   * @param \Drupal\activitypub\Services\ActivityPubOutboxClientInterface $activitypub_outbox_client
    */
-  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility) {
+  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, ActivityPubOutboxClientInterface $activitypub_outbox_client) {
     $this->pathMatcher = $path_matcher;
     $this->activityPubUtility = $activitypub_utility;
+    $this->activityPubOutboxClient = $activitypub_outbox_client;
   }
 
   /**
@@ -46,7 +56,8 @@ class InboxController extends BaseController {
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('path.matcher'),
-      $container->get('activitypub.utility')
+      $container->get('activitypub.utility'),
+      $container->get('activitypub.outbox.client')
     );
   }
 
@@ -76,22 +87,29 @@ class InboxController extends BaseController {
       }
 
       // Cast as an ActivityStreams type.
-      $activity = Type::create($payload);
+      $activityObject = Type::create($payload);
 
       // Save when verified and the actor is not blocked.
-      if ($verified && !$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activity->get('actor'))) {
+      if ($verified && !$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activityObject->get('actor'))) {
 
         /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
         $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
         $values = [
           'uid' => $user->id(),
           'collection' => 'inbox',
-          'type' => $activity->get('type'),
-          'actor' => $activity->get('actor'),
-          'target' => $activity->get('object'),
+          'type' => $activityObject->get('type'),
+          'actor' => $activityObject->get('actor'),
+          'target' => $activityObject->get('object'),
         ];
+
+        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
         $activity = $storage->create($values);
         $activity->save();
+
+        // Store queue item for Follow type.
+        if ($activityObject->get('type') == 'Follow') {
+          $this->activityPubOutboxClient->createQueueItem($activity);
+        }
 
         $status = 201;
       }

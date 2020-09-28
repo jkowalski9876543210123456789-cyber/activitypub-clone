@@ -28,9 +28,12 @@ class ActivityPubCommands extends DrushCommands {
    * @param $inbox
    * @param $uid
    * @param $object
-   * @param $to
+   * @param string $to
    *
    * @command activitypub:send-activities
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function sendDeleteRequest($inbox, $uid, $object, $to = '') {
 

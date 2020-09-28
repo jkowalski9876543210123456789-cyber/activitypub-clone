@@ -48,6 +48,9 @@ class ActivityTest extends ActivityPubTestBase {
     self::assertEquals($actor_href, $activity->getActor());
     self::assertEquals($follow_href, $activity->getTarget());
 
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(1, $count);
+
     // Get followers of account 1.
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/followers');
     $assert_session->statusCodeEquals(200);
@@ -106,6 +109,9 @@ class ActivityTest extends ActivityPubTestBase {
     $payload['actor'] = 'http://allowed.domain/user/good';
     $response = $this->sendInboxRequest($inbox, $payload, $this->authenticatedUserOne, $this->authenticatedUserTwo);
     self::assertEquals(201, $response->getStatusCode());
+
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(2, $count);
 
     $this->drupalGet('nodeinfo/content');
     $content = json_decode($page->getContent());

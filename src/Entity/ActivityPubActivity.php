@@ -51,8 +51,8 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    *
-   * When a new activitypub actor entity is created, set the uid entity reference to
-   * the current user as the creator of the entity.
+   * When a new activitypub actor entity is created, set the uid entity
+   * reference to the current user as the creator of the entity.
    */
   public static function preCreate(EntityStorageInterface $storage_controller, array &$values) {
     parent::preCreate($storage_controller, $values);
