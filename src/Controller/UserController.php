@@ -72,8 +72,8 @@ class UserController extends BaseController {
     $data = [
       'type' => 'Person',
       '@context' => 'https://www.w3.org/ns/activitystreams',
-      'name' => $user->getAccountName(),
-      'preferredUsername' => $user->getAccountName(),
+      'name' => $activitypub_actor->getName(),
+      'preferredUsername' => $activitypub_actor->getName(),
       'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
       'url' => $canonical->getGeneratedUrl(),
       'inbox' => $inbox->getGeneratedUrl(),
@@ -89,7 +89,7 @@ class UserController extends BaseController {
     if (!empty($image_url)) {
       $image = [
         'type' => 'Image',
-        'name' => $user->getAccountName(),
+        'name' => $activitypub_actor->getName(),
         'url' => $image_url,
       ];
       $data['image'] = [(object) $image];
