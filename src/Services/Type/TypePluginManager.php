@@ -1,8 +1,8 @@
 <?php
 
-namespace Drupal\activitypub\Services\Object;
+namespace Drupal\activitypub\Services\Type;
 
-use Drupal\activitypub\Annotation\ActivityPubObject;
+use Drupal\activitypub\Annotation\ActivityPubType;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
@@ -10,14 +10,14 @@ use Drupal\Core\Plugin\DefaultPluginManager;
 /**
  * Defines a plugin manager for ActivityPub objects.
  */
-class ObjectPluginManager extends DefaultPluginManager {
+class TypePluginManager extends DefaultPluginManager {
 
   /**
    * {@inheritdoc}
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/activitypub/object', $namespaces, $module_handler, ObjectPluginInterface::class, ActivityPubObject::class);
-    $this->alterInfo('activitypub_object_plugin_info');
+    parent::__construct('Plugin/activitypub/type', $namespaces, $module_handler, TypePluginInterface::class, ActivityPubType::class);
+    $this->alterInfo('activitypub_type_plugin_info');
   }
 
 }

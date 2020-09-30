@@ -19,7 +19,7 @@ class ActivityPubActivityStorageSchema extends SqlContentEntityStorageSchema {
 
     if ($table_name == $this->storage->getBaseTable()) {
       switch ($field_name) {
-        case 'type':
+        case 'collection':
           $schema['fields'][$field_name]['not null'] = TRUE;
           break;
       }

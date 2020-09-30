@@ -1,0 +1,254 @@
+<?php
+
+namespace Drupal\activitypub\Services\Type;
+
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Entity\ActivityPubTypeInterface;
+use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Render\RenderContext;
+use Drupal\Core\Render\RendererInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * A base class for ActivityPub types that implements most of the boilerplate.
+ */
+abstract class TypePluginBase extends PluginBase implements TypePluginInterface, ContainerFactoryPluginInterface {
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * The renderer.
+   *
+   * @var \Drupal\Core\Render\RendererInterface
+   */
+  protected $renderer;
+
+  /**
+   * The date formatter.
+   *
+   * @var \Drupal\Core\DateTime\DateFormatInterface
+   */
+  protected $dateFormatter;
+
+  /**
+   * The ActivityPub Outbox client.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubOutboxClient
+   */
+  protected $activityPubOutboxClient;
+
+  /**
+   * The entity field manager.
+   *
+   * @var \Drupal\Core\Entity\EntityFieldManagerInterface
+   */
+  protected $entityFieldManager;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubOutboxClientInterface $activitypub_outbox_client, EntityFieldManagerInterface $entity_field_manager) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->setConfiguration($configuration);
+    $this->entityTypeManager = $entity_type_manager;
+    $this->renderer = $renderer;
+    $this->dateFormatter = $date_formatter;
+    $this->activityPubOutboxClient = $activitypub_outbox_client;
+    $this->entityFieldManager = $entity_field_manager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+      $container->get('renderer'),
+      $container->get('date.formatter'),
+      $container->get('activitypub.outbox.client'),
+      $container->get('entity_field.manager')
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isExposed() {
+    return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getObjects() {
+    return [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getProperties($object) {
+    return [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onActivitySave(ActivityPubActivityInterface $activity) {}
+
+  /**
+   * Get value for a property.
+   *
+   * @param $property
+   * @param $value
+   *
+   * @return array|mixed|null
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function getValue($property, $value) {
+    $return = NULL;
+
+    switch ($property) {
+      case 'published':
+        $return = $this->dateFormatter->format($value[0]['value'], 'custom', 'Y-m-d\TH:i:s\Z');
+        break;
+      case 'name':
+      case 'content':
+        $return = trim($value[0]['value']);
+        break;
+      case 'object':
+      case 'inReplyTo':
+        $return = $value[0]['uri'];
+        break;
+      case 'attachment':
+        /** @var \Drupal\file\FileInterface $file */
+        $file = $this->entityTypeManager->getStorage('file')->load($value[0]['target_id']);
+        $return = [
+          'type' => 'Image',
+          'url' => file_create_url($file->getFileUri()),
+        ];
+        break;
+    }
+
+    return $return;
+  }
+
+  /**
+   * Render a URL.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *
+   * @return string
+   */
+  protected function renderUrl(EntityInterface $entity) {
+    return $this->renderer->executeInRenderContext(new RenderContext(), function () use ($entity) {
+      return $entity->toUrl('canonical', ['absolute' => TRUE])->toString();
+    });
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration() {
+    return [
+      'target_entity_type_id' => '',
+      'target_bundle' => '',
+      'activity' => '',
+      'object' => '',
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setConfiguration(array $configuration) {
+    $this->configuration = NestedArray::mergeDeep(
+      $this->defaultConfiguration(),
+      $configuration
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getConfiguration() {
+    return $this->configuration;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function calculateDependencies() {
+    return [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+
+    $form['target_entity_type_id'] = [
+      '#type' => 'value',
+      '#value' => 'node',
+    ];
+
+    $form['target_bundle'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Content type'),
+      '#options' => ['' => $this->t('- Select -')] + node_type_get_names(),
+      '#default_value' => $this->getConfiguration()['target_bundle'],
+      '#ajax' => [
+        'trigger_as' => ['name' => 'type_configure'],
+        'callback' => '::buildAjaxTypeForm',
+        'wrapper' => 'type-config-form',
+        'method' => 'replace',
+        'effect' => 'fade',
+      ],
+    ];
+
+    $activitypub_activity_options = ['' => $this->t('- Select -')];
+    $activitypub_object_options = ['' => $this->t('- Select -')];
+
+    foreach ($this->getActivities() as $a) {
+      $activitypub_activity_options[$a] = $a;
+    }
+    foreach ($this->getObjects() as $o) {
+      $option_id = $o;
+      $activitypub_object_options[$option_id] = $o;
+    }
+
+    $form['activity'] = [
+      '#type' => 'select',
+      '#title' => $this->t('ActivityPub activity'),
+      '#default_value' => $this->getConfiguration()['activity'],
+      '#options' => $activitypub_activity_options,
+    ];
+
+    $form['object'] = [
+      '#type' => 'select',
+      '#title' => $this->t('ActivityPub object'),
+      '#default_value' =>$this->getConfiguration()['object'],
+      '#options' => $activitypub_object_options,
+    ];
+
+    return $form;
+  }
+
+}

@@ -23,6 +23,30 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
+   * Add activity to queue.
+   *
+   * @param $activityId
+   *
+   * @command activitypub:add-to-queue
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function addActivityToQueue($activityId) {
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->load($activityId);
+    if ($activity) {
+      $activity->set('processed', FALSE)->save();
+      \Drupal::service('activitypub.outbox.client')->createQueueItem($activity);
+      $this->logger()->notice('Added to queue');
+    }
+    else {
+      $this->logger()->notice('Activity not found');
+    }
+  }
+
+  /**
    * Send a delete request.
    *
    * @param $inbox
@@ -30,7 +54,7 @@ class ActivityPubCommands extends DrushCommands {
    * @param $object
    * @param string $to
    *
-   * @command activitypub:send-activities
+   * @command activitypub:delete-activity
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException

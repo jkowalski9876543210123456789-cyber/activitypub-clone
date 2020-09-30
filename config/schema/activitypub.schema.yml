@@ -1,7 +1,7 @@
-# schema for activitypub object mapping config
-activitypub.activitypub_object_mapping.*:
+# schema for activitypub type config
+activitypub.activitypub_type.*:
   type: config_entity
-  label: ActivityPub object mapping
+  label: ActivityPub type
   mapping:
     id:
       type: string
@@ -11,6 +11,24 @@ activitypub.activitypub_object_mapping.*:
       label: Label
     uuid:
       type: string
+    locked:
+      type: boolean
+    plugin:
+      type: mapping
+      label: 'Type plugin'
+      mapping:
+        id:
+          type: string
+          label: 'Plugin ID'
+        configuration:
+          type: activitypub.plugin.configuration.[%parent.id]
+          label: 'Plugin configuration'
+
+# Default config schema that all type plugins can extend.
+activitypub.plugin.default_configuration:
+  type: mapping
+  label: 'Default type configuration'
+  mapping:
     target_entity_type_id:
       type: string
       label: Entity type ID
@@ -23,6 +41,16 @@ activitypub.activitypub_object_mapping.*:
     object:
       type: string
       label: ActivityPub object
+
+# Default schema for unknown type.
+activitypub.plugin.configuration.*:
+  type: activitypub.plugin.default_configuration
+
+# Config schema for dynamic type.
+activitypub.plugin.configuration.activitypub_dynamic_types:
+  type: activitypub.plugin.default_configuration
+  label: 'Dynamic types configuration'
+  mapping:
     field_mapping:
       type: sequence
       sequence:

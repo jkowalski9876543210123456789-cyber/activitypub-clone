@@ -5,16 +5,16 @@ namespace Drupal\activitypub\Annotation;
 use Drupal\Component\Annotation\Plugin;
 
 /**
- * Defines a ActivityPub object annotation.
+ * Defines a ActivityPub type annotation.
  *
- * @see \Drupal\activitypub\Services\Object\ObjectPluginManager
+ * @see \Drupal\activitypub\Services\Type\TypePluginManager
  * @see plugin_api
  *
  * @ingroup plugin_api
  *
  * @Annotation
  */
-class ActivityPubObject extends Plugin {
+class ActivityPubType extends Plugin {
 
   /**
    * The plugin id.

@@ -1,5 +1,5 @@
-entity.activitypub_object_mapping.add_form:
-  route_name: 'entity.activitypub_object_mapping.add_form'
-  title: 'Add ActivityPub object mapping'
+entity.activitypub_type.add_form:
+  route_name: 'entity.activitypub_type.add_form'
+  title: 'Add ActivityPub type'
   appears_on:
-    - entity.activitypub_object_mapping.collection
+    - entity.activitypub_type.collection

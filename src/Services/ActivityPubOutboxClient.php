@@ -30,6 +30,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
   public function handleOutboxQueue() {
     $end = time() + 15;
     $remove_queue_item = TRUE;
+    $release_items = [];
     while (time() < $end && ($item = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->claimItem())) {
       $data = $item->data;
 
@@ -38,18 +39,33 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
         try {
           /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
           $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
-          $activity->set('sent', TRUE);
-          $activity->save();
+
+          $sendActivity = $activity->generateActivity();
+          print_r($sendActivity);
+
+          //$activity->set('processed', TRUE);
+          //$activity->save();
+
+          $remove_queue_item = FALSE; // TODO remove
         }
         catch (\Exception $e) {
-          \Drupal::logger('activitypub')->notice('Error sending activity @id: @message', ['@message' => $e->getMessage(), '@source' => $sourceURL, '@target' => $targetURL]);
+          print_r($e->getMessage());
+          $remove_queue_item = FALSE;
+          \Drupal::logger('activitypub')->notice('Error sending activity @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
         }
       }
 
-      // Remove the queue item.
+      // Remove or release the queue item.
       if ($remove_queue_item) {
-        \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
+        //\Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
       }
+      else {
+        $release_items[] = $item;
+      }
+    }
+
+    foreach ($release_items as $item) {
+      \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->releaseItem($item);
     }
   }
 

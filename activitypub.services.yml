@@ -19,8 +19,8 @@ services:
     arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub']
     tags:
       - { name: 'event_subscriber' }
-  plugin.manager.activitypub.object:
-    class: Drupal\activitypub\Services\Object\ObjectPluginManager
+  plugin.manager.activitypub.type:
+    class: Drupal\activitypub\Services\Type\TypePluginManager
     parent: default_plugin_manager
   logger.channel.activitypub:
     parent: logger.channel_base

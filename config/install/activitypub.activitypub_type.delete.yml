@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {  }
+id: delete
+label: Delete
+locked: true
+plugin:
+  id: activitypub_static_types
+  configuration:
+    target_entity_type_id: node
+    target_bundle: ''
+    activity: Delete
+    object: ''

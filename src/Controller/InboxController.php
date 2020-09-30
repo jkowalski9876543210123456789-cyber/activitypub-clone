@@ -100,16 +100,12 @@ class InboxController extends BaseController {
           'type' => $activityObject->get('type'),
           'actor' => $activityObject->get('actor'),
           'target' => $activityObject->get('object'),
+          'payload' => $payload,
         ];
 
         /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
         $activity = $storage->create($values);
         $activity->save();
-
-        // Store queue item for Follow type.
-        if ($activityObject->get('type') == 'Follow') {
-          $this->activityPubOutboxClient->createQueueItem($activity);
-        }
 
         $status = 201;
       }

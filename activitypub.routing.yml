@@ -1,34 +1,34 @@
-entity.activitypub_object_mapping.collection:
-  path: '/admin/config/services/activitypub/activitypub-object-mapping'
+entity.activitypub_type.collection:
+  path: '/admin/config/services/activitypub/activitypub-type'
   defaults:
-    _entity_list: 'activitypub_object_mapping'
-    _title: 'ActivityPub object mapping'
+    _entity_list: 'activitypub_type'
+    _title: 'ActivityPub type'
   requirements:
-    _permission: 'administer activitypub object mapping'
+    _permission: 'administer activitypub types'
 
-entity.activitypub_object_mapping.add_form:
-  path: '/admin/config/services/activitypub/activitypub-object-mapping/add'
+entity.activitypub_type.add_form:
+  path: '/admin/config/services/activitypub/activitypub-type/add'
   defaults:
-    _entity_form: 'activitypub_object_mapping.add'
-    _title: 'Add an ActivityPub object mapping'
+    _entity_form: 'activitypub_type.add'
+    _title: 'Add an ActivityPub type'
   requirements:
-    _permission: 'administer activitypub object mapping'
+    _permission: 'administer activitypub types'
 
-entity.activitypub_object_mapping.edit_form:
-  path: '/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}'
+entity.activitypub_type.edit_form:
+  path: '/admin/config/services/activitypub/activitypub-type/{activitypub_type}'
   defaults:
-    _entity_form: 'activitypub_object_mapping.edit'
-    _title: 'Edit an ActivityPub object mapping'
+    _entity_form: 'activitypub_type.edit'
+    _title: 'Edit an ActivityPub type'
   requirements:
-    _permission: 'administer activitypub object mapping'
+    _entity_access: 'activitypub_type.update'
 
-entity.activitypub_object_mapping.delete_form:
-  path: '/admin/config/services/activitypub/activitypub-object-mapping/{activitypub_object_mapping}/delete'
+entity.activitypub_type.delete_form:
+  path: '/admin/config/services/activitypub/activitypub-type/{activitypub_type}/delete'
   defaults:
-    _entity_form: 'activitypub_object_mapping.delete'
-    _title: 'Delete an ActivityPub object mapping'
+    _entity_form: 'activitypub_type.delete'
+    _title: 'Delete an ActivityPub type'
   requirements:
-    _permission: 'administer activitypub object mapping'
+    _entity_access: 'activitypub_type.delete'
 
 activitypub.settings:
   path: '/admin/config/services/activitypub'

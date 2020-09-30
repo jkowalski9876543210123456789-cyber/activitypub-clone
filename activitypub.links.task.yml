@@ -3,12 +3,13 @@ activitypub.settings:
   route_name: activitypub.settings
   base_route: activitypub.settings
   weight: 0
-activitypub.object.mapping:
-  title: 'Mapping'
-  route_name: entity.activitypub_object_mapping.collection
+activitypub.type.collection:
+  title: 'Types'
+  route_name: entity.activitypub_type.collection
   base_route: activitypub.settings
   weight: 1
 activitypub.user:
   route_name: activitypub.user
   base_route: entity.user.canonical
   title: 'ActivityPub'
+  weight: 2

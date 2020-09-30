@@ -6,7 +6,6 @@ use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
-use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\EntityOwnerTrait;
 
 /**
@@ -26,6 +25,9 @@ use Drupal\user\EntityOwnerTrait;
  *   handlers = {
  *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage",
  *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageSchema",
+ *     "route_provider" = {
+ *       "html" = "Drupal\activitypub\Entity\ActivityPubActivityRouteProvider",
+ *     },
  *   },
  *   base_table = "activitypub_activity",
  *   admin_permission = "access activitypub actor overview",
@@ -34,6 +36,9 @@ use Drupal\user\EntityOwnerTrait;
  *     "label" = "id",
  *     "uuid" = "uuid",
  *     "owner" = "uid"
+ *   },
+ *   links = {
+ *     "canonical" = "/activitypub/{activitypub_activity}"
  *   }
  * )
  */
@@ -44,9 +49,9 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * The object plugin manager.
    *
-   * @var \Drupal\activitypub\Services\Object\ObjectPluginManager
+   * @var \Drupal\activitypub\Services\Type\TypePluginManager
    */
-  protected $objectPluginManager;
+  protected $typePluginManager;
 
   /**
    * {@inheritdoc}
@@ -62,8 +67,15 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function isEnabled() {
+  public function isPublished() {
     return (bool) $this->get('status')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isProcessed() {
+    return (bool) $this->get('processed')->value;
   }
 
   /**
@@ -71,6 +83,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function getType() {
     return $this->get('type')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getConfigID() {
+    return $this->get('config_id')->value;
   }
 
   /**
@@ -104,10 +123,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * Returns the object plugin manager.
    *
-   * @return \Drupal\activitypub\Services\Object\ObjectPluginManager
+   * @return \Drupal\activitypub\Services\Type\TypePluginManager
    */
-  protected function getObjectPluginManager() {
-    return \Drupal::service('plugin.manager.activitypub.object');
+  protected function getTypePluginManager() {
+    if (!isset($this->typePluginManager)) {
+      $this->typePluginManager = \Drupal::service('plugin.manager.activitypub.type');
+    }
+    return $this->typePluginManager;
   }
 
   /**
@@ -115,17 +137,33 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function generateActivity() {
 
-    if (!isset($this->objectPluginManager)) {
-      $this->objectPluginManager = $this->getObjectPluginManager();
+    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+    $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
+
+    // Add entity.
+    $entity = NULL;
+    if ($this->getTargetEntityTypeId() && $this->getTargetEntityId()) {
+      $entity = $this->entityTypeManager()->getStorage($this->getTargetEntityTypeId())->load($this->getTargetEntityId());
     }
 
-    /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $activityPubObjectMapping */
-    $activityPubObjectMapping = $this->entityTypeManager()->getStorage('activitypub_object_mapping')->load($this->getType());
-    $entity = $this->entityTypeManager()->getStorage($this->getTargetEntityTypeId())->load($this->getTargetEntityId());
+    /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+    $object = $this->getTypePluginManager()->createInstance($activityPubType->getPlugin()['id'], $activityPubType->getPlugin()['configuration']);
+    return $object->build($this, $entity);
+  }
 
-    /** @var \Drupal\activitypub\Services\Object\ObjectPluginInterface $object */
-    $object = $this->objectPluginManager->createInstance($activityPubObjectMapping->getActivityPubPlugin());
-    return $object->generate($this, $activityPubObjectMapping, $entity);
+  /**
+   * {@inheritdoc}
+   */
+  public function save() {
+    $return = parent::save();
+
+    foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
+      /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+      $object = $this->getTypePluginManager()->createInstance($plugin_id);
+      $object->onActivitySave($this);
+    }
+
+    return $return;
   }
 
   /**
@@ -142,21 +180,22 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
-      ->setRequired(TRUE)
       ->setSetting('max_length', 255);
 
     $fields['actor'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Actor'))
-      ->setRequired(TRUE)
       ->setSetting('max_length', 255);
 
     $fields['target'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Target'))
-      ->setRequired(TRUE)
       ->setSetting('max_length', 255);
 
     $fields['object'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Object'))
+      ->setSetting('max_length', 255);
+
+    $fields['config_id'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Config ID'))
       ->setSetting('max_length', 255);
 
     $fields['entity_type_id'] = BaseFieldDefinition::create('string')
@@ -166,13 +205,16 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     $fields['entity_id'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Entity ID'));
 
-    $fields['sent'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(new TranslatableMarkup('Sent'))
+    $fields['processed'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Processed'))
       ->setDefaultValue(FALSE);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(new TranslatableMarkup('Status'))
+      ->setLabel(t('Status'))
       ->setDefaultValue(TRUE);
+
+    $fields['payload'] = BaseFieldDefinition::create('string_long')
+      ->setLabel('Payload');
 
     return $fields;
   }

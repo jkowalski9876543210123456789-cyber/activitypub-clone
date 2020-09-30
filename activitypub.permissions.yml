@@ -1,5 +1,5 @@
-administer activitypub object mapping:
-  title: 'Administer ActivityPub object mapping'
+administer activitypub types:
+  title: 'Administer ActivityPub types'
 
 administer activitypub settings:
   title: 'Administer ActivityPub settings'

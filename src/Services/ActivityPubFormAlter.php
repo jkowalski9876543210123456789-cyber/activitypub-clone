@@ -28,11 +28,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $actorStorage;
 
   /**
-   * The ActivityPub object mapping storage.
+   * The ActivityPub type storage.
    *
    * @var \Drupal\Core\Config\Entity\ConfigEntityStorageInterface
    */
-  protected $objectMapStorage;
+  protected $typeStorage;
 
   /**
    * The ActivityPub Activity  storage.
@@ -88,7 +88,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubOutboxClientInterface $activitypub_outbox_Client) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
-    $this->objectMapStorage = $entity_type_manager->getStorage('activitypub_object_mapping');
+    $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
@@ -118,7 +118,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#markup' => '<p>' . $this->t('ActivityPub is enabled.') . '</p>',
       ];
       $form['activitypub']['name'] = [
-        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @@name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
+        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
       ];
       $form['activitypub']['delete'] = [
         '#weight' => 20,
@@ -257,11 +257,16 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     if ($entity->id()) {
       $outboxEntities = $this->activityStorage->loadByProperties(['entity_type_id' => $entity->getEntityTypeId(), 'entity_id' => $entity->id(), 'collection' => 'outbox']);
       foreach ($outboxEntities as $outboxEntity) {
-        $outbox_selected[$outboxEntity->getType()] = $outboxEntity->getType();
+        $outbox_selected[$outboxEntity->getConfigID()] = $outboxEntity->getConfigID();
       }
     }
-    $mapEntities = $this->objectMapStorage->loadByProperties(['status' => TRUE, 'target_entity_type_id' => $entity->getEntityTypeId(), 'target_bundle' => $entity->bundle()]);
-    foreach ($mapEntities as $entity) {
+
+    $typeEntities = $this->typeStorage->loadByProperties(['status' => TRUE, 'plugin.configuration.target_entity_type_id' => $entity->getEntityTypeId(), 'plugin.configuration.target_bundle' => $entity->bundle()]);
+    if (!$typeEntities) {
+      return;
+    }
+
+    foreach ($typeEntities as $entity) {
       if (!isset($outbox_selected[$entity->id()])) {
         $options[$entity->id()] = $entity->label();
       }
@@ -275,9 +280,9 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
     if ($options) {
       $options = ['' => $this->t('- Select -')] + $options;
-      $form['activitypub_wrapper']['activitypub_mapping'] = [
+      $form['activitypub_wrapper']['activitypub_type'] = [
         '#type' => 'select',
-        '#title' => $this->t('Object'),
+        '#title' => $this->t('Type'),
         '#options' => $options,
       ];
 
@@ -305,16 +310,16 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   public function submitOutboxForm($form, FormStateInterface $form_state) {
     /** @var \Drupal\Core\Entity\EntityInterface $entity */
     $entity = $form_state->getFormObject()->getEntity();
-    if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($map = $form_state->getValue('activitypub_mapping'))) {
+    if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($type = $form_state->getValue('activitypub_type'))) {
 
       $values = [
         'status' => TRUE,
         'collection' => 'outbox',
-        'type' => $map,
+        'config_id' => $type,
         'uid' => $entity->getOwnerId(),
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
-        'sent' => FALSE,
+        'processed' => FALSE,
       ];
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
@@ -322,6 +327,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $this->activityPubOutboxClient->createQueueItem($activity);
       Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
     }
+
   }
 
 }

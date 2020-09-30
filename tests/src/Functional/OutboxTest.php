@@ -39,8 +39,8 @@ class OutboxTest extends ActivityPubTestBase {
     $content = json_decode($page->getContent());
     self::assertEquals($first_page, $content->id);
 
-    // Create mapping.
-    $this->createMapping('Create', 'page', 'Note');
+    // Create type.
+    $this->createType('Create', 'page', 'Note');
 
     // Send to outbox.
     $this->drupalLogin($this->authenticatedUserOne);
@@ -51,7 +51,7 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
-      'activitypub_mapping' => 'map',
+      'activitypub_type' => 'map',
     ];
     $this->drupalPostForm(NULL, $edit, 'Save');
     $assert_session->addressEquals('node/1');
@@ -78,7 +78,7 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page two',
       'body[0][value]' => 'Hello world!',
-      'activitypub_mapping' => 'map',
+      'activitypub_type' => 'map',
     ];
     $this->drupalPostForm(NULL, $edit, 'Save');
     $assert_session->addressEquals('node/2');

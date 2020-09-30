@@ -62,8 +62,10 @@ class UserController extends BaseController {
   public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
 
     $metadata = new CacheableMetadata();
+    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
     $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $metadata->addCacheableDependency($canonical);
     $metadata->addCacheableDependency($inbox);
     $metadata->addCacheableDependency($outbox);
     $metadata->addCacheTags(['user:' . $user->id()]);
@@ -74,10 +76,12 @@ class UserController extends BaseController {
       'name' => $user->getAccountName(),
       'preferredUsername' => $user->getAccountName(),
       'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
+      'url' => $canonical->getGeneratedUrl(),
       'inbox' => $inbox->getGeneratedUrl(),
       'outbox' => $outbox->getGeneratedUrl(),
       'publicKey' => [
-        'id' => $activitypub_actor->getName(),
+        'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
+        'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
         'publicKeyPem' => $this->activityPubKeys->getPublicKey($activitypub_actor->getName()),
       ],
     ];

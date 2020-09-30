@@ -149,7 +149,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
-   * Create a mapping config entity.
+   * Create a type config entity.
    *
    * @param $activity
    * @param $bundle
@@ -159,33 +159,38 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createMapping($activity, $bundle, $object) {
+  protected function createType($activity, $bundle, $object) {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
       $this->drupalCreateContentType(['type' => 'page']);
     }
 
-    /** @var \Drupal\activitypub\Entity\ActivityPubObjectMappingInterface $entity */
+    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $entity */
     $values = [
       'status' => TRUE,
-      'target_bundle' => $bundle,
-      'target_entity_type_id' => 'node',
-      'activity' => $activity,
-      'object' => 'activitypub_core_types::' . $object,
       'label' => $bundle . ' - ' . $object,
       'id' => 'map',
-      'field_mapping' => [
-        [
-          'field_name' => 'published',
-          'property' => 'created',
-        ],
-        [
-          'field_name' => 'content',
-          'property' => 'body',
-        ],
+      'plugin' => [
+        'id' => 'activitypub_dynamic_types',
+        'configuration' => [
+          'activity' => $activity,
+          'object' => $object,
+          'target_bundle' => $bundle,
+          'target_entity_type_id' => 'node',
+          'field_mapping' => [
+            [
+              'field_name' => 'published',
+              'property' => 'created',
+            ],
+            [
+              'field_name' => 'content',
+              'property' => 'body',
+            ],
+          ],
+        ]
       ],
     ];
-    $entity = \Drupal::entityTypeManager()->getStorage('activitypub_object_mapping')->create($values);
+    $entity = \Drupal::entityTypeManager()->getStorage('activitypub_type')->create($values);
     $entity->save();
   }
 

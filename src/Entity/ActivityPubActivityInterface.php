@@ -14,11 +14,25 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   const FOLLOWING = 'following';
 
   /**
-   * Returns whether the activity is enabled or not.
+   * Returns whether the activity is published or not.
    *
    * @return boolean
    */
-  public function isEnabled();
+  public function isPublished();
+
+  /**
+   * Returns whether the activity is processed or not.
+   *
+   * @return boolean
+   */
+  public function isProcessed();
+
+  /**
+   * Returns the config id.
+   *
+   * @return string
+   */
+  public function getConfigID();
 
   /**
    * Returns the Activity type.

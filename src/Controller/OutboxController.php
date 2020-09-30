@@ -5,7 +5,7 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
-use Drupal\activitypub\Services\Object\ObjectPluginManager;
+use Drupal\activitypub\Services\Object\TypePluginManager;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
@@ -72,7 +72,7 @@ class OutboxController extends BaseController {
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $activitypub_actor->getOwnerId()];
+    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox'];
     $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($id);
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
@@ -118,7 +118,9 @@ class OutboxController extends BaseController {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $ids = $storage->getQuery()
-      ->condition('uid', $activitypub_actor->getOwnerId())
+      ->condition('uid', $user->id())
+      ->condition('status', 1)
+      ->condition('collection', 'outbox')
       ->sort('id', 'DESC')
       ->execute();
     $activities = $storage->loadMultiple($ids);

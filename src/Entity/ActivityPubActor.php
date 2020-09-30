@@ -6,7 +6,6 @@ use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
-use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\EntityOwnerTrait;
 
 /**
@@ -109,7 +108,7 @@ class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInte
       ->setSetting('max_length', 255);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(new TranslatableMarkup('Status'))
+      ->setLabel(t('Status'))
       ->setDefaultValue(TRUE);
 
     $fields['blocked_domains'] = BaseFieldDefinition::create('string_long')

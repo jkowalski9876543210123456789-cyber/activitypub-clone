@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {  }
+id: accept
+label: Accept
+locked: true
+plugin:
+  id: activitypub_static_types
+  configuration:
+    target_entity_type_id: node
+    target_bundle: ''
+    activity: Accept
+    object: ''
