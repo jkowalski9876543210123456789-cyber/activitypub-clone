@@ -112,14 +112,16 @@ class ActivityPubCommands extends DrushCommands {
    * @command activitypub:webfinger-info
    */
   public function getWebfingerInfo($handle, $debug = 1) {
+    /** @var \Drupal\activitypub\Services\ActivityPubUtilityInterface $utility */
     $utility = \Drupal::service('activitypub.utility');
     $server = $utility->getServer(['instance' => ['debug' => (bool) $debug]]);
 
     // Get a WebFinger instance
-    $webfinger = $server->actor($handle)->webfinger();
+    $actor = $server->actor($handle);
+    print_r($actor->get('inbox'));
 
     // Dumps all properties
-    print_r($webfinger->toArray());
+    //print_r($webfinger->toArray());
   }
 
 }

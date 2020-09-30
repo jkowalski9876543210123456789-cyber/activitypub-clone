@@ -10,7 +10,6 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 
 class UserController extends BaseController {
 
@@ -31,14 +30,14 @@ class UserController extends BaseController {
   /**
    * SelfController constructor
    *
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activityPubKeys
+   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activitypub_keys
    *   The ActivityPub keys service.
-   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
    */
-  public function __construct(ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility) {
-    $this->activityPubKeys = $activityPubKeys;
-    $this->activityPubUtility = $activityPubUtility;
+  public function __construct(ActivityPubKeysInterface $activitypub_keys, ActivityPubUtilityInterface $activitypub_utility) {
+    $this->activityPubKeys = $activitypub_keys;
+    $this->activityPubUtility = $activitypub_utility;
   }
 
   /**

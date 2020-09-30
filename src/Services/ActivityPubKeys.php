@@ -53,15 +53,14 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   /**
    * {@inheritdoc}
    */
-  public function createSignature($path, $url, $date = NULL) {
+  public function createSignature($private_key_path, $host, $path, $date = NULL) {
     if (!isset($date)) {
       $date = gmdate('D, d M Y H:i:s T', time());
     }
-    $host = \Drupal::request()->getHost();
 
     $rsa = new RSA();
-    $rsa->loadKey($this->getPrivateKey($path));
-    $plaintext = "(request-target) post $url\nhost: $host\ndate: $date";
+    $rsa->loadKey($this->getPrivateKey($private_key_path));
+    $plaintext = "(request-target) post $path\nhost: $host\ndate: $date";
     $rsa->setHash("sha256");
     $rsa->setSignatureMode(RSA::SIGNATURE_PSS);
     return $rsa->sign($plaintext);

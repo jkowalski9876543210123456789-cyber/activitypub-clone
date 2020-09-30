@@ -60,14 +60,24 @@ class StaticTypes extends TypePluginBase {
    * {@inheritdoc}
    */
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
-    $attributes = [
-      'id' => $this->renderUrl($activity),
-      'type' => $this->getConfiguration()['activity'],
-      'actor' => $activity->getActor(),
-      'target' => $activity->getTarget(),
-    ];
-    $type = Type::create($attributes);
-    return $type->toArray();
+    $return = [];
+
+    if ($this->getConfiguration()['activity'] == 'Accept') {
+      $attributes = [
+        'id' => $this->renderUrl($activity),
+        'type' => $this->getConfiguration()['activity'],
+        'actor' => $activity->getActor(),
+        'object' => [
+          'type' => 'Follow',
+          'actor' => $activity->getTarget(),
+          'object' => $activity->getActor(),
+        ]
+      ];
+      $type = Type::create($attributes);
+      $return = $type->toArray();
+    }
+
+    return $return;
   }
 
 }

@@ -3,14 +3,10 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\activitypub\Services\ActivityPubKeysInterface;
-use Drupal\activitypub\Services\ActivityPubUtilityInterface;
-use Drupal\activitypub\Services\Object\TypePluginManager;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -125,7 +121,7 @@ class OutboxController extends BaseController {
       ->execute();
     $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
-      $items[] = $activity->generateActivity();
+      $items[] = $activity->buildActivity();
     }
 
     $data['orderedItems'] = $items;

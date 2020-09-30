@@ -3,7 +3,6 @@
 namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\DependentPluginInterface;
 use Drupal\Core\Entity\EntityInterface;

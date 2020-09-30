@@ -41,12 +41,13 @@ interface ActivityPubKeysInterface {
   /**
    * Create a signature.
    *
+   * @param $private_key_path
+   * @param $host
    * @param $path
-   * @param $url
    * @param null $date
    *
    * @return string
    */
-  public function createSignature($path, $url, $date = NULL);
+  public function createSignature($private_key_path, $host, $path, $date = NULL);
 
 }

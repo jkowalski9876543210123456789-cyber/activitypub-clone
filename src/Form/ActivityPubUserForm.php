@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Form;
 
-use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubFormAlterInterface;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Form\FormBase;

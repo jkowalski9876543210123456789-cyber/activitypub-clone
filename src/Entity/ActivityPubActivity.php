@@ -135,7 +135,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function generateActivity() {
+  public function buildActivity() {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
     $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());

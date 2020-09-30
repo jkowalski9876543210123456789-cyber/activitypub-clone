@@ -2,8 +2,6 @@
 
 namespace Drupal\activitypub\Form;
 
-use Drupal\aggregator\Plugin\AggregatorPluginManager;
-use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;

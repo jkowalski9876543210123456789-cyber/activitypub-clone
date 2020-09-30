@@ -96,7 +96,7 @@ class InboxController extends BaseController {
         $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
         $values = [
           'uid' => $user->id(),
-          'collection' => 'inbox',
+          'collection' => ' inbox',
           'type' => $activityObject->get('type'),
           'actor' => $activityObject->get('actor'),
           'target' => $activityObject->get('object'),

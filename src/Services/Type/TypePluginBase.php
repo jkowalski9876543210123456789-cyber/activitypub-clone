@@ -3,7 +3,6 @@
 namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Datetime\DateFormatterInterface;

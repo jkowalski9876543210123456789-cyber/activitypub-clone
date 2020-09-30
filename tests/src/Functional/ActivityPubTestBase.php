@@ -8,8 +8,7 @@ use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use Drupal\user\UserInterface;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ServerException;
+use GuzzleHttp\Exception\RequestException;
 
 abstract class ActivityPubTestBase extends BrowserTestBase {
 
@@ -239,40 +238,17 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @param \Drupal\user\UserInterface $target
    *
    * @return \Psr\Http\Message\ResponseInterface|null
-   *
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
-   * @throws \GuzzleHttp\Exception\GuzzleException
    */
   protected function sendInboxRequest($url, $payload, UserInterface $actor, UserInterface $target) {
 
-    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
-    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_actor');
-    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actorOne */
-    $actorOne = $storage->loadActorByEntityIdAndType($actor->id(), 'person');
-    $keyId = $payload['actor'];
-
-    $host = \Drupal::request()->getHost();
-    $date = gmdate('D, d M Y H:i:s T', time());
-
-    /** @var \Drupal\activitypub\Services\ActivityPubKeysInterface $keys */
-    $keys = \Drupal::service('activitypub.keys');
-    $signature = $keys->createSignature($actorOne->getName(), $url, $date);
-
     $headers = [
       'accept' => 'application/activity+json',
-      'host' => $host,
-      'date' => $date,
-      'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
     ];
 
     try {
-      $response = $this->httpClient->request('post', $url, ['json' => $payload, 'headers' => $headers]);
+      $response = $this->httpClient->post($url, ['json' => $payload, 'headers' => $headers]);
     }
-    catch (ClientException $e) {
-      $response = $e->getResponse();
-    }
-    catch (ServerException $e) {
+    catch (RequestException $e) {
       $response = $e->getResponse();
     }
 

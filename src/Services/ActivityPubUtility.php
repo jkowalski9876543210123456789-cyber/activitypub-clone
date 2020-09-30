@@ -107,7 +107,17 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * {@inheritdoc}
    */
   public function getServer(array $config = []) {
-    $config += ['cache' => ['enabled' => FALSE]];
+
+    $dialect = [
+      'Service' => ['featured', 'manuallyApprovesFollowers', 'discoverable', 'devices'],
+    ];
+
+    $config += [
+      'cache' => ['enabled' => FALSE],
+      'dialects' => [
+        'dialect' => $dialect
+      ],
+    ];
     return new Server($config);
   }
 

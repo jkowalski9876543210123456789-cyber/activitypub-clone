@@ -70,10 +70,10 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getTargetEntityId();
 
   /**
-   * Generate the activity.
+   * Build the activity.
    *
    * @return array
    */
-  public function generateActivity();
+  public function buildActivity();
 
 }
