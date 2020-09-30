@@ -180,27 +180,27 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['actor'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Actor'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['target'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Target'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['object'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Object'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['config_id'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Config ID'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['entity_type_id'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Entity Type'))
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['entity_id'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Entity ID'));

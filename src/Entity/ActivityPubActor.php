@@ -100,12 +100,12 @@ class ActivitypubActor extends ContentEntityBase implements ActivityPubActorInte
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
       ->setRequired(TRUE)
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['name'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Username'))
       ->setRequired(TRUE)
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 128);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Status'))
