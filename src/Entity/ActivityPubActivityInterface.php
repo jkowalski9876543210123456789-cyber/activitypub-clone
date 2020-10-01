@@ -14,6 +14,14 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   const FOLLOWING = 'following';
 
   /**
+   * Gets the activity creation timestamp.
+   *
+   * @return int
+   *   Creation timestamp of the activity.
+   */
+  public function getCreatedTime();
+
+  /**
    * Returns whether the activity is published or not.
    *
    * @return boolean

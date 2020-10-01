@@ -84,10 +84,12 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
           // Add context.
           $build['@context'] = 'https://www.w3.org/ns/activitystreams';
 
-          // Get inbox of the object.
-          $inbox = $server->actor($activity->getObject())->get('inbox');
-
+          // Build.
           print_r($build);
+
+          // Get inbox of the object.
+          //$inbox = $server->actor($activity->getObject())->get('inbox');
+
           print_r($inbox);
           $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
           $keyId = $activity->getActor();
@@ -100,7 +102,8 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
           /** @var \Drupal\activitypub\Services\ActivityPubKeysInterface $keys */
           $keys = \Drupal::service('activitypub.keys');
-          $signature = $keys->createSignature($actor->getName(), $host, $path, $date);
+          //$signature = $keys->createSignature($actor->getName(), $host, $path, $date);
+          $signature = '';
 
           $headers = [
             'Content-Type' => 'application/activity+json',

@@ -2,12 +2,12 @@
 
 namespace Drupal\activitypub\Entity;
 
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Session\AccountInterface;
-use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -23,6 +23,13 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   protected $currentUser;
 
   /**
+   * The date formatter service.
+   *
+   * @var \Drupal\Core\Datetime\DateFormatterInterface
+   */
+  protected $dateFormatter;
+
+  /**
    * Constructs a new PathAliasListBuilder object.
    *
    * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
@@ -30,11 +37,14 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
    * @param \Drupal\Core\Entity\EntityStorageInterface $storage
    *   The entity storage class.
    * @param \Drupal\Core\Session\AccountInterface $current_user
-   *   The current request.
+   *   The current user.
+   * @param \Drupal\Core\Datetime\DateFormatterInterface $date_formatter
+   *   The date formatter service.
    */
-  public function __construct(EntityTypeInterface $entity_type, EntityStorageInterface $storage, AccountInterface $current_user) {
+  public function __construct(EntityTypeInterface $entity_type, EntityStorageInterface $storage, AccountInterface $current_user, DateFormatterInterface $date_formatter) {
     parent::__construct($entity_type, $storage);
     $this->currentUser = $current_user;
+    $this->dateFormatter = $date_formatter;
   }
 
   /**
@@ -44,7 +54,8 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
     return new static(
       $entity_type,
       $container->get('entity_type.manager')->getStorage($entity_type->id()),
-      $container->get('current_user')
+      $container->get('current_user'),
+      $container->get('date.formatter')
     );
   }
 
@@ -53,7 +64,9 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
    */
   public function buildHeader() {
     $header['id'] = $this->t('ID');
+    $header['created'] = $this->t('Created');
     $header['collection'] = $this->t('Collection');
+    $header['config_id'] = $this->t('Config ID');
     $header['type'] = $this->t('Type');
     $header['actor'] = $this->t('Actor');
     $header['object'] = $this->t('Object');
@@ -68,7 +81,9 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   public function buildRow(EntityInterface $entity) {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity */
     $row['id'] = $entity->id();
+    $row['created'] = $entity->getCreatedTime() ? $this->dateFormatter->format($entity->getCreatedTime(), 'short') : '/';
     $row['collection'] = $entity->getCollection();
+    $row['config_id'] = $entity->getConfigID();
     $row['type'] = $entity->getType();
     $row['actor'] = $entity->getActor();
     $row['object'] = $entity->getObject();

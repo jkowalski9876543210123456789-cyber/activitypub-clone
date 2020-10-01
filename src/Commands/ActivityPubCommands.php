@@ -146,10 +146,10 @@ class ActivityPubCommands extends DrushCommands {
    * @command activitypub:add-field
    */
   public function addField() {
-    $external_id_field = BaseFieldDefinition::create('string')
-      ->setLabel(t('External ID'))
-      ->setSetting('max_length', 128);
+    $created_field = BaseFieldDefinition::create('created')
+      ->setLabel(t('Created'))
+      ->setDescription(t('The time that the activity was created.'));
     $definition_manager = \Drupal::entityDefinitionUpdateManager();
-    $definition_manager->installFieldStorageDefinition('external_id', 'activitypub_activity', 'activitypub', $external_id_field);
+    $definition_manager->installFieldStorageDefinition('created', 'activitypub_activity', 'activitypub', $created_field);
   }
 }

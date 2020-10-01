@@ -87,6 +87,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getCreatedTime() {
+    return $this->get('created')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function isPublished() {
     return (bool) $this->get('status')->value;
   }
@@ -184,13 +191,11 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    * {@inheritdoc}
    */
   public function postSave(EntityStorageInterface $storage, $update = TRUE) {
-
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
       $object = $this->getTypePluginManager()->createInstance($plugin_id);
       $object->onActivitySave($this, $update);
     }
-
   }
 
   /**
@@ -199,6 +204,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
     $fields = parent::baseFieldDefinitions($entity_type);
     $fields += static::ownerBaseFieldDefinitions($entity_type);
+
+    $fields['created'] = BaseFieldDefinition::create('created')
+      ->setLabel(t('Created'))
+      ->setDescription(t('The time that the activity was created.'));
 
     $fields['collection'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Collection'))

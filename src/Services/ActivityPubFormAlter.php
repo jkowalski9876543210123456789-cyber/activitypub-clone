@@ -272,6 +272,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       }
     }
 
+    $form['activitypub_actor'] = [
+      '#type' => 'value',
+      '#value' => $actor,
+    ];
+
     $form['activitypub_wrapper'] = [
       '#type' => 'details',
       '#title' => t('ActivityPub outbox'),
@@ -317,6 +322,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'collection' => 'outbox',
         'config_id' => $type,
         'uid' => $entity->getOwnerId(),
+        'actor' => $this->activityPubUtility->getActivityPubID($form_state->getValue('activitypub_actor')),
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
         'processed' => FALSE,
