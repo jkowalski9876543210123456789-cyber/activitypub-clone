@@ -54,6 +54,18 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   protected $typePluginManager;
 
   /**
+   * Returns the object plugin manager.
+   *
+   * @return \Drupal\activitypub\Services\Type\TypePluginManager
+   */
+  protected function getTypePluginManager() {
+    if (!isset($this->typePluginManager)) {
+      $this->typePluginManager = \Drupal::service('plugin.manager.activitypub.type');
+    }
+    return $this->typePluginManager;
+  }
+
+  /**
    * {@inheritdoc}
    *
    * When a new activitypub actor entity is created, set the uid entity
@@ -81,8 +93,29 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getCollection() {
+    return $this->get('collection')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getExternalId() {
+    return $this->get('external_id')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getType() {
     return $this->get('type')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getObject() {
+    return $this->get('object')->value;
   }
 
   /**
@@ -102,13 +135,6 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function getTarget() {
-    return $this->get('target')->value;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function getTargetEntityTypeId() {
     return $this->get('entity_type_id')->value;
   }
@@ -121,15 +147,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   }
 
   /**
-   * Returns the object plugin manager.
-   *
-   * @return \Drupal\activitypub\Services\Type\TypePluginManager
+   * {@inheritdoc}
    */
-  protected function getTypePluginManager() {
-    if (!isset($this->typePluginManager)) {
-      $this->typePluginManager = \Drupal::service('plugin.manager.activitypub.type');
-    }
-    return $this->typePluginManager;
+  public function getPayLoad() {
+    return $this->get('payload')->value;
   }
 
   /**
@@ -154,16 +175,14 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function save() {
-    $return = parent::save();
+  public function postSave(EntityStorageInterface $storage, $update = TRUE) {
 
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
       $object = $this->getTypePluginManager()->createInstance($plugin_id);
-      $object->onActivitySave($this);
+      $object->onActivitySave($this, $update);
     }
 
-    return $return;
   }
 
   /**
@@ -178,16 +197,16 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       ->setRequired(TRUE)
       ->setSetting('max_length', 40);
 
+    $fields['external_id'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('External ID'))
+      ->setSetting('max_length', 128);
+
     $fields['type'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Type'))
       ->setSetting('max_length', 128);
 
     $fields['actor'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Actor'))
-      ->setSetting('max_length', 128);
-
-    $fields['target'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Target'))
       ->setSetting('max_length', 128);
 
     $fields['object'] = BaseFieldDefinition::create('string')

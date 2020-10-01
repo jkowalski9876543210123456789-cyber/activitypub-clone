@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Services;
 
 use ActivityPhp\Server;
+use ActivityPhp\Type\TypeConfiguration;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -107,17 +108,10 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * {@inheritdoc}
    */
   public function getServer(array $config = []) {
-
-    $dialect = [
-      'Service' => ['featured', 'manuallyApprovesFollowers', 'discoverable', 'devices'],
-    ];
-
     $config += [
       'cache' => ['enabled' => FALSE],
-      'dialects' => [
-        'dialect' => $dialect
-      ],
     ];
+    TypeConfiguration::set('undefined_properties', 'ignore');
     return new Server($config);
   }
 

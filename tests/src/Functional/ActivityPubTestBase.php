@@ -7,7 +7,6 @@ use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
-use Drupal\user\UserInterface;
 use GuzzleHttp\Exception\RequestException;
 
 abstract class ActivityPubTestBase extends BrowserTestBase {
@@ -129,13 +128,17 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $edit = [
       'activitypub_enable' => TRUE,
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub', $edit, 'Save');
+
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
+    $assert_session->responseContains('ActivityPub is not enabled for your account.');
+
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
     $assert_session->responseContains('Please enter your ActivityPub username.');
     $edit = [
       'activitypub_enable' => TRUE,
       'activitypub_name' => $this->accountNameOne,
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
 
     if ($enable_second_account) {
       $this->drupalLogin($this->authenticatedUserTwo);
@@ -143,7 +146,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
         'activitypub_enable' => TRUE,
         'activitypub_name' => $this->accountNameTwo,
       ];
-      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
+      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
     }
   }
 
@@ -209,7 +212,6 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       'collection' => 'inbox',
       'type' => 'Type',
       'actor' => 'actor',
-      'target' => 'target',
       'object' => 'object',
     ];
     $entity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->create($values);
@@ -234,12 +236,10 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    *
    * @param $url
    * @param $payload
-   * @param \Drupal\user\UserInterface $actor
-   * @param \Drupal\user\UserInterface $target
    *
    * @return \Psr\Http\Message\ResponseInterface|null
    */
-  protected function sendInboxRequest($url, $payload, UserInterface $actor, UserInterface $target) {
+  protected function sendInboxRequest($url, $payload) {
 
     $headers = [
       'accept' => 'application/activity+json',

@@ -9,7 +9,15 @@ activitypub.type.collection:
   base_route: activitypub.settings
   weight: 1
 activitypub.user:
-  route_name: activitypub.user
-  base_route: entity.user.canonical
   title: 'ActivityPub'
+  route_name: activitypub.user.activities
+  base_route: entity.user.canonical
   weight: 2
+activitypub.user.activities_tab:
+  title: 'Activities'
+  route_name: activitypub.user.activities
+  parent_id: activitypub.user
+activitypub.user.settings_tab:
+  title: 'Settings'
+  route_name: activitypub.user.settings
+  parent_id: activitypub.user

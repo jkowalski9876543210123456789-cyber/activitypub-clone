@@ -28,6 +28,20 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function isProcessed();
 
   /**
+   * Returns the collection.
+   *
+   * @return string
+   */
+  public function getCollection();
+
+  /**
+   * Returns the external ID.
+   *
+   * @return string
+   */
+  public function getExternalId();
+
+  /**
    * Returns the config id.
    *
    * @return string
@@ -42,18 +56,18 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getType();
 
   /**
+   * Returns the object.
+   *
+   * @return string
+   */
+  public function getObject();
+
+  /**
    * Returns the Activity actor.
    *
    * @return string
    */
   public function getActor();
-
-  /**
-   * Returns the Activity target.
-   *
-   * @return string
-   */
-  public function getTarget();
 
   /**
    * Returns the target Entity Type.
@@ -68,6 +82,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * @return integer
    */
   public function getTargetEntityId();
+
+  /**
+   * Get the payload.
+   *
+   * @return string
+   */
+  public function getPayLoad();
 
   /**
    * Build the activity.

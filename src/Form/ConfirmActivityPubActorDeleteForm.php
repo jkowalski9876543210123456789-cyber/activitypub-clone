@@ -23,7 +23,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getCancelUrl() {
-    return Url::fromRoute('activitypub.user', ['user' => $this->currentUser()->id()]);
+    return Url::fromRoute('activitypub.user.settings', ['user' => $this->currentUser()->id()]);
   }
 
   /**
@@ -74,7 +74,7 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
     $activitypub_actor->delete();
     $this->messenger()->addMessage($this->t('ActivityPub profile has been deleted.'));
     Cache::invalidateTags(['user:' . $activitypub_actor->getOwnerId()]);
-    $form_state->setRedirectUrl(Url::fromRoute('activitypub.user', ['user' => $activitypub_actor->getOwnerId()]));
+    $form_state->setRedirectUrl(Url::fromRoute('activitypub.user.settings', ['user' => $activitypub_actor->getOwnerId()]));
   }
 
 }

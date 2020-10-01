@@ -98,16 +98,19 @@ class FollowController extends BaseController {
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, $type) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['type' => 'Follow'];
     $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
-    $type == ActivityPubActivityInterface::FOLLOWERS ? $key = 'target' : $key = 'actor';
-    $conditions[$key] = $url;
+    $total = 0;
+    if ($type == ActivityPubActivityInterface::FOLLOWERS) {
+      $conditions = ['type' => 'Follow'];
+      $conditions['object'] = $url;
+      $total = $storage->getActivityCount($conditions);
+    }
     return [
       '@context' => 'https://www.w3.org/ns/activitystreams',
       'type' => 'OrderedCollection',
       'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'first' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
-      'totalItems' => $storage->getActivityCount($conditions),
+      'totalItems' => $total,
     ];
   }
 
@@ -133,17 +136,17 @@ class FollowController extends BaseController {
     ];
 
     $items = [];
-    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
-    $conditions = ['type' => 'Follow'];
-    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
-    $type == ActivityPubActivityInterface::FOLLOWERS ? $key = 'target' : $key = 'actor';
-    $conditions[$key] = $url;
-    $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
-    foreach ($activities as $activity) {
-      $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $activity->getActor() : $activity->getTarget();
+    if ($type == ActivityPubActivityInterface::FOLLOWERS) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
+      $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
+      $conditions = ['type' => 'Follow', 'object' => $url];
+      $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+      foreach ($activities as $activity) {
+        $items[] = $activity->getActor();
+      }
     }
-    $data['orderedItems'] = $items;
 
+    $data['orderedItems'] = $items;
     return $data;
   }
 

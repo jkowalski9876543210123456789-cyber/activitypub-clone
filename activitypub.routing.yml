@@ -38,14 +38,27 @@ activitypub.settings:
   requirements:
     _permission: 'administer activitypub settings'
 
-activitypub.user:
+activitypub.user.activities:
   path: '/user/{user}/activitypub'
   defaults:
-    _form: '\Drupal\activitypub\Form\ActivityPubUserForm'
+    _controller: '\Drupal\activitypub\Controller\UserController::activities'
     _title: 'ActivityPub'
   requirements:
     _entity_access: 'user.update'
+    #_custom_access: '\Drupal\activitypub\Form\ActivityPubUserForm::currentUserCheck'
+  options:
+    _admin_route: TRUE
+
+activitypub.user.settings:
+  path: '/user/{user}/activitypub/settings'
+  defaults:
+    _form: '\Drupal\activitypub\Form\ActivityPubUserForm'
+    _title: 'Settings'
+  requirements:
+    _entity_access: 'user.update'
     _custom_access: '\Drupal\activitypub\Form\ActivityPubUserForm::currentUserCheck'
+  options:
+    _admin_route: TRUE
 
 activitypub.user.self:
   path: '/user/{user}/activitypub/{activitypub_actor}'

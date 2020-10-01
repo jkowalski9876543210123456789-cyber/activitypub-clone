@@ -28,5 +28,4 @@ class BaseController extends ControllerBase {
     return AccessResult::forbidden();
   }
 
-
 }

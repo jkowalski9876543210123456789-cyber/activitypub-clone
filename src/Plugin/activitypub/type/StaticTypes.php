@@ -29,23 +29,25 @@ class StaticTypes extends TypePluginBase {
    */
   public function getActivities() {
     return [
-      'Accept', 'Delete',
+      'Accept', 'Delete', 'Undo'
     ];
   }
 
   /**
    * {@inheritdoc}
    */
-  public function onActivitySave(ActivityPubActivityInterface $activity) {
-    if ($activity->getType() == 'Follow') {
+  public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE) {
+
+    // Follow request.
+    if ($activity->getType() == 'Follow' && !$update) {
 
       $values = [
         'uid' => $activity->getOwnerId(),
         'collection' => 'outbox',
         'config_id' => 'accept',
         'type' => 'Accept',
-        'actor' => $activity->get('actor'),
-        'target' => $activity->get('object'),
+        'actor' => $activity->get('object'),
+        'object' => $activity->get('actor'),
         'status' => 0,
       ];
 
@@ -53,6 +55,19 @@ class StaticTypes extends TypePluginBase {
       $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
       $outboxActivity->save();
       $this->activityPubOutboxClient->createQueueItem($outboxActivity);
+    }
+
+    // Undo request.
+    if ($activity->getType() == 'Undo' && !$update) {
+
+      $payload = json_decode($activity->getPayLoad());
+      if (isset($payload->object) && isset($payload->object->type) && $payload->object->type == 'Follow') {
+        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
+        if ($activities) {
+          $deleteFollow = array_shift($activities);
+          $deleteFollow->delete();
+        }
+      }
     }
   }
 
@@ -69,7 +84,7 @@ class StaticTypes extends TypePluginBase {
         'actor' => $activity->getActor(),
         'object' => [
           'type' => 'Follow',
-          'actor' => $activity->getTarget(),
+          'actor' => $activity->getObject(),
           'object' => $activity->getActor(),
         ]
       ];

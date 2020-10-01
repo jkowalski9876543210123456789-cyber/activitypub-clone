@@ -30,7 +30,7 @@ class DynamicTypes extends TypePluginBase {
    */
   public function getActivities() {
     return [
-      'Create', 'Like'
+      'Create', 'Like', 'Announce',
     ];
   }
 

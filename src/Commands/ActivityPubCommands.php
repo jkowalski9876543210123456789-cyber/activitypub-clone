@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Commands;
 
+use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Url;
 use Drush\Commands\DrushCommands;
 
@@ -116,12 +117,39 @@ class ActivityPubCommands extends DrushCommands {
     $utility = \Drupal::service('activitypub.utility');
     $server = $utility->getServer(['instance' => ['debug' => (bool) $debug]]);
 
-    // Get a WebFinger instance
+    // Get actor.
     $actor = $server->actor($handle);
     print_r($actor->get('inbox'));
 
-    // Dumps all properties
-    //print_r($webfinger->toArray());
+    // Get a WebFinger instance
+    $webfinger = $actor->webfinger();
+    print_r($webfinger->toArray());
   }
 
+  /**
+   * Deletes a field. This is a command used during development.
+   *
+   * @command activitypub:delete-field
+   *
+   * @param $field
+   * @param $entity_type_id
+   */
+  public function deleteField($field, $entity_type_id) {
+    $definition_manager = \Drupal::entityDefinitionUpdateManager();
+    $field_storage_definition = $definition_manager->getFieldStorageDefinition($field, $entity_type_id);
+    $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
+  }
+
+  /**
+   * Adds a field. This is a command used during development.
+   *
+   * @command activitypub:add-field
+   */
+  public function addField() {
+    $external_id_field = BaseFieldDefinition::create('string')
+      ->setLabel(t('External ID'))
+      ->setSetting('max_length', 128);
+    $definition_manager = \Drupal::entityDefinitionUpdateManager();
+    $definition_manager->installFieldStorageDefinition('external_id', 'activitypub_activity', 'activitypub', $external_id_field);
+  }
 }

@@ -60,9 +60,9 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
 
     $rsa = new RSA();
     $rsa->loadKey($this->getPrivateKey($private_key_path));
-    $plaintext = "(request-target) post $path\nhost: $host\ndate: $date";
+    $plaintext = "(request-target): post $path\nhost: $host\ndate: $date";
     $rsa->setHash("sha256");
-    $rsa->setSignatureMode(RSA::SIGNATURE_PSS);
+    $rsa->setSignatureMode(RSA::SIGNATURE_PKCS1);
     return $rsa->sign($plaintext);
   }
 

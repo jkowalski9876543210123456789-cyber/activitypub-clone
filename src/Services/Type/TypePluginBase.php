@@ -109,7 +109,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   /**
    * {@inheritdoc}
    */
-  public function onActivitySave(ActivityPubActivityInterface $activity) {}
+  public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE) {}
 
   /**
    * Get value for a property.

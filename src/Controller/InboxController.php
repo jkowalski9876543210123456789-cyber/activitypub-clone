@@ -2,8 +2,8 @@
 
 namespace Drupal\activitypub\Controller;
 
-use ActivityPhp\Server\Http\HttpSignature;
 use ActivityPhp\Type;
+use ActivityPhp\Type\TypeConfiguration;
 use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
@@ -76,31 +76,37 @@ class InboxController extends BaseController {
     try {
       $payload = Util::decodeJson((string)$request->getContent());
 
-      // In tests, we can't use the verification as the server has no clue
-      // about the test. Need to figure out how to get around that.
-      if ($this->moduleHandler()->moduleExists('activitypub_test')) {
-        $verified = TRUE;
-      }
-      else {
-        $httpSignature = new HttpSignature($this->activityPubUtility->getServer());
-        $verified = $httpSignature->verify($request);
-      }
+      // Ignore undefined properties.
+      TypeConfiguration::set('undefined_properties', 'ignore');
 
       // Cast as an ActivityStreams type.
       $activityObject = Type::create($payload);
 
+      // We currently don't verify the signature if it's available since we only
+      // accept types which are useful for the user at the moment. The plugins
+      // handle them when necessary.
+
       // Save when verified and the actor is not blocked.
-      if ($verified && !$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activityObject->get('actor'))) {
+      if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activityObject->get('actor'))) {
+
+        $object = $activityObject->get('object');
+        if (is_array($object) && isset($object['object'])) {
+          $object = $object['object'];
+        }
+        elseif (is_object($object) && isset($object->object)) {
+          $object = $object->object;
+        }
 
         /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
         $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
         $values = [
           'uid' => $user->id(),
           'collection' => ' inbox',
+          'external_id' => $activityObject->get('id'),
           'type' => $activityObject->get('type'),
           'actor' => $activityObject->get('actor'),
-          'target' => $activityObject->get('object'),
-          'payload' => $payload,
+          'object' => $object,
+          'payload' => (string) $request->getContent(),
         ];
 
         /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
@@ -115,7 +121,7 @@ class InboxController extends BaseController {
 
     }
     catch (\Exception $e) {
-      $this->getLogger('activitypub')->notice('Inbox error: @message', ['@message' => $e->getMessage()]);
+      $this->getLogger('activitypub')->notice('Inbox error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
     }
 
     return new JsonResponse(NULL, $status);

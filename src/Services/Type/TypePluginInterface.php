@@ -50,8 +50,11 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
    * Act on saving of an activity.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *   The activity being saved.
+   * @param $update
+   *   Specifies whether the entity is being updated or created.
    */
-  public function onActivitySave(ActivityPubActivityInterface $activity);
+  public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE);
 
   /**
    * Provides a configuration form for this type.

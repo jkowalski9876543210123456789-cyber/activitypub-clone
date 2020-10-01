@@ -31,18 +31,18 @@ class ActorTest extends ActivityPubTestBase {
       'activitypub_name' => 'fediverse accountname',
     ];
     $this->drupalLogin($this->authenticatedUserTwo);
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = 'fediverseaccountname_';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = $this->accountNameOne;
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
     $assert_session->responseContains('This username is already taken.');
     $edit['activitypub_name'] = $this->accountNameTwo;
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub', $edit, 'Save');
+    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
     $this->drupalLogout();
 
     $this->drupalGet(Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());

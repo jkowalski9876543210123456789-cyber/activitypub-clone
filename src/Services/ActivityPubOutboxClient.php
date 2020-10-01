@@ -6,6 +6,7 @@ use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
+use Psr\Log\LoggerInterface;
 
 class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
@@ -31,6 +32,13 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
   protected $httpClient;
 
   /**
+   * A logger instance.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
    * ActivityPubOutboxClient constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -39,11 +47,14 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
    *   The activitypub utility
    * @param \GuzzleHttp\ClientInterface $http_client
    *   The HTTP client.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, LoggerInterface $logger) {
     $this->entityTypeManager = $entity_type_manager;
     $this->activityPubUtility = $activitypub_utility;
     $this->httpClient = $http_client;
+    $this->logger = $logger;
   }
 
   /**
@@ -70,8 +81,11 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
           // Build activity.
           $build = $activity->buildActivity();
 
-          // Get inbox of the target.
-          $inbox = $server->actor($activity->getTarget())->get('inbox');
+          // Add context.
+          $build['@context'] = 'https://www.w3.org/ns/activitystreams';
+
+          // Get inbox of the object.
+          $inbox = $server->actor($activity->getObject())->get('inbox');
 
           print_r($build);
           print_r($inbox);
@@ -89,7 +103,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
           $signature = $keys->createSignature($actor->getName(), $host, $path, $date);
 
           $headers = [
-            'accept' => 'application/activity+json',
+            'Content-Type' => 'application/activity+json',
             'host' => $host,
             'date' => $date,
             'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
@@ -99,21 +113,22 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
           try {
             //$response = $this->httpClient->post($inbox, ['json' => $build, 'headers' => $headers]);
-            //\Drupal::logger('activitypub')->notice('Outbox response: code: @code -  @response', ['@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
+            //$this->logger->notice('Outbox response for @id: code: @code -  @response', ['@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
+            //$activity->set('processed', TRUE);
+            //$activity->save();
           }
           catch (RequestException $e) {
-            $response = $e->getResponse();
+            $remove_queue_item = FALSE;
+            $this->logger->notice('Outbox request exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
           }
 
-          //$activity->set('processed', TRUE);
-          //$activity->save();
-
-          $remove_queue_item = FALSE; // TODO remove
+          // TODO remove
+          $remove_queue_item = FALSE;
         }
         catch (\Exception $e) {
           print_r($e->getMessage());
           $remove_queue_item = FALSE;
-          \Drupal::logger('activitypub')->notice('Error sending activity @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+          $this->logger->notice('Outbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
         }
       }
 

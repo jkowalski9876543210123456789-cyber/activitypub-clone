@@ -89,15 +89,32 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
     if (isset($params[WebfingerParameters::ACCOUNT_KEY_NAME]) && ($actor = $this->getActor($params[WebfingerParameters::ACCOUNT_KEY_NAME])) && ($user = $this->getUserByUid($actor->getOwnerId()))) {
 
       $response_cacheability->addCacheContexts(['user']);
+
       $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
       $response_cacheability->addCacheableDependency($url);
       $account_href = $url->getGeneratedUrl();
-      $json_rd->addAlias($account_href);
-      $link = new JsonRdLink();
-      $link->setRel('http://webfinger.net/rel/profile-page')
-        ->setType('text/html')
-        ->setHref($account_href);
-      $json_rd->addLink($link);
+
+      // Add alias if it's still empty.
+      if (empty($json_rd->getAliases())) {
+        $json_rd->addAlias($account_href);
+      }
+
+      $add_profile_link = TRUE;
+      $links = $json_rd->getLinks();
+      /** @var JsonRdLink $link */
+      foreach ($links as $link) {
+        if ($link->getRel() == 'http://webfinger.net/rel/profile-page') {
+          $add_profile_link = FALSE;
+        }
+      }
+
+      if ($add_profile_link) {
+        $link = new JsonRdLink();
+        $link->setRel('http://webfinger.net/rel/profile-page')
+          ->setType('text/html')
+          ->setHref($account_href);
+        $json_rd->addLink($link);
+      }
 
       $url = Url::fromRoute('activitypub.user.self', ['user' => $user->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(TRUE);
       $response_cacheability->addCacheableDependency($url);

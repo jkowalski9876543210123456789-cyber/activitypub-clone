@@ -64,20 +64,26 @@ class UserController extends BaseController {
     $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
     $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $following = Url::fromRoute('activitypub.following', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $followers = Url::fromRoute('activitypub.followers', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($canonical);
     $metadata->addCacheableDependency($inbox);
     $metadata->addCacheableDependency($outbox);
+    $metadata->addCacheableDependency($following);
+    $metadata->addCacheableDependency($followers);
     $metadata->addCacheTags(['user:' . $user->id()]);
 
     $data = [
       'type' => 'Person',
-      '@context' => 'https://www.w3.org/ns/activitystreams',
+      '@context' => ['https://www.w3.org/ns/activitystreams', 'https://w3id.org/security/v1'],
       'name' => $activitypub_actor->getName(),
       'preferredUsername' => $activitypub_actor->getName(),
       'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
       'url' => $canonical->getGeneratedUrl(),
       'inbox' => $inbox->getGeneratedUrl(),
       'outbox' => $outbox->getGeneratedUrl(),
+      'following' => $following->getGeneratedUrl(),
+      'followers' => $followers->getGeneratedUrl(),
       'publicKey' => [
         'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
         'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
@@ -102,4 +108,28 @@ class UserController extends BaseController {
     return $response;
   }
 
+  /**
+   * Activities routing callback.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *
+   * @return array
+   */
+  public function activities(UserInterface $user) {
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
+    $storage = $this->entityTypeManager()->getStorage('activitypub_actor');
+    $actor = $storage->loadActorByEntityIdAndType($user->id(), 'person');
+    if (!$actor) {
+
+      $settings_link = Url::fromRoute('activitypub.user.settings', ['user' => $user->id()])->toString();
+
+      return [
+        'info' => ['#markup' => '<p>' . $this->t('ActivityPub is not enabled for your account.') . '</p>'],
+        'link' => ['#markup' => '<p>' . $this->t('<a href="@url">Enable ActivityPub</a>', ['@url' => $settings_link]) . '</p>'],
+      ];
+    }
+    else {
+      return ['#markup' => 'activities'];
+    }
+  }
 }
