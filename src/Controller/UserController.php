@@ -114,6 +114,9 @@ class UserController extends BaseController {
    * @param \Drupal\user\UserInterface $user
    *
    * @return array
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function activities(UserInterface $user) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
@@ -129,7 +132,7 @@ class UserController extends BaseController {
       ];
     }
     else {
-      return ['#markup' => 'activities'];
+      return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render($user);
     }
   }
 }

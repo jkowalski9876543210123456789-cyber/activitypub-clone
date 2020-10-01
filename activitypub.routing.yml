@@ -45,7 +45,7 @@ activitypub.user.activities:
     _title: 'ActivityPub'
   requirements:
     _entity_access: 'user.update'
-    #_custom_access: '\Drupal\activitypub\Form\ActivityPubUserForm::currentUserCheck'
+    _custom_access: '\Drupal\activitypub\Form\ActivityPubUserForm::currentUserCheck'
   options:
     _admin_route: TRUE
 

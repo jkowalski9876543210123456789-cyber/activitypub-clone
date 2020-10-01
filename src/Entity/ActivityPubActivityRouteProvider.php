@@ -25,6 +25,20 @@ class ActivityPubActivityRouteProvider implements EntityRouteProviderInterface {
       ->setRequirement('_permission', 'access content');
     $route_collection->add('entity.activitypub_activity.canonical', $route);
 
+    $route = (new Route('/activitypub/{activitypub_activity}/edit'))
+      ->setDefault('_entity_form', 'activitypub_activity.edit')
+      ->setRequirement('_entity_access', 'activitypub_activity.update')
+      ->setRequirement('activitypub_activity', '\d+')
+      ->setOption('_admin_route', TRUE);
+    $route_collection->add('entity.activitypub_activity.edit_form', $route);
+
+    $route = (new Route('/activitypub/{activitypub_activity}/delete'))
+      ->setDefault('_entity_form', 'activitypub_activity.delete')
+      ->setRequirement('_entity_access', 'activitypub_activity.delete')
+      ->setRequirement('activitypub_activity', '\d+')
+      ->setOption('_admin_route', TRUE);
+    $route_collection->add('entity.activitypub_activity.delete_form', $route);
+
     return $route_collection;
   }
 

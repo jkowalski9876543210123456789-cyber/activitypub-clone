@@ -1,0 +1,96 @@
+<?php
+
+namespace Drupal\activitypub\Entity;
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityListBuilder;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Provides a listing of ActivityPub activities.
+ */
+class ActivityPubActivityListBuilder extends EntityListBuilder {
+
+  /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountInterface
+   */
+  protected $currentUser;
+
+  /**
+   * Constructs a new PathAliasListBuilder object.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
+   *   The entity type definition.
+   * @param \Drupal\Core\Entity\EntityStorageInterface $storage
+   *   The entity storage class.
+   * @param \Drupal\Core\Session\AccountInterface $current_user
+   *   The current request.
+   */
+  public function __construct(EntityTypeInterface $entity_type, EntityStorageInterface $storage, AccountInterface $current_user) {
+    parent::__construct($entity_type, $storage);
+    $this->currentUser = $current_user;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function createInstance(ContainerInterface $container, EntityTypeInterface $entity_type) {
+    return new static(
+      $entity_type,
+      $container->get('entity_type.manager')->getStorage($entity_type->id()),
+      $container->get('current_user')
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildHeader() {
+    $header['id'] = $this->t('ID');
+    $header['collection'] = $this->t('Collection');
+    $header['type'] = $this->t('Type');
+    $header['actor'] = $this->t('Actor');
+    $header['object'] = $this->t('Object');
+    $header['processed'] = $this->t('Processed');
+    $header['status'] = $this->t('Status');
+    return $header + parent::buildHeader();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildRow(EntityInterface $entity) {
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity */
+    $row['id'] = $entity->id();
+    $row['collection'] = $entity->getCollection();
+    $row['type'] = $entity->getType();
+    $row['actor'] = $entity->getActor();
+    $row['object'] = $entity->getObject();
+    $row['processed'] = $entity->isProcessed() ? $this->t('Yes') : $this->t('No');
+    $row['status'] = $entity->isPublished() ? $this->t('Published') : $this->t('Unpublished');
+    return $row + parent::buildRow($entity);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getEntityIds() {
+    // Sort descending default.
+    $query = $this->getStorage()->getQuery()
+      ->condition('uid', $this->currentUser->id())
+      ->sort($this->entityType->getKey('id'), 'DESC');
+
+    // Only add the pager if a limit is specified.
+    if ($this->limit) {
+      $query->pager($this->limit);
+    }
+    return $query->execute();
+  }
+
+}

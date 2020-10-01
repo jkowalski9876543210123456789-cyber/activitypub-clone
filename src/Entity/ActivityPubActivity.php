@@ -23,10 +23,16 @@ use Drupal\user\EntityOwnerTrait;
  *   ),
  *   persistent_cache = FALSE,
  *   handlers = {
+ *     "access" = "Drupal\activitypub\Entity\ActivityPubActivityAccessControlHandler",
  *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage",
  *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageSchema",
+ *     "list_builder" = "Drupal\activitypub\Entity\ActivityPubActivityListBuilder",
  *     "route_provider" = {
  *       "html" = "Drupal\activitypub\Entity\ActivityPubActivityRouteProvider",
+ *     },
+ *     "form" = {
+ *       "edit" = "Drupal\activitypub\Form\ActivityPubActivityForm",
+ *       "delete" = "Drupal\Core\Entity\ContentEntityDeleteForm"
  *     },
  *   },
  *   base_table = "activitypub_activity",
@@ -38,7 +44,9 @@ use Drupal\user\EntityOwnerTrait;
  *     "owner" = "uid"
  *   },
  *   links = {
- *     "canonical" = "/activitypub/{activitypub_activity}"
+ *     "canonical" = "/activitypub/{activitypub_activity}",
+ *     "edit-form" = "/activitypub/{activitypub_activity}/edit",
+ *     "delete-form" = "/activitypub/{activitypub_activity}/delete"
  *   }
  * )
  */
