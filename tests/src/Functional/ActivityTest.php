@@ -170,8 +170,6 @@ class ActivityTest extends ActivityPubTestBase {
     $response = $this->sendInboxRequest($inbox, $payload);
     self::assertEquals(201, $response->getStatusCode());
     $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
-    $a = $storage->loadMultiple($ids);
-    file_put_contents('testdebug', '');
     self::assertEquals(4, count($ids));
   }
 
