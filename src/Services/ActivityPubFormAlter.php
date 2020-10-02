@@ -291,6 +291,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#options' => $options,
       ];
 
+      $form['activitypub_wrapper']['activitypub_object'] = [
+        '#type' => 'textfield',
+        '#title' => 'Owner',
+      ];
+
       foreach (array_keys($form['actions']) as $action) {
         if ($action != 'preview' && isset($form['actions'][$action]['#type']) && $form['actions'][$action]['#type'] === 'submit') {
           $form['actions'][$action]['#submit'][] = [$this, 'submitOutboxForm'];
@@ -327,6 +332,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'entity_id' => $entity->id(),
         'processed' => FALSE,
       ];
+
+      if ($object = $form_state->getValue('activitypub_object')) {
+        $values['object'] = $object;
+      }
+
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
       $activity->save();

@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Controller;
 use ActivityPhp\Type;
 use ActivityPhp\Type\TypeConfiguration;
 use ActivityPhp\Type\Util;
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
@@ -101,7 +102,7 @@ class InboxController extends BaseController {
         $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
         $values = [
           'uid' => $user->id(),
-          'collection' => ' inbox',
+          'collection' => ActivityPubActivityInterface::INBOX,
           'external_id' => $activityObject->get('id'),
           'type' => $activityObject->get('type'),
           'actor' => $activityObject->get('actor'),

@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -106,7 +107,7 @@ class DynamicTypes extends TypePluginBase {
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
     $attributes = [
       'type' => $this->getConfiguration()['object'],
-      'id' => $this->renderUrl($activity),
+      'id' => $this->renderUrl($entity),
     ];
 
     foreach ($this->getConfiguration()['field_mapping'] as $mapping) {
@@ -119,8 +120,21 @@ class DynamicTypes extends TypePluginBase {
       }
     }
 
+    $to = [ActivityPubOutboxClientInterface::PUBLIC];
+    if (!empty($activity->getObject())) {
+      $to[] = $activity->getObject();
+    }
+    $attributes['to'] = $to;
+
     $type = Type::create($attributes);
-    $activity = Type::create(['type' => $this->getConfiguration()['activity'], 'object' => $type->toArray()]);
+    $activity_attributes = [
+      'type' => $this->getConfiguration()['activity'],
+      'id' => $this->renderUrl($entity),
+      'actor' => $activity->getActor(),
+      'to' => $to,
+      'object' => $type->toArray()
+    ];
+    $activity = Type::create($activity_attributes);
     return $activity->toArray();
   }
 

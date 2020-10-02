@@ -158,6 +158,21 @@ class ActivityTest extends ActivityPubTestBase {
     $content = json_decode($page->getContent());
     self::assertEquals(2, $content->usage->users->total);
     self::assertEquals(0, $content->usage->localPosts);
+
+    // Send a DELETE where actor and object are equal, this activity will be
+    // deleted in the end.
+    $payload = [
+      'type' => 'Delete',
+      'id' => 'https://mastodon.social/user/deleted#delete',
+      'actor' => 'https://mastodon.social/user/deleted',
+      'object' => 'https://mastodon.social/user/deleted',
+    ];
+    $response = $this->sendInboxRequest($inbox, $payload);
+    self::assertEquals(201, $response->getStatusCode());
+    $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
+    $a = $storage->loadMultiple($ids);
+    file_put_contents('testdebug', '');
+    self::assertEquals(4, count($ids));
   }
 
 }

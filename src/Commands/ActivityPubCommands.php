@@ -14,12 +14,24 @@ class ActivityPubCommands extends DrushCommands {
   /**
    * Send activities.
    *
+   * @param int $send
+   *   Whether to send to activities to inboxes.
+   * @param int $debug
+   *   Whether to view debug statements.
+   *
    * @command activitypub:send-activities
    * @aliases asa,activitypub-send-activities
    */
-  public function sendActivities() {
+  public function sendActivities($send = 1, $debug = 0) {
     if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
-      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue();
+
+      // Make sure the host is not set to default.
+      if (\Drupal::request()->getHost() == 'default') {
+        $this->writeln("Please provide the -l or --uri parameter to set the host.");
+        return;
+      }
+
+      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue((bool) $send, (bool) $debug);
     }
   }
 
@@ -48,58 +60,39 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
-   * Send a delete request.
+   * Create a delete outbox item.
    *
-   * @param $inbox
    * @param $uid
+   * @param $entity_id
    * @param $object
-   * @param string $to
-   *
-   * @command activitypub:delete-activity
+   * @param int $status
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   * @command activitypub:delete-activity
+   *
    */
-  public function sendDeleteRequest($inbox, $uid, $object, $to = '') {
+  public function sendDeleteRequest($uid, $entity_id, $object, $status = 0) {
 
-    $account = \Drupal::entityTypeManager()->getStorage('user')->load($uid);
-
-    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($uid, 'person');
-    $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $account->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
-    $keyId = $actor_href;
 
-    $payload = [
-      '@context' => 'https://www.w3.org/ns/activitystreams',
-      'type' => 'Delete',
-      'actor' => $actor_href,
-      'to' => [
-        'https://www.w3.org/ns/activitystreams#Public',
-      ],
-      'object' => ['id' => $object],
+    $values = [
+      'status' => (bool) $status,
+      'collection' => 'outbox',
+      'config_id' => 'delete',
+      'uid' => $uid,
+      'actor' => \Drupal::service('activitypub.utility')->getActivityPubID($actor),
+      'entity_type_id' => 'node',
+      'entity_id' => $entity_id,
+      'processed' => FALSE,
+      'object' => $object,
     ];
 
-    if (!empty($to)) {
-      $payload['to'][] = $to;
-    }
-
-    $host = \Drupal::request()->getHost();
-    $date = gmdate('D, d M Y H:i:s T', time());
-
-    /** @var \Drupal\activitypub\Services\ActivityPubKeysInterface $keys */
-    $keys = \Drupal::service('activitypub.keys');
-    $signature = $keys->createSignature($actor->getName(), $inbox, $date);
-
-    $headers = [
-      'accept' => 'application/activity+json',
-      'host' => $host,
-      'date' => $date,
-      'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
-    ];
-
-    $client = \Drupal::httpClient();
-    $response = $client->post($inbox, ['json' => $payload, 'headers' => $headers]);
-    print_r($response->getBody()->getContents());
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->create($values);
+    $activity->save();
+    \Drupal::service('activitypub.outbox.client')->createQueueItem($activity);
   }
 
   /**

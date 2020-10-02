@@ -74,6 +74,14 @@ activitypub.user.self:
       activitypub_actor:
         type: 'activitypub_actor'
 
+activitypub.user.self.json:
+  path: '/user/{user}'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\UserController::selfJson'
+  requirements:
+    _entity_access: 'user.view'
+    _format: 'json'
+
 activitypub.inbox:
   path: '/user/{user}/activitypub/{activitypub_actor}/inbox'
   defaults:

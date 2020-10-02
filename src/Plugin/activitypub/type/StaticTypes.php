@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 
@@ -38,12 +39,17 @@ class StaticTypes extends TypePluginBase {
    */
   public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE) {
 
+    // Delete request for the same actor and object, just remove it.
+    if ($activity->getType() == 'Delete' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && $activity->getActor() == $activity->getObject()) {
+      $activity->delete();
+    }
+
     // Follow request.
     if ($activity->getType() == 'Follow' && !$update) {
 
       $values = [
         'uid' => $activity->getOwnerId(),
-        'collection' => 'outbox',
+        'collection' => ActivityPubActivityInterface::OUTBOX,
         'config_id' => 'accept',
         'type' => 'Accept',
         'actor' => $activity->get('object'),
@@ -87,6 +93,32 @@ class StaticTypes extends TypePluginBase {
           'actor' => $activity->getObject(),
           'object' => $activity->getActor(),
         ]
+      ];
+      $type = Type::create($attributes);
+      $return = $type->toArray();
+    }
+
+    if ($this->getConfiguration()['activity'] == 'Delete') {
+
+      $to = [ActivityPubOutboxClientInterface::PUBLIC];
+      if (!empty($activity->getObject())) {
+        $to[] = $activity->getObject();
+      }
+      $attributes['to'] = $to;
+
+      if (isset($entity)) {
+        $id = $this->renderUrl($entity);
+      }
+      else {
+        $id = $this->renderUrl($activity);
+      }
+
+      $attributes = [
+        'type' => $this->getConfiguration()['activity'],
+        'actor' => $activity->getActor(),
+        'to' => $to,
+        'id' => $id,
+        'object' => ['id' => $id],
       ];
       $type = Type::create($attributes);
       $return = $type->toArray();

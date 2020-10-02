@@ -10,6 +10,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class UserController extends BaseController {
 
@@ -106,6 +107,28 @@ class UserController extends BaseController {
     $response->addCacheableDependency($metadata);
     $response->headers->set('Content-Type', 'application/activity+json; charset=utf-8');
     return $response;
+  }
+
+  /**
+   * User self routing callback with activity+json accept header.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *
+   * @return \Drupal\Core\Cache\CacheableJsonResponse|\Symfony\Component\HttpFoundation\JsonResponse
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  public function selfJson(UserInterface $user) {
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
+    $storage = $this->entityTypeManager()->getStorage('activitypub_actor');
+    $actor = $storage->loadActorByEntityIdAndType($user->id(), 'person');
+    if ($actor) {
+      return $this->self($user, $actor);
+    }
+    else {
+      return new JsonResponse(NULL, 404);
+    }
   }
 
   /**

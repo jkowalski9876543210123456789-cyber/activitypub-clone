@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
@@ -209,7 +210,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $values = [
       'status' => TRUE,
       'uid' => $uid,
-      'collection' => 'inbox',
+      'collection' => ActivityPubActivityInterface::INBOX,
       'type' => 'Type',
       'actor' => 'actor',
       'object' => 'object',

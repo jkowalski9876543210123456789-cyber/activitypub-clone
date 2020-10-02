@@ -12,6 +12,8 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
 
   const FOLLOWERS = 'followers';
   const FOLLOWING = 'following';
+  const INBOX = 'inbox';
+  const OUTBOX = 'outbox';
 
   /**
    * Gets the activity creation timestamp.
