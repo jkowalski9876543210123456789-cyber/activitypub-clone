@@ -18,11 +18,13 @@ class ActivityPubCommands extends DrushCommands {
    *   Whether to send to activities to inboxes.
    * @param int $debug
    *   Whether to view debug statements.
+   * @param int $remove_queue_item
+   *   Delete from queue item.
    *
    * @command activitypub:send-activities
    * @aliases asa,activitypub-send-activities
    */
-  public function sendActivities($send = 1, $debug = 0) {
+  public function sendActivities($send = 1, $debug = 0, $remove_queue_item = 1) {
     if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
 
       // Make sure the host is not set to default.
@@ -31,7 +33,7 @@ class ActivityPubCommands extends DrushCommands {
         return;
       }
 
-      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue((bool) $send, (bool) $debug);
+      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue((bool) $send, (bool) $debug, (bool) $remove_queue_item);
     }
   }
 

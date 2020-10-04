@@ -77,7 +77,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function handleOutboxQueue($send = TRUE, $debug = FALSE) {
+  public function handleOutboxQueue($send = TRUE, $remove_queue_item = TRUE, $debug = FALSE) {
     $end = time() + 15;
     $release_items = [];
     $this->setDebug($debug);
@@ -162,7 +162,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
           }
         }
 
-        if ($this->debug) {
+        if (!$remove_queue_item) {
           $remove_queue_item = FALSE;
         }
       }

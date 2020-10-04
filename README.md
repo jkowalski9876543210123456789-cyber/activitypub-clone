@@ -113,7 +113,10 @@ An overview can be found at user/x/activitypub.
 Activities in the outbox are stored in a queue and send either by
 cron or drush. Configure this at /admin/config/services/activitypub
 
-The drush command is activitypub:send-activities
+The drush command is activitypub:send-activities which has 3 parameters
+- send: send activity request (defaults to 1)
+- debug: show command line debug messages (defaults to 0)
+- delete: remove queue item (defaults to 1)
 
 ## Drush commands
 
