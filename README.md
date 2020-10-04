@@ -115,8 +115,8 @@ cron or drush. Configure this at /admin/config/services/activitypub
 
 The drush command is activitypub:send-activities which has 3 parameters
 - send: send activity request (defaults to 1)
-- debug: show command line debug messages (defaults to 0)
 - delete: remove queue item (defaults to 1)
+- debug: show command line debug messages (defaults to 0)
 
 ## Drush commands
 

@@ -14,12 +14,12 @@ interface ActivityPubOutboxClientInterface {
    *
    * @param bool $send
    *   Whether to send to inboxes.
-   * @param bool $remove_queue_item
-   *   Whether to remove the queue item.
+   * @param bool $remove_item_from_queue
+   *   Whether to remove the item from the queue.
    * @param bool $debug
    *   Whether to view debug statements, useful when using Drush.
    */
-  public function handleOutboxQueue($send = TRUE, $remove_queue_item = TRUE, $debug = FALSE);
+  public function handleOutboxQueue($send = TRUE, $remove_item_from_queue = TRUE, $debug = FALSE);
 
   /**
    * Generates a queue item.
