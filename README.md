@@ -203,3 +203,11 @@ function hook_indieweb_micropub_node_saved(NodeInterface $node, $values, $payloa
 You can not at this moment, but you should probably just use e-mail :)
 Although not tested yet, DM's probably will arrive in the inbox when a remote
 user would send one.
+
+## Sponsors
+
+I would like to extend many thanks to the following sponsors for funding development.
+
+- [NLnet Foundation](https://nlnet.nl) and [NGI0
+Discovery](https://nlnet.nl/discovery/), part of the [Next Generation
+Internet](https://ngi.eu) initiative.
