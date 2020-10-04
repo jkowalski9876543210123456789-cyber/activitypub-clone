@@ -293,7 +293,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       $form['activitypub_wrapper']['activitypub_object'] = [
         '#type' => 'textfield',
-        '#title' => 'Owner',
+        '#title' => $this->t('Send to'),
       ];
 
       foreach (array_keys($form['actions']) as $action) {

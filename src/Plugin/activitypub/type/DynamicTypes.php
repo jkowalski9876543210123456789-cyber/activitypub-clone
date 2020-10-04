@@ -49,12 +49,12 @@ class DynamicTypes extends TypePluginBase {
    */
   public function getProperties($object) {
     return [
-      'published',
-      'name',
-      'content',
-      'object',
-      'inReplyTo',
-      'attachment',
+      'published' => 'Date',
+      'name' => 'Title',
+      'content' => 'Content',
+      //'object',
+      'inReplyTo' => 'Reply link',
+      'attachment' => 'Image attachment',
     ];
   }
 
@@ -83,7 +83,7 @@ class DynamicTypes extends TypePluginBase {
     ];
 
     $properties = $this->getProperties($this->getConfiguration()['object']);
-    foreach ($properties as $property) {
+    foreach ($properties as $property => $label) {
       $form['field_mapping'][] = [
         'property' => [
           '#type' => 'value',
@@ -91,7 +91,7 @@ class DynamicTypes extends TypePluginBase {
         ],
         'field_name' => [
           '#type' => 'select',
-          '#title' => $this->t('Property: @property', ['@property' => $property]),
+          '#title' => $this->t('Property: @property', ['@property' => $label]),
           '#options' => $bundle_fields,
           '#default_value' => isset($default_mapping[$property]) ? $default_mapping[$property] : '',
         ],
