@@ -105,7 +105,7 @@ class UserController extends BaseController {
 
     $response = new CacheableJsonResponse($data);
     $response->addCacheableDependency($metadata);
-    $response->headers->set('Content-Type', 'application/activity+json; charset=utf-8');
+    $response->headers->set('Content-Type', 'application/activity+json');
     return $response;
   }
 
