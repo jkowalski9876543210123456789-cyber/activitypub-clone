@@ -127,22 +127,12 @@ class ActivityPubCommands extends DrushCommands {
    * @param $field
    * @param $entity_type_id
    */
-  public function deleteField($field, $entity_type_id) {
-    $definition_manager = \Drupal::entityDefinitionUpdateManager();
-    $field_storage_definition = $definition_manager->getFieldStorageDefinition($field, $entity_type_id);
-    $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
-  }
+  public function deleteField($field, $entity_type_id) {}
 
   /**
    * Adds a field. This is a command used during development.
    *
    * @command activitypub:add-field
    */
-  public function addField() {
-    $created_field = BaseFieldDefinition::create('created')
-      ->setLabel(t('Created'))
-      ->setDescription(t('The time that the activity was created.'));
-    $definition_manager = \Drupal::entityDefinitionUpdateManager();
-    $definition_manager->installFieldStorageDefinition('created', 'activitypub_activity', 'activitypub', $created_field);
-  }
+  public function addField() {}
 }
