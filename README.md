@@ -129,7 +129,7 @@ The drush command is activitypub:send-activities which has 3 parameters
 
 ### Can I follow users
 
-Technically this would possible with a new plubin, but there's no (decent)
+Technically this would possible with a new plugin, but there's no (decent)
 interface to view the incoming posts. In combination with the IndieWeb module,
 you can setup a great stack where you can follow content from any source, and
 interact with it as well.
