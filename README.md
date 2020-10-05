@@ -5,9 +5,9 @@ follow content on Mastodon and other federated platforms that support
 ActivityPub. Responses are possible too (Like, Announce, Reply) with more to
 come.
 
-The module works with the following federated platforms:
+The module has been tested with the following federated platforms:
 
-- Mastodon
+- Mastodon: follow/accept, post notes, reply
 
 Open an issue if you have successfully interacted with another platform!
 
@@ -19,7 +19,7 @@ Open an issue if you have successfully interacted with another platform!
 - discovery via Webfinger module
 - outbox and followers endpoints
 - HttpSignature for authorization
-- Accept follow requests, Undo (follow) as well
+- Accept follow requests, Undo (follow)
 - Configure Activity types and properties
 - Send posts via drush or cron
 
@@ -131,7 +131,7 @@ The drush command is activitypub:send-activities which has 3 parameters
 
 Technically this would possible with a new plugin, but there's no (decent)
 interface to view the incoming posts. In combination with the IndieWeb module,
-you can setup a great stack where you can follow content from any source, and
+you can set up a great stack where you can follow content from any source, and
 interact with it as well.
 
 ### Can I use this together with the IndieWeb module
