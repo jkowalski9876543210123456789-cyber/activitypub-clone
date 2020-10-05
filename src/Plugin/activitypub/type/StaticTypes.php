@@ -52,8 +52,9 @@ class StaticTypes extends TypePluginBase {
         'collection' => ActivityPubActivityInterface::OUTBOX,
         'config_id' => 'accept',
         'type' => 'Accept',
-        'actor' => $activity->get('object'),
-        'object' => $activity->get('actor'),
+        'actor' => $activity->getObject(),
+        'object' => $activity->getActor(),
+        'external_id' => $activity->getExternalId(),
         'status' => 0,
       ];
 
@@ -90,12 +91,12 @@ class StaticTypes extends TypePluginBase {
         'actor' => $activity->getActor(),
         'object' => [
           'type' => 'Follow',
+          'id' => $activity->getExternalId(),
           'actor' => $activity->getObject(),
           'object' => $activity->getActor(),
         ]
       ];
-      $type = Type::create($attributes);
-      $return = $type->toArray();
+      $return = $attributes;
     }
 
     if ($this->getConfiguration()['activity'] == 'Delete') {
