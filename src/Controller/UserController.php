@@ -99,8 +99,7 @@ class UserController extends BaseController {
         'name' => $activitypub_actor->getName(),
         'url' => $image_url,
       ];
-      $data['image'] = [(object) $image];
-      $data['icon'] = [(object) $image];
+      $data['icon'] = (object) $image;
     }
 
     $response = new CacheableJsonResponse($data);

@@ -52,7 +52,7 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalGet(Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
-    self::assertTrue(strpos($content->image[0]->url, 'assets/avatar.png') !== FALSE);
+    self::assertTrue(strpos($content->icon->url, 'assets/avatar.png') !== FALSE);
 
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/unknown');
