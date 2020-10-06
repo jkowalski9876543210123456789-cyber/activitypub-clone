@@ -157,12 +157,3 @@ activitypub.actor.delete:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
-
-activitypub.host.meta:
-  path: '/.well-known/host-meta'
-  defaults:
-    _controller: '\Drupal\activitypub\Controller\WellKnownController::hostMeta'
-    _title: 'Host meta'
-  methods: [GET]
-  requirements:
-    _permission: 'access content'
