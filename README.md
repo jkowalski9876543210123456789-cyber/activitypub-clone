@@ -2,7 +2,7 @@
 
 Implements the ActivityPub protocol for your site. Readers will be able to
 follow content on Mastodon and other federated platforms that support
-ActivityPub. Responses are possible too (Like, Announce, Reply) with more to
+ActivityPub. Responses are possible too (Reply, Like, Announce) with more to
 come.
 
 The module has been tested with the following federated platforms:
