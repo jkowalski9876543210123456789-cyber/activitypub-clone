@@ -108,6 +108,7 @@ class DynamicTypes extends TypePluginBase {
     $attributes = [
       'type' => $this->getConfiguration()['object'],
       'id' => $this->renderUrl($entity),
+      'attributedTo' => $activity->getActor(),
     ];
 
     foreach ($this->getConfiguration()['field_mapping'] as $mapping) {
@@ -129,7 +130,7 @@ class DynamicTypes extends TypePluginBase {
     $type = Type::create($attributes);
     $activity_attributes = [
       'type' => $this->getConfiguration()['activity'],
-      'id' => $this->renderUrl($entity),
+      'id' => $this->renderUrl($activity),
       'actor' => $activity->getActor(),
       'to' => $to,
       'object' => $type->toArray()
