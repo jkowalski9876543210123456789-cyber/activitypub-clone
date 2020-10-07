@@ -61,7 +61,10 @@ class ActivityController extends ControllerBase {
   public function queue(ActivityPubActivityInterface $activitypub_activity) {
     if ($activitypub_activity->getCollection() == ActivityPubActivityInterface::OUTBOX) {
 
-      $activitypub_activity->set('processed', FALSE)->save();
+      $activitypub_activity
+        ->set('processed', FALSE)
+        ->set('queued', TRUE)
+        ->save();
       $this->activityPubOutboxClient->createQueueItem($activitypub_activity);
 
       $this->messenger()->addMessage($this->t('Activity @id has been added to the queue', ['@id' => $activitypub_activity->id()]));

@@ -38,6 +38,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function isProcessed();
 
   /**
+   * Returns whether the activity is queued or not.
+   *
+   * @return boolean
+   */
+  public function isQueued();
+
+  /**
    * Returns the collection.
    *
    * @return string

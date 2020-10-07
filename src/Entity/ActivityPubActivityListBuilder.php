@@ -65,10 +65,16 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   public function render() {
     $build = parent::render();
 
-    /*$build['queue'] = [
-      '#markup' => '<p>' . $this->t('Items in queue: @count', ['@count' => \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems()]) . '</p>',
+    $conditions = [
+      'uid' => $this->currentUser->id(),
+      'collection' => 'outbox',
+      'queued' => 1,
+    ];
+    $total = $this->storage->getActivityCount($conditions);
+    $build['queue'] = [
+      '#markup' => '<p>' . $this->t('Items in queue: @count', ['@count' => $total]) . '</p>',
       '#weight' => -10,
-    ];*/
+    ];
 
     return $build;
   }
@@ -83,6 +89,7 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
     $header['type'] = $this->t('Type');
     $header['actor'] = $this->t('Actor');
     $header['object'] = $this->t('Object');
+    $header['queued'] = $this->t('Queued');
     $header['processed'] = $this->t('Processed');
     $header['status'] = $this->t('Status');
     return $header + parent::buildHeader();
@@ -100,6 +107,7 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
     $row['type'] = $entity->getType();
     $row['actor'] = $entity->getActor();
     $row['object'] = $entity->getObject();
+    $row['queued'] = $entity->isQueued() ? $this->t('Yes') : $this->t('No');
     $row['processed'] = $entity->isProcessed() ? $this->t('Yes') : $this->t('No');
     $row['status'] = $entity->isPublished() ? $this->t('Published') : $this->t('Unpublished');
     return $row + parent::buildRow($entity);

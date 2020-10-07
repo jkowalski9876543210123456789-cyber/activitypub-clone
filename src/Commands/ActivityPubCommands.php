@@ -52,7 +52,10 @@ class ActivityPubCommands extends DrushCommands {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
     $activity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->load($activityId);
     if ($activity) {
-      $activity->set('processed', FALSE)->save();
+      $activity
+        ->set('processed', FALSE)
+        ->set('queued', TRUE)
+        ->save();
       \Drupal::service('activitypub.outbox.client')->createQueueItem($activity);
       $this->logger()->notice('Added to queue');
     }
@@ -136,5 +139,11 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @command activitypub:add-field
    */
-  public function addField() {}
+  public function addField() {
+    /*$field = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Queued'))
+      ->setDefaultValue(FALSE);
+     $definition_manager = \Drupal::entityDefinitionUpdateManager();
+     $definition_manager->installFieldStorageDefinition('queued', 'activitypub_activity', 'activitypub', $field);*/
+  }
 }

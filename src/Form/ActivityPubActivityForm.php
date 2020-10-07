@@ -38,6 +38,13 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->isPublished(),
     ];
 
+    $form['queued'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Queued'),
+      '#default_value' => $this->entity->isQueued(),
+      '#description' => $this->t('This is managed when added or removed from the queue, so only change this when necessary.')
+    ];
+
     return $form;
   }
 

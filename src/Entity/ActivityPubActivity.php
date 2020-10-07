@@ -109,6 +109,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function isQueued() {
+    return (bool) $this->get('queued')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getCollection() {
     return $this->get('collection')->value;
   }
@@ -244,6 +251,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['processed'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Processed'))
+      ->setDefaultValue(FALSE);
+
+    $fields['queued'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Queued'))
       ->setDefaultValue(FALSE);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')

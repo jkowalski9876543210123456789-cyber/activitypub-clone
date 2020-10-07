@@ -152,6 +152,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
                 $response = $this->httpClient->post($inbox, ['json' => $build, 'headers' => $headers]);
                 $this->logger->notice('Outbox response for @id: code: @code -  @response', ['@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
                 $activity->set('processed', TRUE);
+                $activity->set('queued', FALSE);
                 $activity->save();
               }
               catch (RequestException $e) {
@@ -197,6 +198,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
     try {
       \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->createItem($data);
+      $activityPubActivity->set('queued', TRUE)->save();
     }
     catch (\Exception $e) {
       \Drupal::logger('activitypub')->notice('Error creating queue item: @message', ['@message' => $e->getMessage()]);
