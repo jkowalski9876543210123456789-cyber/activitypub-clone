@@ -46,7 +46,8 @@ use Drupal\user\EntityOwnerTrait;
  *   links = {
  *     "canonical" = "/activitypub/{activitypub_activity}",
  *     "edit-form" = "/activitypub/{activitypub_activity}/edit",
- *     "delete-form" = "/activitypub/{activitypub_activity}/delete"
+ *     "delete-form" = "/activitypub/{activitypub_activity}/delete",
+ *     "queue" = "/activitypub/{activitypub_activity}/queue",
  *   }
  * )
  */

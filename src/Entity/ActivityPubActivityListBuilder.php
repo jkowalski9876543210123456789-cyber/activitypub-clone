@@ -62,6 +62,19 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   /**
    * {@inheritdoc}
    */
+  public function render() {
+    $build = parent::render();
+
+    /*$build['queue'] = [
+      '#markup' => '<p>' . $this->t('Items in queue: @count', ['@count' => \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems()]) . '</p>',
+      '#weight' => -10,
+    ];*/
+
+    return $build;
+  }
+  /**
+   * {@inheritdoc}
+   */
   public function buildHeader() {
     $header['id'] = $this->t('ID');
     $header['created'] = $this->t('Created');
@@ -106,6 +119,24 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
       $query->pager($this->limit);
     }
     return $query->execute();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDefaultOperations(EntityInterface $entity) {
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity */
+    $operations = parent::getDefaultOperations($entity);
+
+    if ($entity->getCollection() == ActivityPubActivityInterface::OUTBOX) {
+      $operations['queue'] = [
+        'title' => $this->t('Add to queue'),
+        'weight' => 20,
+        'url' => $this->ensureDestination($entity->toUrl('queue')),
+      ];
+    }
+
+    return $operations;
   }
 
 }

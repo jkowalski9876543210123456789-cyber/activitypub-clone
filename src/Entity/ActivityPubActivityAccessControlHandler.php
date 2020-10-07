@@ -22,6 +22,7 @@ class ActivityPubActivityAccessControlHandler extends EntityAccessControlHandler
       case 'view':
         return AccessResult::allowed();
 
+      case 'queue':
       case 'update':
       case 'delete':
         return AccessResult::allowedIf($account->id() == $entity->getOwnerId());

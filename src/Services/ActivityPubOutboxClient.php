@@ -90,7 +90,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
       $data = $item->data;
 
       if (empty($data['activity'])) {
-        \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
+        $this->deleteItemFromQueue($item);
         continue;
       }
 
@@ -174,7 +174,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
       // Remove or release the queue item.
       if ($remove_queue_item) {
-        \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
+        $this->deleteItemFromQueue($item);
       }
       else {
         $release_items[] = $item;
@@ -201,6 +201,15 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
     catch (\Exception $e) {
       \Drupal::logger('activitypub')->notice('Error creating queue item: @message', ['@message' => $e->getMessage()]);
     }
+  }
+
+  /**
+   * Delete item from queue.
+   *
+   * @param $item
+   */
+  protected function deleteItemFromQueue($item) {
+    \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
   }
 
   /**

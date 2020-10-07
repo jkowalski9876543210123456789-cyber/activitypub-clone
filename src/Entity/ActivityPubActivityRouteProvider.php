@@ -32,6 +32,16 @@ class ActivityPubActivityRouteProvider implements EntityRouteProviderInterface {
       ->setOption('_admin_route', TRUE);
     $route_collection->add('entity.activitypub_activity.edit_form', $route);
 
+    $route = (new Route('/activitypub/{activitypub_activity}/queue'))
+      ->setDefaults([
+        '_controller' => '\Drupal\activitypub\Controller\ActivityController::queue',
+        '_title' => 'Queue Activity',
+      ])
+      ->setRequirement('_entity_access', 'activitypub_activity.update')
+      ->setRequirement('activitypub_activity', '\d+')
+      ->setOption('_admin_route', TRUE);
+    $route_collection->add('entity.activitypub_activity.queue', $route);
+
     $route = (new Route('/activitypub/{activitypub_activity}/delete'))
       ->setDefault('_entity_form', 'activitypub_activity.delete')
       ->setRequirement('_entity_access', 'activitypub_activity.delete')
