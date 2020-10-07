@@ -137,7 +137,6 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         $return = $value[0]['uri'];
         break;
       case 'attachment':
-        // TODO allow multiple
         /** @var \Drupal\file\FileInterface $file */
         $file = $this->entityTypeManager->getStorage('file')->load($value[0]['target_id']);
         $return = [ (object) [

@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -58,6 +59,7 @@ class ActivityPubActivityForm extends ContentEntityForm {
       ? $this->t('Created new ActivityPub activity %label.', $message_args)
       : $this->t('Updated ActivityPub activity %label.', $message_args);
     $this->messenger()->addStatus($message);
+    Cache::invalidateTags(['user:' . $this->entity->getOwnerId()]);
     $form_state->setRedirectUrl(Url::fromRoute('activitypub.user.activities', ['user' => $this->entity->getOwnerId()]));
     return $result;
   }

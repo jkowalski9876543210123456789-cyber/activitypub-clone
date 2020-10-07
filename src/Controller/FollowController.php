@@ -66,7 +66,6 @@ class FollowController extends BaseController {
 
     try {
 
-      // TODO paging
       $page = $request->get('page');
       if (!isset($page)) {
         $data = $this->getCollectionInfo($user, $activitypub_actor, $type);
@@ -99,6 +98,7 @@ class FollowController extends BaseController {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
+
     $total = 0;
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
       $conditions = ['type' => 'Follow'];
@@ -146,6 +146,7 @@ class FollowController extends BaseController {
       }
     }
 
+    $data['totalItems'] = count($items);
     $data['orderedItems'] = $items;
     return $data;
   }

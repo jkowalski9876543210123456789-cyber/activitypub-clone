@@ -28,7 +28,6 @@ class ActivityPubTypeAccessControlHandler extends EntityAccessControlHandler {
     // Locked entities cannot be updated or deleted.
     elseif (in_array($operation, ['update', 'delete'])) {
       if ($entity->isLocked()) {
-        // TODO this doesn't work for the form?
         return AccessResult::forbidden('The config entity is locked.')->addCacheableDependency($entity);
       }
       else {

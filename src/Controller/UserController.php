@@ -154,7 +154,7 @@ class UserController extends BaseController {
       ];
     }
     else {
-      return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render($user);
+      return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render();
     }
   }
 }

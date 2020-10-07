@@ -109,7 +109,6 @@ class OutboxController extends BaseController {
       'id' => $page->getGeneratedUrl(),
     ];
 
-    // TODO paging.
     $items = [];
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
