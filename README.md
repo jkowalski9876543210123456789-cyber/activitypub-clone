@@ -7,8 +7,9 @@ come.
 
 The module has been tested with the following federated platforms:
 
-- Mastodon: follow/accept, post notes, reply
+- Mastodon: follow/accept, post notes (with image), reply
 - Pleroma: follow/accept, post notes, reply
+- Pixelfed: follow/accept, reply
 
 Open an issue if you have successfully interacted with another platform!
 

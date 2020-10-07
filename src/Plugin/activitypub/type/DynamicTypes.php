@@ -105,7 +105,7 @@ class DynamicTypes extends TypePluginBase {
    * {@inheritdoc}
    */
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
-    $attributes = [
+    $object = [
       'type' => $this->getConfiguration()['object'],
       'id' => $this->renderUrl($entity),
       'attributedTo' => $activity->getActor(),
@@ -115,7 +115,7 @@ class DynamicTypes extends TypePluginBase {
       if (!empty($mapping['field_name'])) {
         if ($entity->hasField($mapping['field_name']) && ($value = $entity->get($mapping['field_name'])->getValue())) {
           if ($v = $this->getValue($mapping['property'], $value)) {
-            $attributes[$mapping['property']] = $v;
+            $object[$mapping['property']] = $v;
           }
         }
       }
@@ -125,18 +125,17 @@ class DynamicTypes extends TypePluginBase {
     if (!empty($activity->getObject())) {
       $to[] = $activity->getObject();
     }
-    $attributes['to'] = $to;
+    $object['to'] = $to;
 
-    $type = Type::create($attributes);
-    $activity_attributes = [
+    $activity = [
       'type' => $this->getConfiguration()['activity'],
       'id' => $this->renderUrl($activity),
       'actor' => $activity->getActor(),
       'to' => $to,
-      'object' => $type->toArray()
+      'object' => $object
     ];
-    $activity = Type::create($activity_attributes);
-    return $activity->toArray();
+
+    return $activity;
   }
 
 }

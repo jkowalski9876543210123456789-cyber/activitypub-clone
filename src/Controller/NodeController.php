@@ -34,8 +34,9 @@ class NodeController extends BaseController {
 
     if ($actor && $activity) {
       $build = $activity->buildActivity();
-      $build['@context'] = ActivityPubOutboxClientInterface::STREAMS_CONTEXT;
-      $response = new JsonResponse($build, 200);
+      $object = $build['object'];
+      $object['@context'] = ActivityPubOutboxClientInterface::STREAMS_CONTEXT;
+      $response = new JsonResponse($object, 200);
       $response->headers->set('Content-Type', 'application/activity+json');
       return $response;
     }
