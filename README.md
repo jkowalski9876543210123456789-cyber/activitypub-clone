@@ -9,7 +9,7 @@ The module has been tested with the following federated platforms:
 
 - Mastodon: follow/accept, post notes (with image), reply
 - Pleroma: follow/accept, post notes, reply
-- Pixelfed: follow/accept, reply
+- Pixelfed: follow/accept, post photos, reply
 
 Open an issue if you have successfully interacted with another platform!
 

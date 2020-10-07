@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Plugin\activitypub\type;
 
-use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
