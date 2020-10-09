@@ -51,7 +51,7 @@ class DynamicTypes extends TypePluginBase {
       'published' => 'Date',
       'name' => 'Title',
       'content' => 'Content',
-      //'object',
+      'object' => 'Like/Announce/Follow target',
       'inReplyTo' => 'Reply link',
       'attachment' => 'Image attachment',
     ];
@@ -126,13 +126,26 @@ class DynamicTypes extends TypePluginBase {
     }
     $object['to'] = $to;
 
-    $activity = [
-      'type' => $this->getConfiguration()['activity'],
-      'id' => $this->renderUrl($activity),
-      'actor' => $activity->getActor(),
-      'to' => $to,
-      'object' => $object
-    ];
+    // Create.
+    if ($this->getConfiguration()['activity'] == 'Create') {
+      $activity = [
+        'type' => $this->getConfiguration()['activity'],
+        'id' => $this->renderUrl($activity),
+        'actor' => $activity->getActor(),
+        'to' => $to,
+        'object' => $object
+      ];
+    }
+    else {
+      $activity = [
+        'type' => $this->getConfiguration()['activity'],
+        'id' => $this->renderUrl($activity),
+        'actor' => $activity->getActor(),
+        'to' => $to,
+        'object' => $object['object']
+      ];
+    }
+
 
     return $activity;
   }
