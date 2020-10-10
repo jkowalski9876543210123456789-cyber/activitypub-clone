@@ -27,6 +27,12 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);
     }
 
+    $form['type'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Type'),
+      '#default_value' => $this->entity->getType(),
+    ];
+
     $form['processed'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Processed'),
