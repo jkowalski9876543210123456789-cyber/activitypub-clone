@@ -322,10 +322,14 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $entity = $form_state->getFormObject()->getEntity();
     if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($type = $form_state->getValue('activitypub_type'))) {
 
+      /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+      $activityPubType = $this->typeStorage->load($type);
+
       $values = [
         'status' => TRUE,
         'collection' => 'outbox',
         'config_id' => $type,
+        'type' => $activityPubType->getPlugin()['configuration']['activity'],
         'uid' => $entity->getOwnerId(),
         'actor' => $this->activityPubUtility->getActivityPubID($form_state->getValue('activitypub_actor')),
         'entity_type_id' => $entity->getEntityTypeId(),

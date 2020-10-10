@@ -127,13 +127,12 @@ class CommentTest extends ActivityPubTestBase {
     $assert_session->responseContains($node_content);
     $assert_session->responseNotContains('Activity reference');
 
+    // This fails on the test bot, most likely due to the subdirectory.
     /** @var \Drupal\comment\CommentStorageInterface $commentStorage */
-    $commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
+    //$commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
     /** @var \Drupal\comment\CommentInterface $comment */
     //$comment = $commentStorage->load(1);
     //self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
-
-    // This probably fails on the test bot due to subdirectory.
     //$assert_session->responseContains($payload['object']['content']);
   }
 
