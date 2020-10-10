@@ -63,11 +63,11 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $currentUser;
 
   /**
-   * The outbox client.
+   * The process client.
    *
-   * @var \Drupal\activitypub\Services\ActivityPubOutboxClientInterface
+   * @var \Drupal\activitypub\Services\ActivityPubProcessClientInterface
    */
-  protected $activityPubOutboxClient;
+  protected $activityPubProcessClient;
 
   /**
    * ActivityPubFormAlter constructor
@@ -80,20 +80,20 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *   The ActivityPub utility service.
    * @param \Drupal\Core\Session\AccountInterface $current_user
    *   The current user.
-   * @param \Drupal\activitypub\Services\ActivityPubOutboxClientInterface $activitypub_outbox_Client
-   *   The ActivityPub Outbox client service.
+   * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_Client
+   *   The ActivityPub process client service.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubOutboxClientInterface $activitypub_outbox_Client) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubKeys = $activityPubKeys;
     $this->activityPubUtility = $activityPubUtility;
     $this->currentUser = $current_user;
-    $this->activityPubOutboxClient = $activitypub_outbox_Client;
+    $this->activityPubProcessClient = $activitypub_process_Client;
   }
 
   /**
@@ -340,8 +340,27 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
       $activity->save();
-      $this->activityPubOutboxClient->createQueueItem($activity);
+      $this->activityPubProcessClient->createQueueItem($activity);
       Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
+    }
+
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function alterCommentForm(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
+
+    /** @var \Drupal\comment\CommentInterface $entity */
+    if (isset($form['activitypub_activity'])) {
+
+      $actor = $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
+      if (!$actor) {
+        $form['activitypub_activity']['#access'] = $this->currentUser->hasPermission('administer comments');
+      }
+      else {
+        $form['activitypub_activity']['#access'] = $this->currentUser->hasPermission('administer comments') || ($actor->getOwnerId() == $this->currentUser->id() && $actor->getOwnerId() == $entity->getCommentedEntity()->getOwnerId());
+      }
     }
 
   }

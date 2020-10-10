@@ -1,7 +1,7 @@
 services:
   activitypub.form_alter:
     class: Drupal\activitypub\Services\ActivityPubFormAlter
-    arguments: ['@entity_type.manager', '@activitypub.keys', '@activitypub.utility', '@current_user', '@activitypub.outbox.client']
+    arguments: ['@entity_type.manager', '@activitypub.keys', '@activitypub.utility', '@current_user', '@activitypub.process.client']
   activitypub_actor:
     class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
     arguments: ['@entity_type.manager']
@@ -22,8 +22,8 @@ services:
   plugin.manager.activitypub.type:
     class: Drupal\activitypub\Services\Type\TypePluginManager
     parent: default_plugin_manager
-  activitypub.outbox.client:
-    class: Drupal\activitypub\Services\ActivityPubOutboxClient
+  activitypub.process.client:
+    class: Drupal\activitypub\Services\ActivityPubProcessClient
     arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.keys', '@http_client', '@logger.channel.activitypub']
   activitypub.http_middleware.format_setter:
     class: Drupal\activitypub\StackMiddleware\FormatSetter

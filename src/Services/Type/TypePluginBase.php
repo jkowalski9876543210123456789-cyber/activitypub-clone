@@ -3,8 +3,9 @@
 namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityInterface;
@@ -43,11 +44,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $dateFormatter;
 
   /**
-   * The ActivityPub Outbox client.
+   * The ActivityPub process client.
    *
-   * @var \Drupal\activitypub\Services\ActivityPubOutboxClient
+   * @var \Drupal\activitypub\Services\ActivityPubProcessClient
    */
-  protected $activityPubOutboxClient;
+  protected $activityPubProcessClient;
 
   /**
    * The entity field manager.
@@ -57,16 +58,24 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $entityFieldManager;
 
   /**
+   * The config factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubOutboxClientInterface $activitypub_outbox_client, EntityFieldManagerInterface $entity_field_manager) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
     $this->renderer = $renderer;
     $this->dateFormatter = $date_formatter;
-    $this->activityPubOutboxClient = $activitypub_outbox_client;
+    $this->activityPubProcessClient = $activitypub_process_client;
     $this->entityFieldManager = $entity_field_manager;
+    $this->configFactory = $config_factory;
   }
 
   /**
@@ -80,8 +89,9 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('entity_type.manager'),
       $container->get('renderer'),
       $container->get('date.formatter'),
-      $container->get('activitypub.outbox.client'),
-      $container->get('entity_field.manager')
+      $container->get('activitypub.process.client'),
+      $container->get('entity_field.manager'),
+      $container->get('config.factory')
     );
   }
 
@@ -90,6 +100,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    */
   public function isExposed() {
     return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getActivities() {
+    return [];
   }
 
   /**
@@ -110,6 +127,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    * {@inheritdoc}
    */
   public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {}
 
   /**
    * Get value for a property.

@@ -79,4 +79,12 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
    */
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL);
 
+  /**
+   * Do inbox processing.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   * @param \Drupal\Core\Entity\EntityInterface|null $entity
+   */
+  public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL);
+
 }

@@ -2,12 +2,9 @@
 
 namespace Drupal\activitypub\Controller;
 
-use ActivityPhp\Type;
-use ActivityPhp\Type\TypeConfiguration;
-use ActivityPhp\Type\Util;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\user\UserInterface;
@@ -32,23 +29,23 @@ class InboxController extends BaseController {
   protected $activityPubUtility;
 
   /**
-   * The ActivityPub outbox client service.
+   * The ActivityPub process client service.
    *
-   * @var \Drupal\activitypub\Services\ActivityPubOutboxClientInterface
+   * @var \Drupal\activitypub\Services\ActivityPubProcessClientInterface
    */
-  protected $activityPubOutboxClient;
+  protected $activityPubProcessClient;
 
   /**
    * InboxController constructor
    *
    * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
-   * @param \Drupal\activitypub\Services\ActivityPubOutboxClientInterface $activitypub_outbox_client
+   * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_client
    */
-  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, ActivityPubOutboxClientInterface $activitypub_outbox_client) {
+  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, ActivityPubProcessClientInterface $activitypub_process_client) {
     $this->pathMatcher = $path_matcher;
     $this->activityPubUtility = $activitypub_utility;
-    $this->activityPubOutboxClient = $activitypub_outbox_client;
+    $this->activityPubProcessClient = $activitypub_process_client;
   }
 
   /**
@@ -58,7 +55,7 @@ class InboxController extends BaseController {
     return new static(
       $container->get('path.matcher'),
       $container->get('activitypub.utility'),
-      $container->get('activitypub.outbox.client')
+      $container->get('activitypub.process.client')
     );
   }
 
@@ -73,56 +70,57 @@ class InboxController extends BaseController {
    */
   public function inbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
+    $payload = @json_decode((string)$request->getContent(), TRUE);
 
-    try {
-      $payload = Util::decodeJson((string)$request->getContent());
+    if ($request->getMethod() == 'POST' && !empty($payload)) {
+      try {
 
-      // Ignore undefined properties.
-      TypeConfiguration::set('undefined_properties', 'ignore');
+        // We currently don't verify the signature if it's available since we only
+        // accept types which are useful for the user at the moment. The plugins
+        // handle them when necessary.
 
-      // Cast as an ActivityStreams type.
-      $activityObject = Type::create($payload);
+        // Save when the actor is not blocked.
+        if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $payload['actor'])) {
 
-      // We currently don't verify the signature if it's available since we only
-      // accept types which are useful for the user at the moment. The plugins
-      // handle them when necessary.
+          $object = '';
+          if (isset($payload['object'])) {
+            if (is_array($payload['object']) && isset($payload['object']['object'])) {
+              $object = $payload['object']['object'];
+            }
+            elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
+              $object = $payload['object']['inReplyTo'];
+            }
+            elseif (is_string($payload['object'])) {
+              $object = $payload['object'];
+            }
+          }
 
-      // Save when verified and the actor is not blocked.
-      if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $activityObject->get('actor'))) {
+          /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
+          $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+          $values = [
+            'uid' => $user->id(),
+            'collection' => ActivityPubActivityInterface::INBOX,
+            'external_id' => $payload['id'],
+            'type' => $payload['type'],
+            'actor' => $payload['actor'],
+            'object' => $object,
+            'payload' => (string) $request->getContent(),
+          ];
 
-        $object = $activityObject->get('object');
-        if (is_array($object) && isset($object['object'])) {
-          $object = $object['object'];
+          /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+          $activity = $storage->create($values);
+          $activity->save();
+
+          $status = 201;
         }
-        elseif (is_object($object) && isset($object->object)) {
-          $object = $object->object;
+        else {
+          $status = 403;
         }
 
-        /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
-        $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-        $values = [
-          'uid' => $user->id(),
-          'collection' => ActivityPubActivityInterface::INBOX,
-          'external_id' => $activityObject->get('id'),
-          'type' => $activityObject->get('type'),
-          'actor' => $activityObject->get('actor'),
-          'object' => $object,
-          'payload' => (string) $request->getContent(),
-        ];
-
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-        $activity = $storage->create($values);
-        $activity->save();
-
-        $status = 201;
       }
-      else {
-        $status = 403;
+      catch (\Exception $e) {
+        $this->getLogger('activitypub')->notice('Inbox error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
       }
-
-    }
-    catch (\Exception $e) {
-      $this->getLogger('activitypub')->notice('Inbox error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
     }
 
     return new JsonResponse(NULL, $status);

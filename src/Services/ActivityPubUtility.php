@@ -50,19 +50,19 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * ActivityPubUtility constructor
    *
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entityTypeManager, RequestStack $requestStack, ConfigFactoryInterface $configFactory) {
-    $this->imageStyleStorage = $entityTypeManager->getStorage('image_style');
-    $this->actorStorage = $entityTypeManager->getStorage('activitypub_actor');
-    $this->activityStorage = $entityTypeManager->getStorage('activitypub_activity');
-    $this->requestStack = $requestStack;
-    $this->configFactory = $configFactory;
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory) {
+    $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
+    $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
+    $this->requestStack = $request_stack;
+    $this->configFactory = $config_factory;
   }
 
   /**

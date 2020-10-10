@@ -2,3 +2,6 @@ name: 'ActivityPub Test'
 core_version_requirement: ^8.8 || ^9
 type: module
 hidden: true
+dependencies:
+  - drupal:text
+  - drupal:node

@@ -67,7 +67,6 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
 
     $conditions = [
       'uid' => $this->currentUser->id(),
-      'collection' => 'outbox',
       'queued' => 1,
     ];
     $total = $this->storage->getActivityCount($conditions);
@@ -136,7 +135,7 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity */
     $operations = parent::getDefaultOperations($entity);
 
-    if ($entity->getCollection() == ActivityPubActivityInterface::OUTBOX) {
+    if ($entity->canBeQueued()) {
       $operations['queue'] = [
         'title' => $this->t('Add to queue'),
         'weight' => 20,

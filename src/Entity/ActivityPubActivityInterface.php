@@ -114,4 +114,16 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    */
   public function buildActivity();
 
+  /**
+   * Do inbox processing.
+   */
+  public function doInboxProcess();
+
+  /**
+   * Returns whether the activity can be queued.
+   *
+   * @return bool
+   */
+  public function canBeQueued();
+
 }

@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Form;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -26,6 +27,13 @@ class ActivityPubSettingsForm extends ConfigFormBase {
   protected $fieldTypePluginManager;
 
   /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
    * SettingsForm constructor
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
@@ -34,11 +42,14 @@ class ActivityPubSettingsForm extends ConfigFormBase {
    *   The entity field manager.
    * @param \Drupal\Core\Field\FieldTypePluginManagerInterface $fieldTypePluginManager
    *   The entity field type plugin manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   The module handler.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, EntityFieldManagerInterface $entityFieldManager, FieldTypePluginManagerInterface $fieldTypePluginManager) {
+  public function __construct(ConfigFactoryInterface $config_factory, EntityFieldManagerInterface $entityFieldManager, FieldTypePluginManagerInterface $fieldTypePluginManager, ModuleHandlerInterface $module_handler) {
     parent::__construct($config_factory);
     $this->entityFieldManager = $entityFieldManager;
     $this->fieldTypePluginManager = $fieldTypePluginManager;
+    $this->moduleHandler = $module_handler;
   }
 
   /**
@@ -48,7 +59,8 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     return new static(
       $container->get('config.factory'),
       $container->get('entity_field.manager'),
-      $container->get('plugin.manager.field.field_type')
+      $container->get('plugin.manager.field.field_type'),
+      $container->get('module_handler')
     );
   }
 
@@ -108,7 +120,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Outbox'),
     ];
 
-    $form['outbox']['send_outbox_handler'] = [
+    $form['outbox']['process_outbox_handler'] = [
       '#title' => $this->t('Send activities'),
       '#type' => 'radios',
       '#options' => [
@@ -116,9 +128,41 @@ class ActivityPubSettingsForm extends ConfigFormBase {
         'cron' => $this->t('On cron run'),
         'drush' => $this->t('With drush'),
       ],
-      '#default_value' => $config->get('send_outbox_handler'),
-      '#description' => $this->t('Activities in the Outbox are not send immediately, but are stored in a queue.<br />The drush command is <strong>activitypub-send-activities</strong>')
+      '#default_value' => $config->get('process_outbox_handler'),
+      '#description' => $this->t('Activities in the Outbox are not send immediately, but are stored in a queue.<br />The drush command is <strong>activitypub:process-outbox</strong>')
     ];
+
+    $form['inbox'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Inbox'),
+    ];
+
+    $form['inbox']['process_inbox_handler'] = [
+      '#title' => $this->t('Process incoming'),
+      '#type' => 'radios',
+      '#options' => [
+        '' => $this->t('Disabled'),
+        'cron' => $this->t('On cron run'),
+        'drush' => $this->t('With drush'),
+      ],
+      '#default_value' => $config->get('process_inbox_handler'),
+      '#description' => $this->t('Activities in the Inbox that need to be processed (e.g. Create, with or without a reply) are not processed immediately, but are stored in a queue.<br />The drush command is <strong>activitypub:process-inbox</strong>')
+    ];
+
+    // Check if comment module is enabled.
+    if ($this->moduleHandler->moduleExists('comment')) {
+      $form['comment_create'] = [
+        '#type' => 'fieldset',
+        '#title' => $this->t('Create a comment'),
+        '#description' => $this->t('Create a comment when an Activity arrives in the inbox of a user which has an inReplyTo property pointing to a node.<br /><br />This makes a few assumptions: the comment type is "comment", the comment body field is "comment_body", the node comment field is "comment" and there\'s an entity reference field on the comment type which maps to the Activity.<br />You can create this entity reference field using the activitypub_activity storage fields this module ships with. The other settings are usually the default when enabling the comment module.'),
+      ];
+
+      $form['comment_create']['comment_create_enable'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Enable'),
+        '#default_value' => $config->get('comment_create_enable'),
+      ];
+    }
 
     return parent::buildForm($form, $form_state);
   }
@@ -130,7 +174,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $this->config('activitypub.settings')
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
-      ->set('send_outbox_handler', $form_state->getValue('send_outbox_handler'))
+      ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
+      ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
+      ->set('comment_create_enable', $form_state->getValue('comment_create_enable', FALSE))
       ->save();
     parent::submitForm($form, $form_state);
   }

@@ -3,7 +3,7 @@
 namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -120,7 +120,7 @@ class DynamicTypes extends TypePluginBase {
       }
     }
 
-    $to = [ActivityPubOutboxClientInterface::PUBLIC];
+    $to = [ActivityPubProcessClientInterface::PUBLIC];
     if (!empty($activity->getObject())) {
       $to[] = $activity->getObject();
     }

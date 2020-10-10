@@ -2,7 +2,7 @@
 
 namespace Drupal\activitypub\Controller;
 
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -40,7 +40,7 @@ class NodeController extends BaseController {
       else {
         $output = $build;
       }
-      $output['@context'] = ActivityPubOutboxClientInterface::STREAMS_CONTEXT;
+      $output['@context'] = ActivityPubProcessClientInterface::STREAMS_CONTEXT;
       $response = new JsonResponse($output, 200);
       $response->headers->set('Content-Type', 'application/activity+json');
       return $response;

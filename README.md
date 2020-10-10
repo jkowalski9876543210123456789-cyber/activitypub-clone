@@ -17,13 +17,14 @@ Open an issue if you have successfully interacted with another platform!
 
 - Enable ActivityPub per user
 - Block remote domains from posting
-- Map Activity types to content types
-- discovery via Webfinger module
-- outbox and followers endpoints
+- Discovery via Webfinger module
+- Outbox, Inbox and followers endpoints
 - HttpSignature for authorization
 - Accept follow requests, Undo (follow)
-- Configure Activity types and properties
 - Send posts via drush or cron
+- Create comments from Create activities from remote users
+- Map Activity types and properties to content types and comments and create
+  posts to send out to the Fediverse.
 
 ## Installation and configuration.
 
@@ -46,8 +47,9 @@ select how to process those outbox activities. Then either run cron,
 configure a crontab for the drush command or manually call it. The
 outbox activities will be send then.
 5. On admin/config/services/activitypub/activitypub-type you get an overview
-of all ActivityPub Type configuration entities. Two are enabled (and locked)
-when enabling this module, which are the 'Accept' and 'Delete' types.
+of all ActivityPub Type configuration entities. Three are enabled (and locked)
+when enabling this module, which are the 'Accept', 'Delete' and 'Inbox reply'
+types.
 6. Create your own configuration
     - Select 'Type plugin', only dynamic types is currently available
     - Select the content type which you want to map
@@ -75,17 +77,38 @@ Footnotes:
 1. Use Create when you want to send regular posts (e.g note, article or reply)
 2. 'Announce' usually stands for the Boost/Retweet/Repeat response
 
+## Configuring comments
+
+When an Activity is received and has an inReplyTo property, it is possible to
+create a comment if the target entity has comments enabled.
+
+You have to create an entity reference field on your comment type which points
+to an activity. The activity will be saved, the author and body will be saved
+on the comment entity. The reference field does not render anything, so you can
+hide it on the  display of the comment. The entity reference field will only be
+editable by the the owner of the activity or a user who can manage comments.
+
+To enable this feature, go to /admin/config/services/activitypub.
+
+The default comment format will be set to 'restricted_html'. This can be
+changed via settings:
+
+```
+$settings['activitypub_comment_format'] = 'full_html';
+```
+
 ## Plugins
 
-ActivityPub types (activities, objects, etc) are managed by plugins. This module
-ships with two types of plugins:
+ActivityPub types (activities, objects, etc) are managed by plugins. This
+module ships with two types of plugins:
 
 - Dynamic types: map content types and properties
-- Static types: manages the 'Accept', 'Follow' and 'Undo' activity type.
+- Static types: manages the 'Accept', 'Follow' and 'Undo' activity type and
+  handles the comment creation queue.
 
-**Important**: as this module is still alpha, the interface and methods will most
-likely change, so be careful when implementing your own plugin. If a change
-happens, the release notes of a new release will document those changes.
+**Important**: as this module is still alpha, the interface and methods will
+most likely change, so be careful when implementing your own plugin. If a
+change happens, the release notes of a new release will document those changes.
 
 ## Public and Private keys
 
@@ -106,7 +129,8 @@ $settings['activitypub_default_avatar_path'] = '/default/image.png';
 
 ## Inbox and outbox
 
-Every user has an inbox and outbox where activities from remote users are stored.
+Every user has an inbox and outbox where activities from remote users are
+stored and outgoing posts to your followers.
 
 'Accept', 'Undo' and handled by the 'Static types' plugin. All other activity
 types will be stored, but do not have any impact.
@@ -115,18 +139,25 @@ An overview can be found at user/x/activitypub.
 
 ## Sending posts to followers
 
-Activities in the outbox are stored in a queue and send either by
+On nodes and comments (if available), a fieldset will be available to send it
+to followers. Activities in the outbox are stored in a queue and send either by
 cron or drush. Configure this at /admin/config/services/activitypub
 
-The drush command is activitypub:send-activities which has 3 parameters
-- send: send activity request (defaults to 1)
+The drush command is activitypub:process-outbox which has 3 parameters
+- send: send request (defaults to 1)
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
 
+## Processing inbox activities
+
+A Create activity with inReplyTo will be added to the queue to try and create
+a comment on the entity which is stored in the inReplyTo property.
+
 ## Drush commands
 
-- activitypub:send-activities: send activities ready to be processed
-- activitypub:add-to-queue: adds an outbox activity to the queue
+- activitypub:process-outbox: process activities ready to be send out.
+- activitypub:process-inbox: process activities (e.g. Create with reply)
+- activitypub:add-to-queue: adds an activity to the queue
 - activitypub:delete-activity: send a delete request
 - activitypub:webfinger-info: test command to get info about a remote user
 

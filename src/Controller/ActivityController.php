@@ -3,7 +3,7 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -12,19 +12,19 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 class ActivityController extends ControllerBase {
 
   /**
-   * The ActivityPub outbox client service.
+   * The ActivityPub process client service.
    *
-   * @var \Drupal\activitypub\Services\ActivityPubOutboxClientInterface
+   * @var \Drupal\activitypub\Services\ActivityPubProcessClientInterface
    */
-  protected $activityPubOutboxClient;
+  protected $activityPubProcessClient;
 
   /**
    * ActivityController constructor
    *
-   * @param \Drupal\activitypub\Services\ActivityPubOutboxClientInterface $activitypub_outbox_client
+   * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_client
    */
-  public function __construct(ActivityPubOutboxClientInterface $activitypub_outbox_client) {
-    $this->activityPubOutboxClient = $activitypub_outbox_client;
+  public function __construct(ActivityPubProcessClientInterface $activitypub_process_client) {
+    $this->activityPubProcessClient = $activitypub_process_client;
   }
 
   /**
@@ -32,7 +32,7 @@ class ActivityController extends ControllerBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('activitypub.outbox.client')
+      $container->get('activitypub.process.client')
     );
   }
 
@@ -59,18 +59,17 @@ class ActivityController extends ControllerBase {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function queue(ActivityPubActivityInterface $activitypub_activity) {
-    if ($activitypub_activity->getCollection() == ActivityPubActivityInterface::OUTBOX) {
-
+    if ($activitypub_activity->canBeQueued()) {
       $activitypub_activity
         ->set('processed', FALSE)
         ->set('queued', TRUE)
         ->save();
-      $this->activityPubOutboxClient->createQueueItem($activitypub_activity);
+      $this->activityPubProcessClient->createQueueItem($activitypub_activity);
 
       $this->messenger()->addMessage($this->t('Activity @id has been added to the queue', ['@id' => $activitypub_activity->id()]));
     }
     else {
-      $this->messenger()->addWarning($this->t('The activity does not belong to the outbox collection'));
+      $this->messenger()->addWarning($this->t('The activity can not be added to the queue'));
     }
     return new RedirectResponse(Url::fromRoute('activitypub.user.activities', ['user' => $activitypub_activity->getOwnerId()])->toString());
   }

@@ -4,9 +4,11 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubOutboxClientInterface;
+use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Site\Settings;
+use Drupal\Core\Url;
 
 /**
  * The ActivityPub static types.
@@ -23,15 +25,6 @@ class StaticTypes extends TypePluginBase {
    */
   public function isExposed() {
     return FALSE;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getActivities() {
-    return [
-      'Accept', 'Delete', 'Undo'
-    ];
   }
 
   /**
@@ -61,7 +54,7 @@ class StaticTypes extends TypePluginBase {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
       $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
       $outboxActivity->save();
-      $this->activityPubOutboxClient->createQueueItem($outboxActivity);
+      $this->activityPubProcessClient->createQueueItem($outboxActivity);
     }
 
     // Undo request.
@@ -76,6 +69,16 @@ class StaticTypes extends TypePluginBase {
         }
       }
     }
+
+    // Create comment.
+    if ($activity->getType() == 'Create' && $this->configFactory->get('activitypub.settings')->get('comment_create_enable') && !$update) {
+      $payload = @json_decode($activity->getPayLoad(), TRUE);
+      if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
+        $activity->set('config_id', 'inbox_reply');
+        $this->activityPubProcessClient->createQueueItem($activity);
+      }
+    }
+
   }
 
   /**
@@ -101,7 +104,7 @@ class StaticTypes extends TypePluginBase {
 
     if ($this->getConfiguration()['activity'] == 'Delete') {
 
-      $to = [ActivityPubOutboxClientInterface::PUBLIC];
+      $to = [ActivityPubProcessClientInterface::PUBLIC];
       if (!empty($activity->getObject())) {
         $to[] = $activity->getObject();
       }
@@ -127,5 +130,97 @@ class StaticTypes extends TypePluginBase {
 
     return $return;
   }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
+    if ($activity->getType() == 'Create' && $this->configFactory->get('activitypub.settings')->get('comment_create_enable')) {
+      $payload = @json_decode($activity->getPayLoad(), TRUE);
+      if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
+        /** @noinspection PhpUnhandledExceptionInspection */
+        // The exception is caught in the process client.
+        $this->handleCommentCreation($activity);
+      }
+    }
+  }
+
+  /**
+   * Handle comment creation.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function handleCommentCreation(ActivityPubActivityInterface $activity) {
+    $pid = 0;
+
+    $replyPath = trim(parse_url($activity->getObject(), PHP_URL_PATH));
+    if (empty($replyPath)) {
+      $replyPath = "/";
+    }
+
+    $path = \Drupal::service('path_alias.manager')->getPathByAlias($replyPath);
+    $params = Url::fromUri("internal:" . $path)->getRouteParameters();
+
+    // This can be a reply on a comment. Get the node to attach the
+    // comment there and set pid.
+    if (!empty($params) && key($params) == 'comment') {
+      /** @var \Drupal\comment\CommentInterface $comment */
+      $comment = $this->entityTypeManager->getStorage('comment')->load($params['comment']);
+      if ($comment && $comment->getCommentedEntityTypeId() == 'node') {
+        $pid = $comment->id();
+        $params = ['node' => $comment->getCommentedEntityId()];
+      }
+    }
+
+    // We currently support only comments on nodes.
+    if (!empty($params) && key($params) == 'node') {
+      $entity_type = key($params);
+
+      $storage = $this->entityTypeManager->getStorage($entity_type);
+      if ($storage) {
+
+        $payload = @json_decode($activity->getPayLoad(), TRUE);
+        $object = $payload['object'];
+
+        $comment_type = 'comment';
+        $activity_reference_field = 'activitypub_activity';
+        $node_comment_field_name = 'comment';
+
+        /** @var \Drupal\node\NodeInterface $node */
+        $node = $storage->load($params[$entity_type]);
+        if ($node && $node->hasField($node_comment_field_name) && $node->{$node_comment_field_name}->status == 2) {
+
+          $subject = 'Reply by ' . $payload['actor'];
+
+          $values = [
+            'subject' => $subject,
+            'name' => $payload['actor'],
+            'status' => 1,
+            'entity_id' => $node->id(),
+            'entity_type' => 'node',
+            'pid' => $pid,
+            'comment_body' => [
+              'value' => $object['content'],
+              'format' => Settings::get('activitypub_comment_format', 'restricted_html'),
+            ],
+            'comment_type' => $comment_type,
+            'field_name' => $node_comment_field_name,
+            $activity_reference_field => [
+              'target_id' => $activity->id(),
+            ],
+          ];
+
+          $comment = $this->entityTypeManager->getStorage('comment')->create($values);
+          $comment->setCreatedTime($activity->getCreatedTime());
+          $comment->save();
+        }
+      }
+    }
+  }
+
 
 }

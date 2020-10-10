@@ -8,7 +8,7 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;
 
-class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
+class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
   /**
    * The entity type manager.
@@ -53,7 +53,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
   protected $debug = FALSE;
 
   /**
-   * ActivityPubOutboxClient constructor
+   * ActivityPubProcessClient constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
@@ -90,7 +90,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
       $data = $item->data;
 
       if (empty($data['activity'])) {
-        $this->deleteItemFromQueue($item);
+        $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
         continue;
       }
 
@@ -104,7 +104,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
         $build = $activity->buildActivity();
 
         // Add context.
-        $build['@context'] = ActivityPubOutboxClientInterface::STREAMS_CONTEXT;
+        $build['@context'] = ActivityPubProcessClientInterface::STREAMS_CONTEXT;
         $this->debug($build);
 
         // Send to.
@@ -175,7 +175,7 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
 
       // Remove or release the queue item.
       if ($remove_queue_item) {
-        $this->deleteItemFromQueue($item);
+        $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
       }
       else {
         $release_items[] = $item;
@@ -183,8 +183,61 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
     }
 
     foreach ($release_items as $item) {
-      \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->releaseItem($item);
+      $this->releaseItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
     }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function handleInboxQueue($remove_item_from_queue = TRUE, $debug = FALSE) {
+    $end = time() + 15;
+    $release_items = [];
+    $this->setDebug($debug);
+
+    while (time() < $end && ($item = \Drupal::queue(ACTIVITYPUB_INBOX_QUEUE)->claimItem())) {
+      $data = $item->data;
+
+      if (empty($data['activity'])) {
+        $this->deleteItemFromQueue($item, ACTIVITYPUB_INBOX_QUEUE);
+        continue;
+      }
+
+      $remove_queue_item = TRUE;
+
+      try {
+        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+        $activity->doInboxProcess();
+        $activity->set('processed', TRUE);
+        $activity->set('queued', FALSE);
+        $activity->save();
+
+        if (!$remove_item_from_queue) {
+          $remove_queue_item = FALSE;
+        }
+
+      }
+      catch (\Exception $e) {
+        $this->debug($e->getMessage());
+        $remove_queue_item = FALSE;
+        $this->logger->notice('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+      }
+
+      // Remove or release the queue item.
+      if ($remove_queue_item) {
+        $this->deleteItemFromQueue($item, ACTIVITYPUB_INBOX_QUEUE);
+      }
+      else {
+        $release_items[] = $item;
+      }
+
+    }
+
+    foreach ($release_items as $item) {
+      $this->releaseItemFromQueue($item, ACTIVITYPUB_INBOX_QUEUE);
+    }
+
   }
 
   /**
@@ -197,11 +250,12 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
     ];
 
     try {
-      \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->createItem($data);
+      $queue = $activityPubActivity->getCollection() == 'outbox' ? ACTIVITYPUB_OUTBOX_QUEUE : ACTIVITYPUB_INBOX_QUEUE;
+      \Drupal::queue($queue)->createItem($data);
       $activityPubActivity->set('queued', TRUE)->save();
     }
     catch (\Exception $e) {
-      \Drupal::logger('activitypub')->notice('Error creating queue item: @message', ['@message' => $e->getMessage()]);
+      $this->logger->notice('Error creating queue item: @message', ['@message' => $e->getMessage()]);
     }
   }
 
@@ -209,9 +263,20 @@ class ActivityPubOutboxClient implements ActivityPubOutboxClientInterface {
    * Delete item from queue.
    *
    * @param $item
+   * @param $queue
    */
-  protected function deleteItemFromQueue($item) {
-    \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->deleteItem($item);
+  protected function deleteItemFromQueue($item, $queue) {
+    \Drupal::queue($queue)->deleteItem($item);
+  }
+
+  /**
+   * Release item from queue.
+   *
+   * @param $item
+   * @param $queue
+   */
+  protected function releaseItemFromQueue($item, $queue) {
+    \Drupal::queue($queue)->releaseItem($item);
   }
 
   /**

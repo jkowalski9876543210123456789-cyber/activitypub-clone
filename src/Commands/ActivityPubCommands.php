@@ -12,7 +12,7 @@ use Drush\Commands\DrushCommands;
 class ActivityPubCommands extends DrushCommands {
 
   /**
-   * Send activities.
+   * Process outbox.
    *
    * @param int $send
    *   Whether to send to activities to inboxes.
@@ -21,11 +21,10 @@ class ActivityPubCommands extends DrushCommands {
    * @param int $debug
    *   Whether to view debug statements.
    *
-   * @command activitypub:send-activities
-   * @aliases asa,activitypub-send-activities
+   * @command activitypub:process-outbox
    */
-  public function sendActivities($send = 1, $remove_queue_item = 1, $debug = 0) {
-    if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'drush') {
+  public function processOutbox($send = 1, $remove_queue_item = 1, $debug = 0) {
+    if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
 
       // Make sure the host is not set to default.
       if (\Drupal::request()->getHost() == 'default') {
@@ -33,7 +32,30 @@ class ActivityPubCommands extends DrushCommands {
         return;
       }
 
-      \Drupal::service('activitypub.outbox.client')->handleOutboxQueue((bool) $send, (bool) $remove_queue_item, (bool) $debug);
+      \Drupal::service('activitypub.process.client')->handleOutboxQueue((bool) $send, (bool) $remove_queue_item, (bool) $debug);
+    }
+  }
+
+  /**
+   * Process inbox.
+   *
+   * @param int $remove_queue_item
+   *   Delete item from queue.
+   * @param int $debug
+   *   Whether to view debug statements.
+   *
+   * @command activitypub:process-inbox
+   */
+  public function processInbox($remove_queue_item = 1, $debug = 0) {
+    if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'drush') {
+
+      // Make sure the host is not set to default.
+      if (\Drupal::request()->getHost() == 'default') {
+        $this->writeln("Please provide the -l or --uri parameter to set the host.");
+        return;
+      }
+
+      \Drupal::service('activitypub.process.client')->handleInboxQueue((bool) $remove_queue_item, (bool) $debug);
     }
   }
 
@@ -56,7 +78,7 @@ class ActivityPubCommands extends DrushCommands {
         ->set('processed', FALSE)
         ->set('queued', TRUE)
         ->save();
-      \Drupal::service('activitypub.outbox.client')->createQueueItem($activity);
+      \Drupal::service('activitypub.process.client')->createQueueItem($activity);
       $this->logger()->notice('Added to queue');
     }
     else {
@@ -71,14 +93,14 @@ class ActivityPubCommands extends DrushCommands {
    * @param $entity_id
    * @param $object
    * @param int $status
+   * @param string $target_entity_type_id
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    * @command activitypub:delete-activity
-   *
    */
-  public function sendDeleteRequest($uid, $entity_id, $object, $status = 0) {
+  public function sendDeleteRequest($uid, $entity_id, $object, $status = 0, $target_entity_type_id = 'node') {
 
     $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($uid, 'person');
 
@@ -88,7 +110,7 @@ class ActivityPubCommands extends DrushCommands {
       'config_id' => 'delete',
       'uid' => $uid,
       'actor' => \Drupal::service('activitypub.utility')->getActivityPubID($actor),
-      'entity_type_id' => 'node',
+      'entity_type_id' => $target_entity_type_id,
       'entity_id' => $entity_id,
       'processed' => FALSE,
       'object' => $object,
@@ -97,7 +119,7 @@ class ActivityPubCommands extends DrushCommands {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
     $activity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->create($values);
     $activity->save();
-    \Drupal::service('activitypub.outbox.client')->createQueueItem($activity);
+    \Drupal::service('activitypub.process.client')->createQueueItem($activity);
   }
 
   /**

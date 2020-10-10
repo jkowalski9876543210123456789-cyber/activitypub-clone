@@ -11,6 +11,7 @@ use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
 
 define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
+define('ACTIVITYPUB_INBOX_QUEUE', 'activitypub_inbox');
 
 /**
  * Implements hook_user_delete().
@@ -46,6 +47,20 @@ function activitypub_form_node_form_alter(&$form, FormStateInterface $form_state
 }
 
 /**
+ * Implements hook_form_FORM_BASE_ID_alter() for the comments form.
+ *
+ * @param $form
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ */
+function activitypub_form_comment_form_alter(&$form, FormStateInterface $form_state) {
+  /** @var \Drupal\Core\Entity\EntityInterface $entity */
+  $entity = $form_state->getFormObject()->getEntity();
+  if ($entity) {
+    \Drupal::service('activitypub.form_alter')->alterCommentForm($form, $form_state, $entity);
+  }
+}
+
+/**
  * Implements hook_nodeinfo_alter().
  *
  * @param $data
@@ -58,8 +73,11 @@ function activitypub_nodeinfo_alter(&$data) {
  * Implements hook_cron().
  */
 function activitypub_cron() {
-  if (\Drupal::config('activitypub.settings')->get('send_outbox_handler') == 'cron') {
-    \Drupal::service('activitypub.outbox.client')->handleOutboxQueue();
+  if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'cron') {
+    \Drupal::service('activitypub.process.client')->handleOutboxQueue();
+  }
+  if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'cron') {
+    \Drupal::service('activitypub.process.client')->handleInboxQueue();
   }
 }
 

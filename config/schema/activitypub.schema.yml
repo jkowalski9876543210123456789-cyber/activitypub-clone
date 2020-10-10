@@ -72,6 +72,12 @@ activitypub.settings:
     avatar_user_field:
       type: string
       label: 'Avatar user field'
-    send_outbox_handler:
+    process_outbox_handler:
       type: string
-      label: 'Send outbox handler'
+      label: 'Process outbox handler'
+    process_inbox_handler:
+      type: string
+      label: 'Process inbox handler'
+    comment_create_enable:
+      type: boolean
+      label: 'Create comments on nodes'

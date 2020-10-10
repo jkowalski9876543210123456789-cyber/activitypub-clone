@@ -75,7 +75,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected $authenticatedUserTwo;
 
   /**
-   * The editor permissions.
+   * The authenticated user permissions.
    *
    * @var array
    */
@@ -157,12 +157,13 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @param $activity
    * @param $bundle
    * @param $object
+   * @param $target_entity_type_id
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createType($activity, $bundle, $object) {
+  protected function createType($activity, $bundle, $object, $target_entity_type_id = 'node') {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
       $this->drupalCreateContentType(['type' => 'page']);
@@ -179,7 +180,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
           'activity' => $activity,
           'object' => $object,
           'target_bundle' => $bundle,
-          'target_entity_type_id' => 'node',
+          'target_entity_type_id' => $target_entity_type_id,
           'field_mapping' => [
             [
               'field_name' => 'published',
@@ -255,6 +256,15 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
 
     return $response;
 
+  }
+
+  /**
+   * Runs the inbox queue.
+   */
+  protected function runInboxQueue() {
+    if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'drush') {
+      \Drupal::service('activitypub.process.client')->handleInboxQueue();
+    }
   }
 
 }

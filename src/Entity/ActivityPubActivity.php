@@ -198,6 +198,43 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function doInboxProcess() {
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+    $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
+
+    // Add entity.
+    $entity = NULL;
+    if ($this->getTargetEntityTypeId() && $this->getTargetEntityId()) {
+      $entity = $this->entityTypeManager()->getStorage($this->getTargetEntityTypeId())->load($this->getTargetEntityId());
+    }
+
+    /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+    $object = $this->getTypePluginManager()->createInstance($activityPubType->getPlugin()['id'], $activityPubType->getPlugin()['configuration']);
+    return $object->doInboxProcess($this, $entity);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function canBeQueued() {
+    $canBeQueued = FALSE;
+    if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX) {
+      $canBeQueued = TRUE;
+    }
+    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX) {
+      $json = @json_decode($this->getPayLoad(), TRUE);
+      if (isset($json['object']) && !empty($json['object']['inReplyTo'])) {
+        $canBeQueued = TRUE;
+      }
+    }
+
+    return $canBeQueued;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function postSave(EntityStorageInterface $storage, $update = TRUE) {
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */

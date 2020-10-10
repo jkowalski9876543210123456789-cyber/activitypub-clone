@@ -1,3 +1,5 @@
 avatar_user_style: 'thumbnail'
 avatar_user_field: 'user_picture'
-send_outbox_handler: ''
+process_outbox_handler: ''
+process_inbox_handler: ''
+comment_create_enable: false

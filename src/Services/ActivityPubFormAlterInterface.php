@@ -26,4 +26,13 @@ interface ActivityPubFormAlterInterface {
    */
   public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity);
 
+  /**
+   * Alter the comment form.
+   *
+   * @param array $form
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   */
+  public function alterCommentForm(array &$form, FormStateInterface $form_state, EntityInterface $entity);
+
 }
