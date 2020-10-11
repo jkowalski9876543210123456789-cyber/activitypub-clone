@@ -64,7 +64,7 @@ entity which will process this node in the 'ActivityPub outbox' fieldset.
 1. The 'Send to' fieldset must have the canonical URL of a user in case the
 owner does not follow you and you are replying to a post. Any post will be
 sent automatically in 'cc' to all your followers too.
-2. Make sure a Reply, Like or Announce URL point ot the id of the post You can
+2. Make sure a Reply, Like or Announce URL point to the id of the post You can
 get this id from the application/activity+json representation of a post.
 Examples:
     - Mastodon reply/like
@@ -140,9 +140,9 @@ An overview can be found at user/x/activitypub.
 
 ## Sending posts to followers
 
-On nodes and comments (if available), a fieldset will be available to send it
-to followers. Activities in the outbox are stored in a queue and send either by
-cron or drush. Configure this at /admin/config/services/activitypub
+On nodes a fieldset will be available to send it to followers. Activities in
+the outbox are stored in a queue and send either by cron or drush. Configure
+this at /admin/config/services/activitypub
 
 The drush command is activitypub:process-outbox which has 3 parameters
 - send: send request (defaults to 1)
@@ -173,8 +173,8 @@ interact with it as well.
 
 ### Can I use this together with the IndieWeb module
 
-As mentioned in the previous question, you can use the Microsub module to
-follow users and then use your favorite client to read content and interact via
+You can use the Microsub module (bundled in the IndieWeb package) to follow
+users and then use your favorite  client to read content and interact via
 Micropub.
 
 If you are using a Micropub client (or in-built in a Reader), using one or
