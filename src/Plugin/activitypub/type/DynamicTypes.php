@@ -51,6 +51,7 @@ class DynamicTypes extends TypePluginBase {
       'published' => 'Date',
       'name' => 'Title',
       'content' => 'Content',
+      'summary' => 'Summary',
       'object' => 'Like/Announce/Follow target',
       'inReplyTo' => 'Reply link',
       'attachment' => 'Image attachment',

@@ -153,6 +153,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         break;
       case 'name':
       case 'content':
+      case 'summary':
         $return = trim($value[0]['value']);
         break;
       case 'object':
