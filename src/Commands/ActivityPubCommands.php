@@ -2,8 +2,6 @@
 
 namespace Drupal\activitypub\Commands;
 
-use Drupal\Core\Field\BaseFieldDefinition;
-use Drupal\Core\Url;
 use Drush\Commands\DrushCommands;
 
 /**

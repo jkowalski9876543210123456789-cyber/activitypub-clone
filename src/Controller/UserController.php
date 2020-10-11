@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Controller;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
@@ -76,7 +77,7 @@ class UserController extends BaseController {
 
     $data = [
       'type' => 'Person',
-      '@context' => ['https://www.w3.org/ns/activitystreams', 'https://w3id.org/security/v1'],
+      '@context' => [ActivityPubActivityInterface::CONTEXT_URL, ActivityPubActivityInterface::SECURITY_URL],
       'name' => $activitypub_actor->getName(),
       'preferredUsername' => $activitypub_actor->getName(),
       'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),

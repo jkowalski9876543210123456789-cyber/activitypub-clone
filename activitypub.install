@@ -4,6 +4,10 @@ use Drupal\Core\File\FileSystemInterface;
 
 /**
  * Implements hook_requirements().
+ *
+ * @param $phase
+ *
+ * @return array
  */
 function activitypub_requirements($phase) {
   $requirements = [];

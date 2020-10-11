@@ -61,16 +61,17 @@ entity which will process this node in the 'ActivityPub outbox' fieldset.
 
 **Important**
 
-1. The 'Send to' fieldset must currently have a value and point to a remote
-user. Sending a post to multiple followers is in development and will arrive
-soon.
-2. Make sure a Reply URL, Like object points to the id of the post You can get
-this id from the application/activity+json representation of a post. Examples:
+1. The 'Send to' fieldset must have the canonical URL of a user in case the
+owner does not follow you and you are replying to a post. Any post will be
+sent automatically in 'cc' to all your followers too.
+2. Make sure a Reply, Like or Announce URL point ot the id of the post You can
+get this id from the application/activity+json representation of a post.
+Examples:
     - Mastodon reply/like
         - Will work: https://mastodon.social/@swentel/104960564425633436
         - Will not work: https://mastodon.social/web/statuses/104960564425633436
     - Pleroma like 'object' needs to be the id of an activity, not the browser
-      URL, but works fine for the inReplyTo property.
+      URL, but works fine for a reply.
 
 Footnotes:
 

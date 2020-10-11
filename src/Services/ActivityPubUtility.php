@@ -3,7 +3,6 @@
 namespace Drupal\activitypub\Services;
 
 use ActivityPhp\Server;
-use ActivityPhp\Type\TypeConfiguration;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -111,7 +110,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $config += [
       'cache' => ['enabled' => FALSE],
     ];
-    TypeConfiguration::set('undefined_properties', 'ignore');
+    $config['instance']['types'] = 'ignore';
     return new Server($config);
   }
 

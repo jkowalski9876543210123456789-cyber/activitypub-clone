@@ -6,9 +6,6 @@ use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 
 interface ActivityPubProcessClientInterface {
 
-  const STREAMS_CONTEXT = 'https://www.w3.org/ns/activitystreams';
-  const PUBLIC = 'https://www.w3.org/ns/activitystreams#Public';
-
   /**
    * Handles the Outbox queue.
    *

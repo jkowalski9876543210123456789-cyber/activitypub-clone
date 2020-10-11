@@ -15,6 +15,7 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -173,15 +174,28 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   }
 
   /**
-   * Render a URL.
+   * Render a URL from an entity.
    *
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *
    * @return string
    */
-  protected function renderUrl(EntityInterface $entity) {
+  protected function renderEntityUrl(EntityInterface $entity) {
     return $this->renderer->executeInRenderContext(new RenderContext(), function () use ($entity) {
       return $entity->toUrl('canonical', ['absolute' => TRUE])->toString();
+    });
+  }
+
+  /**
+   * Render a Url.
+   *
+   * @param \Drupal\Core\Url $url
+   *
+   * @return string
+   */
+  protected function renderUrl(Url $url) {
+    return $this->renderer->executeInRenderContext(new RenderContext(), function () use ($url) {
+      return $url->toString();
     });
   }
 

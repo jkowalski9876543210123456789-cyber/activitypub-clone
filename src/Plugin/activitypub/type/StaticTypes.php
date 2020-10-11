@@ -4,7 +4,6 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Site\Settings;
@@ -60,8 +59,8 @@ class StaticTypes extends TypePluginBase {
     // Undo request.
     if ($activity->getType() == 'Undo' && !$update) {
 
-      $payload = json_decode($activity->getPayLoad());
-      if (isset($payload->object) && isset($payload->object->type) && $payload->object->type == 'Follow') {
+      $payload = @json_decode($activity->getPayLoad(), TRUE);
+      if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
         $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
         if ($activities) {
           $deleteFollow = array_shift($activities);
@@ -89,7 +88,7 @@ class StaticTypes extends TypePluginBase {
 
     if ($this->getConfiguration()['activity'] == 'Accept') {
       $attributes = [
-        'id' => $this->renderUrl($activity),
+        'id' => $this->renderEntityUrl($activity),
         'type' => $this->getConfiguration()['activity'],
         'actor' => $activity->getActor(),
         'object' => [
@@ -104,23 +103,30 @@ class StaticTypes extends TypePluginBase {
 
     if ($this->getConfiguration()['activity'] == 'Delete') {
 
-      $to = [ActivityPubProcessClientInterface::PUBLIC];
+      $to = [ActivityPubActivityInterface::PUBLIC_URL];
       if (!empty($activity->getObject())) {
         $to[] = $activity->getObject();
       }
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+      $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
+      $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
+
       $attributes['to'] = $to;
+      $attributes['cc'] = $cc;
 
       if (isset($entity)) {
-        $id = $this->renderUrl($entity);
+        $id = $this->renderEntityUrl($entity);
       }
       else {
-        $id = $this->renderUrl($activity);
+        $id = $this->renderEntityUrl($activity);
       }
 
       $attributes = [
         'type' => $this->getConfiguration()['activity'],
         'actor' => $activity->getActor(),
         'to' => $to,
+        'cc' => $cc,
         'id' => $id,
         'object' => ['id' => $id],
       ];

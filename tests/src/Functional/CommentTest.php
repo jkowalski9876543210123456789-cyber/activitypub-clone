@@ -86,7 +86,7 @@ class CommentTest extends ActivityPubTestBase {
       'body' => ['value' => $node_content],
     ];
     $node = $this->drupalCreateNode($node_values);
-    $this->drupalLogout();;
+    $this->drupalLogout();
 
     // Actor href.
     $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();

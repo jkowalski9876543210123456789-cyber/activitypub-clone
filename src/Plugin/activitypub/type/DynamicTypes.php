@@ -3,10 +3,10 @@
 namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 
 /**
  * The ActivityPub core types.
@@ -106,7 +106,7 @@ class DynamicTypes extends TypePluginBase {
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
     $object = [
       'type' => $this->getConfiguration()['object'],
-      'id' => $this->renderUrl($entity),
+      'id' => $this->renderEntityUrl($entity),
       'attributedTo' => $activity->getActor(),
     ];
 
@@ -120,32 +120,37 @@ class DynamicTypes extends TypePluginBase {
       }
     }
 
-    $to = [ActivityPubProcessClientInterface::PUBLIC];
+    $to = [ActivityPubActivityInterface::PUBLIC_URL];
+    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+    $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
+    $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
     if (!empty($activity->getObject())) {
       $to[] = $activity->getObject();
     }
     $object['to'] = $to;
+    $object['cc'] = $cc;
 
     // Create.
     if ($this->getConfiguration()['activity'] == 'Create') {
       $activity = [
         'type' => $this->getConfiguration()['activity'],
-        'id' => $this->renderUrl($activity),
+        'id' => $this->renderEntityUrl($activity),
         'actor' => $activity->getActor(),
         'to' => $to,
+        'cc' => $cc,
         'object' => $object
       ];
     }
     else {
       $activity = [
         'type' => $this->getConfiguration()['activity'],
-        'id' => $this->renderUrl($activity),
+        'id' => $this->renderEntityUrl($activity),
         'actor' => $activity->getActor(),
         'to' => $to,
+        'cc' => $cc,
         'object' => $object['object']
       ];
     }
-
 
     return $activity;
   }

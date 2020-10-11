@@ -106,7 +106,7 @@ class FollowController extends BaseController {
       $total = $storage->getActivityCount($conditions);
     }
     return [
-      '@context' => 'https://www.w3.org/ns/activitystreams',
+      '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollection',
       'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'first' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
@@ -129,7 +129,7 @@ class FollowController extends BaseController {
   protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page, $type) {
 
     $data = [
-      '@context' => 'https://www.w3.org/ns/activitystreams',
+      '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollectionPage',
       'partOf' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
       'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
