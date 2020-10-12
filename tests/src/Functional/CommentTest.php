@@ -108,7 +108,7 @@ class CommentTest extends ActivityPubTestBase {
     ];
     $inbox = Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo])->toString();
     $response = $this->sendInboxRequest($inbox, $payload);
-    self::assertEquals(201, $response->getStatusCode());
+    self::assertEquals(202, $response->getStatusCode());
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $activityStorage */
     $activityStorage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');

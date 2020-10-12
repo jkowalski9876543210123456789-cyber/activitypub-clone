@@ -111,7 +111,7 @@ class InboxController extends BaseController {
           $activity = $storage->create($values);
           $activity->save();
 
-          $status = 201;
+          $status = 202;
         }
         else {
           $status = 403;

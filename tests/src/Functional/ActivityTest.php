@@ -36,7 +36,7 @@ class ActivityTest extends ActivityPubTestBase {
     ];
     $inbox = Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo])->toString();
     $response = $this->sendInboxRequest($inbox, $payload);
-    self::assertEquals(201, $response->getStatusCode());
+    self::assertEquals(202, $response->getStatusCode());
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
@@ -115,7 +115,7 @@ class ActivityTest extends ActivityPubTestBase {
       'object' => $object_href,
     ];
     $response = $this->sendInboxRequest($inbox, $payload);
-    self::assertEquals(201, $response->getStatusCode());
+    self::assertEquals(202, $response->getStatusCode());
     $activity = $storage->load(3);
     self::assertEquals("Follow", $activity->getType());
     self::assertEquals($payload['actor'], $activity->getActor());
@@ -146,7 +146,7 @@ class ActivityTest extends ActivityPubTestBase {
       'object' => $object_href,
     ];
     $response = $this->sendInboxRequest($inbox, $payload);
-    self::assertEquals(201, $response->getStatusCode());
+    self::assertEquals(202, $response->getStatusCode());
 
     // Get followers of account 2.
     $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
@@ -168,7 +168,7 @@ class ActivityTest extends ActivityPubTestBase {
       'object' => 'https://mastodon.social/user/deleted',
     ];
     $response = $this->sendInboxRequest($inbox, $payload);
-    self::assertEquals(201, $response->getStatusCode());
+    self::assertEquals(202, $response->getStatusCode());
     $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
     self::assertEquals(4, count($ids));
   }
