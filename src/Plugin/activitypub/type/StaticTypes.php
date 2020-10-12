@@ -91,6 +91,7 @@ class StaticTypes extends TypePluginBase {
         'id' => $this->renderEntityUrl($activity),
         'type' => $this->getConfiguration()['activity'],
         'actor' => $activity->getActor(),
+        'to' => [$activity->getObject()],
         'object' => [
           'type' => 'Follow',
           'id' => $activity->getExternalId(),
