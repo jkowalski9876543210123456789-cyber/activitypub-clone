@@ -108,7 +108,10 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    */
   public function getServer(array $config = []) {
     $config += [
-      'cache' => ['enabled' => FALSE],
+      'cache' => [
+        'ttl' => activitypub_cache_ttl(),
+        'stream' => activitypub_cache_path()
+      ],
     ];
     $config['instance']['types'] = 'ignore';
     return new Server($config);

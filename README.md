@@ -120,6 +120,17 @@ The default path can be overridden in settings.php via settings:
 $settings['activitypub_keys_path'] = '/your/path/';
 ```
 
+## Caching
+
+For incoming or outgoing requests, information needs to be fetched to get the
+inbox endpoint for example. This is saved in private://activitypub/cache
+The default path and ttl can be overridden in settings.php:
+
+```
+$settings['activitypub_cache_path'] = '/your/path/';
+$settings['activitypub_cache_ttl'] = 3600;
+```
+
 ## Default avatar
 
 The default avatar path can be overridden in settings.php via settings:

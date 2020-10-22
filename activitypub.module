@@ -84,16 +84,34 @@ function activitypub_cron() {
 /**
  * Returns the path where the keys are stored.
  *
- * @return mixed|null
+ * @return string
  */
 function activitypub_keys_path() {
   return Settings::get('activitypub_keys_path', 'private://activitypub/keys');
 }
 
 /**
+ * Returns the path where the cache is stored.
+ *
+ * @return string
+ */
+function activitypub_cache_path() {
+  return Settings::get('activitypub_cache_path', 'private://activitypub/cache');
+}
+
+/**
+ * Returns the cache ttl.
+ *
+ * @return int
+ */
+function activitypub_cache_ttl() {
+  return Settings::get('activitypub_cache_ttl', 604800);
+}
+
+/**
  * Returns the default avatar path.
  *
- * @return mixed|null
+ * @return string
  */
 function activitypub_default_avatar_path() {
   return Settings::get('activitypub_default_avatar_path', 'assets/avatar.png');

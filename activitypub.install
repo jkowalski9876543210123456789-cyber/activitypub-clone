@@ -13,18 +13,27 @@ function activitypub_requirements($phase) {
   $requirements = [];
 
   if ($phase == 'runtime') {
-    $directory = activitypub_keys_path();
-    if (\Drupal::hasService('stream_wrapper.private') && !is_dir($directory)) {
-      \Drupal::service('file_system')->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
-    }
 
-    if (!\Drupal::hasService('stream_wrapper.private') || !is_dir($directory)) {
-      $description = t('An automated attempt to create the directory %directory failed, possibly due to a permissions problem. To proceed with the installation, either create the directory and modify its permissions manually or ensure that the installer has the permissions to create it automatically. For more information, see INSTALL.txt or the <a href=":handbook_url">online handbook</a>.', ['%directory' => $directory, ':handbook_url' => 'https://www.drupal.org/server-permissions']);
-      $requirements['activitypub keys_directory'] = [
-        'title' => t('ActivityPub keys directory'),
-        'description' => $description,
-        'severity' => REQUIREMENT_ERROR,
-      ];
+    $directories = [
+      activitypub_keys_path() => t('ActivityPub keys directory'),
+      activitypub_cache_path() => t('ActivityPub cache directory')
+    ];
+
+    $delta = 0;
+    foreach ($directories as $path => $label) {
+      if (\Drupal::hasService('stream_wrapper.private') && !is_dir($path)) {
+        \Drupal::service('file_system')->prepareDirectory($path, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+      }
+
+      if (!\Drupal::hasService('stream_wrapper.private') || !is_dir($path)) {
+        $description = t('An automated attempt to create the directory %directory failed, possibly due to a permissions problem. To proceed with the installation, either create the directory and modify its permissions manually or ensure that the installer has the permissions to create it automatically. For more information, see INSTALL.txt or the <a href=":handbook_url">online handbook</a>.', ['%directory' => $keys_directory, ':handbook_url' => 'https://www.drupal.org/server-permissions']);
+        $requirements['activitypub_directory_' . $delta] = [
+          'title' => $label,
+          'description' => $description,
+          'severity' => REQUIREMENT_ERROR,
+        ];
+        $delta++;
+      }
     }
   }
 
