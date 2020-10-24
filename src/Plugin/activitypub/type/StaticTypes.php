@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Site\Settings;
@@ -39,21 +40,31 @@ class StaticTypes extends TypePluginBase {
     // Follow request.
     if ($activity->getType() == 'Follow' && !$update) {
 
-      $values = [
-        'uid' => $activity->getOwnerId(),
-        'collection' => ActivityPubActivityInterface::OUTBOX,
-        'config_id' => 'accept',
-        'type' => 'Accept',
-        'actor' => $activity->getObject(),
-        'object' => $activity->getActor(),
-        'external_id' => $activity->getExternalId(),
-        'status' => 0,
-      ];
+      // Check if the actor already exists, if so, delete the incoming activity.
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject(), '!id' => $activity->id()]);
+      if (!empty($activities)) {
+        $deleteFollow = array_shift($activities);
+        $deleteFollow->delete();
+      }
+      else {
+        $values = [
+          'uid' => $activity->getOwnerId(),
+          'collection' => ActivityPubActivityInterface::OUTBOX,
+          'config_id' => 'accept',
+          'type' => 'Accept',
+          'actor' => $activity->getObject(),
+          'object' => $activity->getActor(),
+          'external_id' => $activity->getExternalId(),
+          'status' => 0,
+        ];
 
-      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
-      $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
-      $outboxActivity->save();
-      $this->activityPubProcessClient->createQueueItem($outboxActivity);
+        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
+        $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+        $outboxActivity->save();
+        $this->activityPubProcessClient->createQueueItem($outboxActivity);
+      }
     }
 
     // Undo request.

@@ -103,6 +103,7 @@ class FollowController extends BaseController {
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
       $conditions = ['type' => 'Follow'];
       $conditions['object'] = $url;
+      $conditions['status'] = 1;
       $total = $storage->getActivityCount($conditions);
     }
     return [
@@ -139,7 +140,7 @@ class FollowController extends BaseController {
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
       $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
-      $conditions = ['type' => 'Follow', 'object' => $url];
+      $conditions = ['type' => 'Follow', 'object' => $url, 'status' => 1];
       $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
       foreach ($activities as $activity) {
         $items[] = $activity->getActor();

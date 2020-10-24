@@ -12,14 +12,38 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
   /**
    * {@inheritdoc}
    */
+  public function getActivities($conditions = []) {
+    $query = $this->getBaseQuery($conditions);
+    $ids = $query->execute()->fetchAllKeyed(0, 0);
+    return $this->loadMultiple($ids);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getActivityCount($conditions = []) {
+    $query = $this->getBaseQuery($conditions);
+    return $query->countQuery()->execute()->fetchField();
+  }
+
+  /**
+   * Return a select query.
+   *
+   * @param array $conditions
+   *
+   * @return \Drupal\Core\Database\Query\SelectInterface
+   */
+  protected function getBaseQuery($conditions = []) {
     $query = $this->database->select($this->getBaseTable(), 't');
     $query->fields('t', ['id']);
     foreach ($conditions as $key => $value) {
       $operator = is_array($value) ? 'IN' : '=';
+      if (strpos($key, '!') !== FALSE) {
+        $operator = '!=';
+      }
       $query->condition($key, $value, $operator);
     }
-    return $query->countQuery()->execute()->fetchField();
+    return $query;
   }
 
 }

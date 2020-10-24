@@ -171,6 +171,28 @@ class ActivityTest extends ActivityPubTestBase {
     self::assertEquals(202, $response->getStatusCode());
     $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
     self::assertEquals(4, count($ids));
+
+    // Make sure there's only one follower.
+    $this->clearQueue(ACTIVITYPUB_OUTBOX_QUEUE);
+    $payload = [
+      'type' => 'Follow',
+      '@context' => 'https://www.w3.org/ns/activitystreams',
+      'id' => $actor_href . '/follow/1',
+      'actor' => $actor_href,
+      'object' => $object_href,
+    ];
+    $inbox = Url::fromRoute('activitypub.inbox', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo])->toString();
+    $response = $this->sendInboxRequest($inbox, $payload);
+    self::assertEquals(202, $response->getStatusCode());
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals(1, count($content->orderedItems));
+    $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
+    self::assertEquals(4, count($ids));
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(0, $count);
+
   }
 
 }

@@ -267,4 +267,13 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     }
   }
 
+  /**
+   * Clear queue.
+   *
+   * @param $queue_name
+   */
+  protected function clearQueue($queue_name) {
+    \Drupal::database()->delete('queue')->condition('name', $queue_name)->execute();
+  }
+
 }

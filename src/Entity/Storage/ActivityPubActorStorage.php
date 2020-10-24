@@ -17,6 +17,9 @@ class ActivityPubActorStorage extends SqlContentEntityStorage implements Activit
     $query->fields('t', ['id']);
     foreach ($conditions as $key => $value) {
       $operator = is_array($value) ? 'IN' : '=';
+      if (strpos($key, '!') !== FALSE) {
+        $operator = '!=';
+      }
       $query->condition($key, $value, $operator);
     }
     return $query->countQuery()->execute()->fetchField();
@@ -42,7 +45,6 @@ class ActivityPubActorStorage extends SqlContentEntityStorage implements Activit
     if ($entities) {
       return array_shift($entities);
     }
-
     return NULL;
   }
 
