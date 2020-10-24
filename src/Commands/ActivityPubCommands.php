@@ -121,6 +121,27 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
+   * Fetches and caches remote users for a user.
+   *
+   * @param $uid
+   *
+   * @command activitypub:fetch-remote-users
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  public function cacheRemoteUsers($uid) {
+    $server = \Drupal::service('activitypub.utility')->getServer();
+    $conditions = ['type' => 'Follow', 'uid' => $uid, 'status' => 1];
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
+    $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+    foreach ($activities as $activity) {
+      $this->writeln('Fetching ' . $activity->getActor());
+      $server->actor($activity->getActor());
+    }
+  }
+
+  /**
    * Get info about a name via WebFinger.
    *
    * @param $handle
