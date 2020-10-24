@@ -43,6 +43,7 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
  *   config_export = {
  *     "id",
  *     "label",
+ *     "description",
  *     "locked",
  *     "plugin"
  *   }
@@ -63,6 +64,13 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
    * @var string
    */
   protected $label;
+
+  /**
+   * The description.
+   *
+   * @var string
+   */
+  protected $description;
 
   /**
    * The status.
@@ -105,6 +113,13 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
    * @var array
    */
   protected $widget;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDescription() {
+    return $this->description;
+  }
 
   /**
    * {@inheritdoc}

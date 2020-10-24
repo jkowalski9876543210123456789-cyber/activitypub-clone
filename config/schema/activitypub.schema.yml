@@ -9,6 +9,9 @@ activitypub.activitypub_type.*:
     label:
       type: label
       label: Label
+    description:
+      type: text
+      label: Description
     uuid:
       type: string
     locked:

@@ -3,6 +3,7 @@ status: true
 dependencies: {  }
 id: accept
 label: Accept
+description: 'Sends the "Accept" request when a (remote) user wants to follow a local user.'
 locked: true
 plugin:
   id: activitypub_static_types
