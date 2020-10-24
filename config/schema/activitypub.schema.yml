@@ -75,6 +75,9 @@ activitypub.settings:
     avatar_user_field:
       type: string
       label: 'Avatar user field'
+    attachment_content_style:
+      type: string
+      label: 'Attachment content image style'
     process_outbox_handler:
       type: string
       label: 'Process outbox handler'

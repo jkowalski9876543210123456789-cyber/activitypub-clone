@@ -5,20 +5,20 @@ namespace Drupal\Tests\activitypub\Functional;
 use Drupal\Core\Url;
 
 /**
- * Tests Activity functionality.
+ * Tests Follow functionality.
  *
  * @group activitypub
  */
-class ActivityTest extends ActivityPubTestBase {
+class FollowTest extends ActivityPubTestBase {
 
   /**
-   * Test activity request.
+   * Test follow functionality.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Behat\Mink\Exception\ExpectationException
    */
-  public function testActivityStorage() {
+  public function testFollow() {
     $assert_session = $this->assertSession();
     $page = $this->getSession()->getPage();
 

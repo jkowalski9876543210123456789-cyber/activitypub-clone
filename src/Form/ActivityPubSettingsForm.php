@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
@@ -115,6 +116,14 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#options' => $user_image_fields,
     ];
 
+    $form['media']['attachment_content_style'] = [
+      '#title' => $this->t('Attachment content image style'),
+      '#description' => $this->t('This image style will be used for the image attachments on content.'),
+      '#default_value' => $config->get('attachment_content_style'),
+      '#type' => 'select',
+      '#options' => image_style_options(TRUE),
+    ];
+
     $form['outbox'] = [
       '#type' => 'fieldset',
       '#title' => $this->t('Outbox'),
@@ -174,10 +183,12 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $this->config('activitypub.settings')
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
+      ->set('attachment_content_style', $form_state->getValue('attachment_content_style'))
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable', FALSE))
       ->save();
+    Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);
   }
 

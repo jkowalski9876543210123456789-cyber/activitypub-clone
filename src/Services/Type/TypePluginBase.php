@@ -16,6 +16,7 @@ use Drupal\Core\Plugin\PluginBase;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Url;
+use Drupal\file\FileInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -168,13 +169,37 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
           $return[] = (object) [
             'type' => 'Image',
             'mediaType' => $file->getMimeType(),
-            'url' => file_create_url($file->getFileUri()),
+            'url' => $this->getFileUrl($file),
           ];
         }
         break;
     }
 
     return $return;
+  }
+
+  /**
+   * Gets the file URL.
+   *
+   * @param \Drupal\file\FileInterface $file
+   *
+   * @return string
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function getFileUrl(FileInterface $file) {
+    $config = $this->configFactory->get('activitypub.settings');
+    $attachment_content_style = $config->get('attachment_content_style');
+    if (!empty($attachment_content_style)) {
+      /** @var \Drupal\image\ImageStyleInterface $image_style */
+      $storage = $this->entityTypeManager->getStorage('image_style');
+      $image_style = $storage->load($attachment_content_style);
+      return $image_style->buildUrl($file->getFileUri());
+    }
+    else {
+      return file_create_url($file->getFileUri());
+    }
   }
 
   /**
