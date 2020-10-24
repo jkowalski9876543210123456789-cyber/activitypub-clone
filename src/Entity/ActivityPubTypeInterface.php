@@ -10,6 +10,13 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
 interface ActivityPubTypeInterface extends ConfigEntityInterface {
 
   /**
+   * Returns the description for this type.
+   *
+   * @return string
+   */
+  public function getDescription();
+
+  /**
    * Returns whether the entity is locked or not.
    *
    * @return boolean

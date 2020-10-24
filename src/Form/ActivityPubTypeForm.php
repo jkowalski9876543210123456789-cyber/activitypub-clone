@@ -70,6 +70,12 @@ class ActivityPubTypeForm extends EntityForm {
       '#disabled' => !$this->entity->isNew(),
     ];
 
+    $form['description'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Description'),
+      '#default_value' => $this->entity->getDescription(),
+    ];
+
     $form['status'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enabled'),

@@ -15,9 +15,10 @@ class ActivityPubTypeListBuilder extends ConfigEntityListBuilder {
    */
   public function buildHeader() {
     $header['label'] = $this->t('Label');
+    $header['description'] = $this->t('Description');
+    $header['status'] = $this->t('Status');
     $header['id'] = $this->t('Machine name');
     $header['plugin_id'] = $this->t('Plugin');
-    $header['status'] = $this->t('Status');
     return $header + parent::buildHeader();
   }
 
@@ -27,9 +28,10 @@ class ActivityPubTypeListBuilder extends ConfigEntityListBuilder {
   public function buildRow(EntityInterface $entity) {
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $entity */
     $row['label'] = $entity->label();
+    $row['description'] = ['data' => ['#markup' => nl2br($entity->getDescription())]];
+    $row['status'] = $entity->status() ? $this->t('Enabled') : $this->t('Disabled');
     $row['id'] = $entity->id();
     $row['plugin_id'] = $entity->getPlugin()['id'];
-    $row['status'] = $entity->status() ? $this->t('Enabled') : $this->t('Disabled');
     return $row + parent::buildRow($entity);
   }
 

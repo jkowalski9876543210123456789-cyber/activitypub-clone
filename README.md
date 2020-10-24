@@ -49,7 +49,8 @@ outbox activities will be send then.
 5. On admin/config/services/activitypub/activitypub-type you get an overview
 of all ActivityPub Type configuration entities. Three are enabled (and locked)
 when enabling this module, which are the 'Accept', 'Delete' and 'Inbox reply'
-types.
+types. A few examples are also installed which have basic configuration but
+are not enabled yet since this depends on your own setup.
 6. Create your own configuration
     - Select 'Type plugin', only dynamic types is currently available
     - Select the content type which you want to map

@@ -3,6 +3,7 @@ status: true
 dependencies: {  }
 id: delete
 label: Delete
+description: 'Sends the "Delete" request for a local activity.'
 locked: true
 plugin:
   id: activitypub_static_types
