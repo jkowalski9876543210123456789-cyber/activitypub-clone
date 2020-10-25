@@ -164,27 +164,4 @@ class ActivityPubCommands extends DrushCommands {
     $webfinger = $actor->webfinger();
     print_r($webfinger->toArray());
   }
-
-  /**
-   * Deletes a field. This is a command used during development.
-   *
-   * @command activitypub:delete-field
-   *
-   * @param $field
-   * @param $entity_type_id
-   */
-  public function deleteField($field, $entity_type_id) {}
-
-  /**
-   * Adds a field. This is a command used during development.
-   *
-   * @command activitypub:add-field
-   */
-  public function addField() {
-    /*$field = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Queued'))
-      ->setDefaultValue(FALSE);
-     $definition_manager = \Drupal::entityDefinitionUpdateManager();
-     $definition_manager->installFieldStorageDefinition('queued', 'activitypub_activity', 'activitypub', $field);*/
-  }
 }

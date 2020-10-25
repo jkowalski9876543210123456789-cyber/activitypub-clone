@@ -28,6 +28,13 @@ interface ActivityPubActorInterface extends ContentEntityInterface, EntityOwnerI
   public function getName();
 
   /**
+   * Returns the summary of the Actor.
+   *
+   * @return string
+   */
+  public function getSummary();
+
+  /**
    * Returns the blocked domains of the Actor.
    *
    * @return string

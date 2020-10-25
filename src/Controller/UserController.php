@@ -93,14 +93,17 @@ class UserController extends BaseController {
       ],
     ];
 
-    $image_url = $this->activityPubUtility->getActivityPubUserAvatar($user);
-    if (!empty($image_url)) {
+    if ($image_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
       $image = [
         'type' => 'Image',
         'name' => $activitypub_actor->getName(),
         'url' => $image_url,
       ];
       $data['icon'] = (object) $image;
+    }
+
+    if ($summary = $activitypub_actor->getSummary()) {
+      $data['summary'] = $summary;
     }
 
     $response = new CacheableJsonResponse($data);

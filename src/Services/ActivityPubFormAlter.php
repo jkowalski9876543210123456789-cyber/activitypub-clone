@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
@@ -70,6 +71,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $activityPubProcessClient;
 
   /**
+   * The messenger.
+   *
+   * @var \Drupal\Core\Messenger\MessengerInterface
+   */
+  protected $messenger;
+
+  /**
    * ActivityPubFormAlter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -82,11 +90,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *   The current user.
    * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_Client
    *   The ActivityPub process client service.
+   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
+   *   The messenger
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
@@ -94,6 +104,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $this->activityPubUtility = $activityPubUtility;
     $this->currentUser = $current_user;
     $this->activityPubProcessClient = $activitypub_process_Client;
+    $this->messenger = $messenger;
   }
 
   /**
@@ -119,10 +130,6 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       ];
       $form['activitypub']['name'] = [
         '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
-      ];
-      $form['activitypub']['delete'] = [
-        '#weight' => 20,
-        '#markup' => '<p>' . Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()]))->toString() . '</p>',
       ];
       $form['activitypub']['activitypub_actor'] = [
         '#type' => 'value',
@@ -153,25 +160,45 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $form['#validate'][] = [$this, 'validateSettingsForm'];
     }
 
+    $form['activitypub']['activitypub_summary'] = [
+      '#type' => 'textarea',
+      '#title' => t('Bio'),
+      '#description' => $this->t('Add a summary for this profile.'),
+    ];
+
     $form['activitypub']['activitypub_blocked_domains'] = [
       '#type' => 'textarea',
       '#title' => t('Blocked domains'),
-      '#description' => $this->t(' Block domains from sending messages to your Inbox. Enter domains line per line. Wildcards are supported.'),
+      '#description' => $this->t('Block domains from sending messages to your Inbox. Enter domains line per line. Wildcards are supported.'),
     ];
 
     if (!$actor) {
+      $form['activitypub']['activitypub_summary']['#states'] = [
+        'visible' => [':input[name="activitypub_enable"]' => ['checked' => TRUE]]
+      ];
       $form['activitypub']['activitypub_blocked_domains']['#states'] = [
         'visible' => [':input[name="activitypub_enable"]' => ['checked' => TRUE]]
       ];
     }
     else {
+      $form['activitypub']['activitypub_summary']['#default_value'] = $actor->getSummary();
       $form['activitypub']['activitypub_blocked_domains']['#default_value'] = $actor->getBlockedDomains();
     }
 
-    $form['submit'] = [
+    $form['actions'] = [
+      '#type' => 'actions',
+    ];
+    $form['actions']['submit'] = [
       '#type' => 'submit',
+      '#button_type' => 'primary',
       '#value' => $this->t('Save'),
     ];
+    if ($actor) {
+      $form['actions']['delete'] = [
+        '#weight' => 20,
+        '#markup' => Link::fromTextAndUrl($this->t('Delete'), Url::fromRoute('activitypub.actor.delete', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['attributes' => ['class' => ['button--danger', 'button']]]))->toString(),
+      ];
+    }
 
     $form['#submit'][] = [$this, 'submitSettingsForm'];
   }
@@ -206,9 +233,9 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function submitSettingsForm($form, FormStateInterface $form_state) {
-    if ($form_state->getValue('activitypub_enable')) {
+    $entity = $form_state->getValue('entity');
 
-      $entity = $form_state->getValue('entity');
+    if ($form_state->getValue('activitypub_enable')) {
 
       $values = [
         'entity_id' => $entity->id(),
@@ -218,6 +245,9 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       if (!empty($form_state->getValue('activitypub_blocked_domains'))) {
         $values['blocked_domains'] = $form_state->getValue('activitypub_blocked_domains');
+      }
+      if (!empty($form_state->getValue('activitypub_summary'))) {
+        $values['summary'] = $form_state->getValue('activitypub_summary');
       }
 
       if ($entity instanceof EntityOwnerInterface) {
@@ -237,8 +267,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->actorStorage->load($form_state->getValue('activitypub_actor'));
       $actor->set('blocked_domains', $form_state->getValue('activitypub_blocked_domains'));
+      $actor->set('summary', $form_state->getValue('activitypub_summary'));
       $actor->save();
+      $this->messenger->addMessage($this->t('Settings saved'));
     }
+
+    Cache::invalidateTags([$entity->getEntityTypeId() . ':' . $entity->id()]);
   }
 
   /**

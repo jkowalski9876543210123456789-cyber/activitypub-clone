@@ -53,6 +53,7 @@ class ActorTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertTrue(strpos($content->icon->url, 'assets/avatar.png') !== FALSE);
+    self::assertTrue(!isset($content->summary));
 
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/unknown');
@@ -71,13 +72,28 @@ class ActorTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(404);
 
     $this->enableActivityPub($assert_session);
+    $this->drupalLogout();
+    $this->flushBins();
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($this->authenticatedUserOne->id(), 'person');
     self::assertEquals($actor->getOwnerId(), $this->authenticatedUserOne->id());
+    $this->drupalGet(Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
+    $assert_session->statusCodeEquals(200);
     $this->createActivity($this->authenticatedUserOne->id());
     $this->createActivity($this->authenticatedUserTwo->id());
     $activities = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadByProperties(['uid' => $this->authenticatedUserOne->id()]);
     self::assertEquals(1, count($activities));
+
+    $this->drupalLogin($this->authenticatedUserOne);
+    $edit = [
+      'activitypub_summary' => 'Hi, I am just testing the Drupal integration',
+    ];
+    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalLogout();
+    $this->drupalGet(Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne])->toString());
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($edit['activitypub_summary'], $content->summary);
 
     // Block user.
     $this->checkRouteAccess($assert_session);

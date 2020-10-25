@@ -1,7 +1,7 @@
 services:
   activitypub.form_alter:
     class: Drupal\activitypub\Services\ActivityPubFormAlter
-    arguments: ['@entity_type.manager', '@activitypub.keys', '@activitypub.utility', '@current_user', '@activitypub.process.client']
+    arguments: ['@entity_type.manager', '@activitypub.keys', '@activitypub.utility', '@current_user', '@activitypub.process.client', '@messenger']
   activitypub_actor:
     class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
     arguments: ['@entity_type.manager']

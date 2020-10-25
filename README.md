@@ -15,13 +15,14 @@ Open an issue if you have successfully interacted with another platform!
 
 ## Features
 
-- Enable ActivityPub per user
-- Block remote domains from posting
+- Enable ActivityPub per user with summary and type
+- Block domains from posting to inbox per user
 - Discovery via Webfinger module
 - Outbox, Inbox and followers endpoints
 - HttpSignature for authorization
 - Accept follow requests, Undo (follow)
 - Send posts via drush or cron
+- Use image styles on avatars and attachments
 - Create comments from Create activities from remote users
 - Map Activity types and properties to content types and comments and create
   posts to send out to the Fediverse.
@@ -36,8 +37,9 @@ Use composer require drupal/activitypub to get all dependencies:
 
 1. Enable Activitypub module
 2. Configure permissions:
-    - 'view user profiles' for anonymous users
-    - 'allow users to enable activitypub' for authenticated user (or a role)
+    - 'View user information' for anonymous users
+    - 'Allow users to enable ActivityPub for their account' for authenticated
+       user (or a role)
 3. At this point, when a user has enabled activitypub at user
 /x/activitypub/settings, they should be discoverable. Try searching for
 @handle@domain on Mastodon. If you follow this user, an entry will arrive
@@ -45,7 +47,7 @@ in the inbox and an Accept outbox entry will be created automatically.
 4. Configure global settings at admin/config/services/activitypub to
 select how to process those outbox activities. Then either run cron,
 configure a crontab for the drush command or manually call it. The
-outbox activities will be send then.
+outbox activities will then be processed.
 5. On admin/config/services/activitypub/activitypub-type you get an overview
 of all ActivityPub Type configuration entities. Three are enabled (and locked)
 when enabling this module, which are the 'Accept', 'Delete' and 'Inbox reply'

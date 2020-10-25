@@ -3,6 +3,7 @@
 namespace Drupal\Tests\activitypub\Functional;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
@@ -20,6 +21,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'activitypub_test',
     'webfinger',
     'nodeinfo',
+    'page_cache',
     'block',
     'node',
     'user',
@@ -274,6 +276,20 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected function clearQueue($queue_name) {
     \Drupal::database()->delete('queue')->condition('name', $queue_name)->execute();
+  }
+
+  /**
+   * Flush cache bins.
+   *
+   * I don't understand why the cache is not cleared in the test because it
+   * works fine manually.
+   */
+  protected function flushBins() {
+    $module_handler = \Drupal::moduleHandler();
+    $module_handler->invokeAll('cache_flush');
+    foreach (Cache::getBins() as $service_id => $cache_backend) {
+      $cache_backend->deleteAll();
+    }
   }
 
 }
