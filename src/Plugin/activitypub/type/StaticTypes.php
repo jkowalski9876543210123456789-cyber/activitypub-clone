@@ -217,7 +217,7 @@ class StaticTypes extends TypePluginBase {
           $values = [
             'subject' => $subject,
             'name' => $payload['actor'],
-            'status' => 1,
+            'status' => $this->configFactory->get('activitypub.settings')->get('comment_create_status'),
             'entity_id' => $node->id(),
             'entity_type' => 'node',
             'pid' => $pid,

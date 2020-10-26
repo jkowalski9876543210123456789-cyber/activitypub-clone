@@ -101,6 +101,11 @@ changed via settings:
 $settings['activitypub_comment_format'] = 'full_html';
 ```
 
+To allow users to manage comments on their own content, you can install the
+"Manage comments on own content".
+
+See https://www.drupal.org/project/manage_comment_own_content
+
 ## Plugins
 
 ActivityPub types (activities, objects, etc) are managed by plugins. This

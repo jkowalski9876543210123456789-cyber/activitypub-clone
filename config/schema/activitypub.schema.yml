@@ -87,3 +87,6 @@ activitypub.settings:
     comment_create_enable:
       type: boolean
       label: 'Create comments on nodes'
+    comment_create_status:
+      type: boolean
+      label: 'Default status of the comment'

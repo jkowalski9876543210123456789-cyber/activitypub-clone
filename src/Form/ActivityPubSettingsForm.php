@@ -171,6 +171,16 @@ class ActivityPubSettingsForm extends ConfigFormBase {
         '#title' => $this->t('Enable'),
         '#default_value' => $config->get('comment_create_enable'),
       ];
+
+      $form['comment_create']['comment_create_status'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Published'),
+        '#description' => $this->t('Default status of the comment when created. To allow users to manage comments on their own content, install the <a href="https://www.drupal.org/project/manage_comment_own_content" target="_blank">Manage comments on own content</a> module.'),
+        '#default_value' => $config->get('comment_create_status'),
+        '#states' => [
+          'visible' => ['input[name="comment_create_enable"]' => ['checked' => TRUE]],
+        ],
+      ];
     }
 
     return parent::buildForm($form, $form_state);
@@ -187,6 +197,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable', FALSE))
+      ->set('comment_create_status', $form_state->getValue('comment_create_status', TRUE))
       ->save();
     Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);

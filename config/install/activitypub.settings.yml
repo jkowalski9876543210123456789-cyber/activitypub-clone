@@ -4,3 +4,4 @@ attachment_content_style: ''
 process_outbox_handler: ''
 process_inbox_handler: ''
 comment_create_enable: false
+comment_create_status: true

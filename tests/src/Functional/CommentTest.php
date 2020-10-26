@@ -133,6 +133,7 @@ class CommentTest extends ActivityPubTestBase {
     /** @var \Drupal\comment\CommentInterface $comment */
     //$comment = $commentStorage->load(1);
     //self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
+    //self::assertTrue($comment->isPublished());
     //$assert_session->responseContains($payload['object']['content']);
   }
 
