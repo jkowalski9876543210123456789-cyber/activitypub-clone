@@ -85,10 +85,19 @@ activitypub.user.self.json:
 activitypub.node.json:
   path: '/node/{node}'
   defaults:
-    _controller: '\Drupal\activitypub\Controller\NodeController::json'
+    _controller: '\Drupal\activitypub\Controller\EntityController::node'
   requirements:
     _entity_access: 'node.view'
     _format: 'json'
+
+activitypub.comment.json:
+  path: '/comment/{comment}'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\EntityController::comment'
+  requirements:
+    _entity_access: 'comment.view'
+    _format: 'json'
+    comment: \d+
 
 activitypub.inbox:
   path: '/user/{user}/activitypub/{activitypub_actor}/inbox'

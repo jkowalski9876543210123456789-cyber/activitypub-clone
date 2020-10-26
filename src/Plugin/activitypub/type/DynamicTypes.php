@@ -72,7 +72,7 @@ class DynamicTypes extends TypePluginBase {
 
     // Get bundle fields.
     $bundle_fields = ['' => $this->t('- Select -')];
-    $field_definitions = $this->entityFieldManager->getFieldDefinitions('node', $this->getConfiguration()['target_bundle']);
+    $field_definitions = $this->entityFieldManager->getFieldDefinitions($this->getConfiguration()['target_entity_type_id'], $this->getConfiguration()['target_bundle']);
     foreach ($field_definitions as $field_definition) {
       $bundle_fields[$field_definition->getFieldStorageDefinition()
         ->getName()] = $field_definition->getName();

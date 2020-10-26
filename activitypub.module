@@ -56,6 +56,7 @@ function activitypub_form_comment_form_alter(&$form, FormStateInterface $form_st
   /** @var \Drupal\Core\Entity\EntityInterface $entity */
   $entity = $form_state->getFormObject()->getEntity();
   if ($entity) {
+    \Drupal::service('activitypub.form_alter')->addActivityPubOutboxFormElement($form, $form_state, $entity);
     \Drupal::service('activitypub.form_alter')->alterCommentForm($form, $form_state, $entity);
   }
 }
@@ -79,6 +80,27 @@ function activitypub_cron() {
   if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'cron') {
     \Drupal::service('activitypub.process.client')->handleInboxQueue();
   }
+}
+
+/**
+ * Returns a list of available bundles for comment.
+ *
+ * @return string[]
+ *   An array of bundle labels, keyed by the bundle type name.
+ */
+function activitypub_comment_get_names() {
+  $names = &drupal_static(__FUNCTION__);
+
+  if (!isset($names)) {
+    $names = [];
+    $config_names = \Drupal::configFactory()->listAll('comment.type.');
+    foreach ($config_names as $config_name) {
+      $id = substr($config_name, strlen('comment.type.'));
+      $names[$id] = $id;
+    }
+  }
+
+  return $names;
 }
 
 /**

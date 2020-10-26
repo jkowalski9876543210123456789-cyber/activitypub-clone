@@ -233,7 +233,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    */
   public function defaultConfiguration() {
     return [
-      'target_entity_type_id' => '',
+      'target_entity_type_id' => 'node',
       'target_bundle' => '',
       'activity' => '',
       'object' => '',
@@ -269,15 +269,36 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    */
   public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
 
+    $entity_type_id = $this->getConfiguration()['target_entity_type_id'];
+
+    $entity_types = ['node' => $this->t('Content')];
+    if (\Drupal::moduleHandler()->moduleExists('comment')) {
+      $entity_types['comment'] = $this->t('Comment');
+    }
     $form['target_entity_type_id'] = [
-      '#type' => 'value',
-      '#value' => 'node',
+      '#type' => 'select',
+      '#title' => $this->t('Entity type'),
+      '#options' => $entity_types,
+      '#default_value' => $entity_type_id,
+      '#ajax' => [
+        'trigger_as' => ['name' => 'type_configure'],
+        'callback' => '::buildAjaxTypeForm',
+        'wrapper' => 'type-config-form',
+        'method' => 'replace',
+        'effect' => 'fade',
+      ],
     ];
 
+    if ($entity_type_id == 'comment') {
+      $bundle_options = activitypub_comment_get_names();
+    }
+    else {
+      $bundle_options = node_type_get_names();
+    }
     $form['target_bundle'] = [
       '#type' => 'select',
-      '#title' => $this->t('Content type'),
-      '#options' => ['' => $this->t('- Select -')] + node_type_get_names(),
+      '#title' => $this->t('Type'),
+      '#options' => ['' => $this->t('- Select -')] + $bundle_options,
       '#default_value' => $this->getConfiguration()['target_bundle'],
       '#ajax' => [
         'trigger_as' => ['name' => 'type_configure'],

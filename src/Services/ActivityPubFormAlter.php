@@ -388,10 +388,8 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * {@inheritdoc}
    */
   public function alterCommentForm(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
-
     /** @var \Drupal\comment\CommentInterface $entity */
     if (isset($form['activitypub_activity'])) {
-
       $actor = $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
       if (!$actor) {
         $form['activitypub_activity']['#access'] = $this->currentUser->hasPermission('administer comments');
@@ -400,7 +398,6 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         $form['activitypub_activity']['#access'] = $this->currentUser->hasPermission('administer comments') || ($actor->getOwnerId() == $this->currentUser->id() && $actor->getOwnerId() == $entity->getCommentedEntity()->getOwnerId());
       }
     }
-
   }
 
 }
