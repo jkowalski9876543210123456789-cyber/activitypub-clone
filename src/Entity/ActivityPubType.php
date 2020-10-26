@@ -138,6 +138,22 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
   /**
    * {@inheritdoc}
    */
+  public function calculateDependencies() {
+    parent::calculateDependencies();
+
+    /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+    $object = $this->getTypePluginManager()->createInstance($this->getPlugin()['id'], $this->getPlugin()['configuration']);
+    $dependencies = $object->calculateDependencies();
+    if (!empty($dependencies)) {
+      $this->addDependencies($dependencies);
+    }
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function setPlugin($id, array $configuration = NULL) {
     if ($configuration === NULL) {
       $instance = $this->getTypePluginManager()->createInstance($id);
@@ -170,5 +186,4 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
     }
     return $this->typePluginManager;
   }
-
 }

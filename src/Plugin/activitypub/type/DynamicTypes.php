@@ -28,6 +28,24 @@ class DynamicTypes extends TypePluginBase {
   /**
    * {@inheritdoc}
    */
+  public function calculateDependencies() {
+    $dependencies = [];
+
+    $configuration = $this->getConfiguration();
+    if (!empty($configuration['target_entity_type_id'])) {
+      $dependencies['module'] = [$configuration['target_entity_type_id']];
+    }
+
+    if (!empty($configuration['target_entity_type_id']) && !empty($configuration['target_bundle'])) {
+      $dependencies['config'] = [$configuration['target_entity_type_id'] . '.type.' . $configuration['target_bundle']];
+    }
+
+    return $dependencies;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getActivities() {
     return [
       'Create', 'Like', 'Announce',
