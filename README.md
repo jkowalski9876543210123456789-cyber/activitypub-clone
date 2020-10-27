@@ -185,21 +185,24 @@ a comment on the entity which is stored in the inReplyTo property.
 
 ### Can I follow users
 
-Technically this would possible with a new plugin, but there's no (decent)
-interface to view the incoming posts. In combination with the IndieWeb module,
-you can set up a great stack where you can follow content from any source, and
-interact with it as well.
+You can by creating a new Follow activity where type is "Follow", and the
+object is the id of the user you want to follow. The user will respond with
+an accept request.
 
 ### Can I use this together with the IndieWeb module
 
-You can use the Microsub module (bundled in the IndieWeb package) to follow
-users and then use your favorite  client to read content and interact via
+You can use the Microsub module (bundled in the IndieWeb module) to follow
+users and then use your favorite reader client to read content and interact via
 Micropub.
 
-If you are using a Micropub client (or in-built in a Reader), using one or
-more syndication targets can help you to create an outbox request. Create a
-syndication target which is not a URL. These won't be added then to the
-webmention queue. Once done, you need to implement two hooks with custom code:
+The Microsub module has a plugin which allows you to save incoming activities
+into a dedicated channel. It will save regular posts, replies, reposts and
+likes. Configure this at /admin/config/services/indieweb/microsub.
+
+If you are using a Micropub client, using one or more syndication targets
+can help you to create an outbox request. Create a syndication target which
+is not a URL. These won't be added then to the webmention queue. Once done,
+you need to implement two hooks with custom code:
 
 ```
 /**
@@ -260,8 +263,8 @@ function hook_indieweb_micropub_node_saved(NodeInterface $node, $values, $payloa
 ### Can I send DM's
 
 You can not at this moment, but you should probably just use e-mail :)
-Although not tested yet, DM's probably will arrive in the inbox when a remote
-user would send one.
+Although not tested yet, DM's probably will arrive in the inbox when a user
+would send one.
 
 ## Sponsors
 
