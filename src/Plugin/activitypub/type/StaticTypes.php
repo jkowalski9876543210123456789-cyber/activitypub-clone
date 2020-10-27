@@ -4,7 +4,6 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use ActivityPhp\Type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
-use Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Site\Settings;

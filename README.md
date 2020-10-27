@@ -195,10 +195,6 @@ You can use the Microsub module (bundled in the IndieWeb module) to follow
 users and then use your favorite reader client to read content and interact via
 Micropub.
 
-The Microsub module has a plugin which allows you to save incoming activities
-into a dedicated channel. It will save regular posts, replies, reposts and
-likes. Configure this at /admin/config/services/indieweb/microsub.
-
 If you are using a Micropub client, using one or more syndication targets
 can help you to create an outbox request. Create a syndication target which
 is not a URL. These won't be added then to the webmention queue. Once done,

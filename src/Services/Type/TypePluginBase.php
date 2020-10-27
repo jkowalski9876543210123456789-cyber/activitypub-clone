@@ -107,6 +107,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   /**
    * {@inheritdoc}
    */
+  public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
+    return [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getActivities() {
     return [];
   }
