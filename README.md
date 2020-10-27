@@ -187,13 +187,17 @@ a comment on the entity which is stored in the inReplyTo property.
 
 You can by creating a new Follow activity where type is "Follow", and the
 object is the id of the user you want to follow. The user will respond with
-an accept request.
+an Accept request.
 
 ### Can I use this together with the IndieWeb module
 
 You can use the Microsub module (bundled in the IndieWeb module) to follow
 users and then use your favorite reader client to read content and interact via
 Micropub.
+
+The Microsub module has a plugin which allows you to save incoming activities
+into a dedicated channel. It will save regular posts, replies, reposts and
+likes. Configure this at /admin/config/services/indieweb/microsub.
 
 If you are using a Micropub client, using one or more syndication targets
 can help you to create an outbox request. Create a syndication target which

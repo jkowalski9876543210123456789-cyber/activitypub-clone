@@ -19,6 +19,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   const PUBLIC_URL = 'https://www.w3.org/ns/activitystreams#Public';
 
   /**
+   * Returns the object plugin manager.
+   *
+   * @return \Drupal\activitypub\Services\Type\TypePluginManager
+   */
+  public function getTypePluginManager();
+
+  /**
    * Gets the activity creation timestamp.
    *
    * @return int

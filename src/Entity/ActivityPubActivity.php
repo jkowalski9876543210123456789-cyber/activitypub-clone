@@ -63,11 +63,9 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   protected $typePluginManager;
 
   /**
-   * Returns the object plugin manager.
-   *
-   * @return \Drupal\activitypub\Services\Type\TypePluginManager
+   * {@inheritdoc}
    */
-  protected function getTypePluginManager() {
+  public function getTypePluginManager() {
     if (!isset($this->typePluginManager)) {
       $this->typePluginManager = \Drupal::service('plugin.manager.activitypub.type');
     }
