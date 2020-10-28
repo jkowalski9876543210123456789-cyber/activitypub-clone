@@ -66,12 +66,47 @@ class ActivityController extends ControllerBase {
         ->save();
       $this->activityPubProcessClient->createQueueItem($activitypub_activity);
 
-      $this->messenger()->addMessage($this->t('Activity @id has been added to the queue', ['@id' => $activitypub_activity->id()]));
+      $this->messenger()->addMessage($this->t('Activity @id has been added to the queue.', ['@id' => $activitypub_activity->id()]));
     }
     else {
-      $this->messenger()->addWarning($this->t('The activity can not be added to the queue'));
+      $this->messenger()->addWarning($this->t('The activity can not be added to the queue.'));
     }
     return new RedirectResponse(Url::fromRoute('activitypub.user.activities', ['user' => $activitypub_activity->getOwnerId()])->toString());
   }
 
+  /**
+   * Undo activity routing callback.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activitypub_activity
+   *
+   * @return \Symfony\Component\HttpFoundation\RedirectResponse
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   * @throws \Drupal\Core\Entity\EntityMalformedException
+   */
+  public function undo(ActivityPubActivityInterface $activitypub_activity) {
+    if ($activitypub_activity->canBeUndone()) {
+
+      $values = [
+        'type' => 'Undo',
+        'collection' => ActivityPubActivityInterface::OUTBOX,
+        'config_id' => 'undo',
+        'actor' => $activitypub_activity->getActor(),
+        'object' => $activitypub_activity->getObject(),
+        'external_id' => $activitypub_activity->toUrl('canonical', ['absolute' => TRUE])->toString(),
+      ];
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $activity = $this->entityTypeManager()->getStorage('activitypub_activity')->create($values);
+      $activity->save();
+      $this->activityPubProcessClient->createQueueItem($activity);
+
+      $this->messenger()->addMessage($this->t('An "Undo" activity has been created for activity @id and added to the queue.', ['@id' => $activitypub_activity->id()]));
+    }
+    else {
+      $this->messenger()->addWarning($this->t('The activity can not be undone.'));
+    }
+    return new RedirectResponse(Url::fromRoute('activitypub.user.activities', ['user' => $activitypub_activity->getOwnerId()])->toString());
+  }
 }

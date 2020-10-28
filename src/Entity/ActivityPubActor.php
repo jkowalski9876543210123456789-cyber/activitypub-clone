@@ -27,7 +27,6 @@ use Drupal\user\EntityOwnerTrait;
  *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActorStorageSchema",
  *   },
  *   base_table = "activitypub_actor",
- *   admin_permission = "access activitypub actor overview",
  *   entity_keys = {
  *     "id" = "id",
  *     "label" = "id",

@@ -129,12 +129,12 @@ class CommentTest extends ActivityPubTestBase {
 
     // This fails on the test bot, most likely due to the subdirectory.
     /** @var \Drupal\comment\CommentStorageInterface $commentStorage */
-    //$commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
+    $commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
     /** @var \Drupal\comment\CommentInterface $comment */
-    //$comment = $commentStorage->load(1);
-    //self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
-    //self::assertTrue($comment->isPublished());
-    //$assert_session->responseContains($payload['object']['content']);
+    $comment = $commentStorage->load(1);
+    self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
+    self::assertTrue($comment->isPublished());
+    $assert_session->responseContains($payload['object']['content']);
   }
 
 }

@@ -21,6 +21,7 @@ Open an issue if you have successfully interacted with another platform!
 - Outbox, Inbox and followers endpoints
 - HttpSignature for authorization
 - Accept follow requests, Undo (follow)
+- Follow (remote) users
 - Send posts via drush or cron
 - Use image styles on avatars and attachments
 - Create comments from Create activities from remote users
@@ -49,14 +50,14 @@ select how to process those outbox activities. Then either run cron,
 configure a crontab for the drush command or manually call it. The
 outbox activities will then be processed.
 5. On admin/config/services/activitypub/activitypub-type you get an overview
-of all ActivityPub Type configuration entities. Three are enabled (and locked)
-when enabling this module, which are the 'Accept', 'Delete' and 'Inbox reply'
-types. A few examples are also installed which have basic configuration but
-are not enabled yet since this depends on your own setup.
+of all ActivityPub Type configuration entities. Five are enabled (and locked)
+when enabling this module, which are the 'Accept', 'Follow', 'Delete', 'Undo'
+and 'Inbox reply' types. A "Note" example is also installed with basic
+configuration but is not enabled yet since this depends on your setup.
 6. Create your own configuration
     - Select 'Type plugin', only dynamic types is currently available
     - Select the content type which you want to map
-    - Select the activity (See '1' and '2' underneath)
+    - Select the activity (See footnotes underneath)
     - Select the object (use Note if you do not want to populate a title)
     - Map properties to the content type fields
 7. When saved, go to the content type you selected. You can now select the
@@ -185,9 +186,20 @@ a comment on the entity which is stored in the inReplyTo property.
 
 ### Can I follow users
 
-You can by creating a new Follow activity where type is "Follow", and the
-object is the id of the user you want to follow. The user will respond with
-an Accept request.
+You can by creating a new Follow activity with following properties:
+
+- type "Follow"
+- collection: "outbox"
+- object: url of the user to follow
+- actor: your actor url
+- config id: follow
+- status: unpublished
+
+After saving, a queue item will be generated if all parameters are ok. If not,
+use the "Add to queue" operation for this activity.
+
+The "Accept" request sent back by the user will set the status of the follow
+activity to 1. To unfollow the user, use the 'Undo' operation on this activity.
 
 ### Can I use this together with the IndieWeb module
 

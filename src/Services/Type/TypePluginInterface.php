@@ -47,14 +47,25 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
   public function getProperties($object);
 
   /**
-   * Act on saving of an activity.
+   * Act on pre save of an activity arriving in the Inbox.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
    *   The activity being saved.
+   * @param $doSave
+   *   Whether to save the activity. Set to FALSE if you don't want the activity
+   *   to be saved.
+   */
+  public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave);
+
+  /**
+   * Act on post save of an activity.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *   The activity which was saved.
    * @param $update
    *   Specifies whether the entity is being updated or created.
    */
-  public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE);
+  public function onActivityPostSave(ActivityPubActivityInterface $activity, $update = TRUE);
 
   /**
    * Provides a configuration form for this type.
@@ -73,7 +84,7 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
    * Build the activity.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
-   * @param \Drupal\Core\Entity\EntityInterface $entity
+   * @param \Drupal\Core\Entity\EntityInterface|null $entity
    *
    * @return array
    */

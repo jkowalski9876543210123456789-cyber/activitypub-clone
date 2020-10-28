@@ -3,3 +3,8 @@ entity.activitypub_type.add_form:
   title: 'Add ActivityPub type'
   appears_on:
     - entity.activitypub_type.collection
+activitypub.activity.add_form:
+  route_name: entity.activitypub_activity.add_form
+  title: 'Add Activity'
+  appears_on:
+    - activitypub.user.activities

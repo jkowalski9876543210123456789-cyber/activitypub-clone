@@ -135,11 +135,19 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity */
     $operations = parent::getDefaultOperations($entity);
 
-    if ($entity->canBeQueued()) {
+    if ($entity->canBeQueued() && $entity->access('queue')) {
       $operations['queue'] = [
         'title' => $this->t('Add to queue'),
         'weight' => 20,
         'url' => $this->ensureDestination($entity->toUrl('queue')),
+      ];
+    }
+
+    if ($entity->canBeUndone() && $entity->access('undo')) {
+      $operations['undo'] = [
+        'title' => $this->t('Undo'),
+        'weight' => 20,
+        'url' => $this->ensureDestination($entity->toUrl('undo')),
       ];
     }
 

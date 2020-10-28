@@ -39,7 +39,7 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     foreach ($conditions as $key => $value) {
       $operator = is_array($value) ? 'IN' : '=';
       if (strpos($key, '!') !== FALSE) {
-        $operator = '!=';
+        $operator = is_array($value) ? 'NOT IN' : '<>';
       }
       $query->condition($key, $value, $operator);
     }

@@ -28,7 +28,6 @@ class OutboxController extends BaseController {
     $metadata = new CacheableMetadata();
 
     try {
-
       $metadata->addCacheContexts(['url.query_args:page']);
       $metadata->addCacheTags(['user:' . $user->id()]);
       $page = $request->get('page');
@@ -69,7 +68,7 @@ class OutboxController extends BaseController {
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox'];
+    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox', '!type' => ['Follow', 'Undo']];
     $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($id);
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
@@ -117,6 +116,7 @@ class OutboxController extends BaseController {
       ->condition('uid', $user->id())
       ->condition('status', 1)
       ->condition('collection', 'outbox')
+      ->condition('type', ['Follow', 'Undo'], 'NOT IN')
       ->sort('id', 'DESC')
       ->execute();
     $activities = $storage->loadMultiple($ids);
@@ -125,6 +125,7 @@ class OutboxController extends BaseController {
     }
 
     $data['orderedItems'] = $items;
+    $data['totalItems'] = count($items);
 
     return $data;
   }

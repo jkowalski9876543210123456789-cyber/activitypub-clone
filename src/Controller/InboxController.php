@@ -85,7 +85,12 @@ class InboxController extends BaseController {
           $object = '';
           if (isset($payload['object'])) {
             if (is_array($payload['object']) && isset($payload['object']['object'])) {
-              $object = $payload['object']['object'];
+              if ($payload['type'] == 'Accept' && isset($payload['object']['actor'])) {
+                $object = $payload['object']['actor'];
+              }
+              else {
+                $object = $payload['object']['object'];
+              }
             }
             elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
               $object = $payload['object']['inReplyTo'];
@@ -109,7 +114,11 @@ class InboxController extends BaseController {
 
           /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
           $activity = $storage->create($values);
-          $activity->save();
+          $doSave = TRUE;
+          $activity->preInboxSave($doSave);
+          if ($doSave) {
+            $activity->save();
+          }
 
           $status = 202;
         }

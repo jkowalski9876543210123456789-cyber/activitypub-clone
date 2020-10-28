@@ -75,7 +75,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * {@inheritdoc}
    */
   public function getActivityPubID(ActivityPubActorInterface $actor) {
-    return $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost() . '/user/' . $actor->getOwnerId() . '/activitypub/' . $actor->getName();
+    return $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost() . $this->requestStack->getCurrentRequest()->getBasePath() . '/user/' . $actor->getOwnerId() . '/activitypub/' . $actor->getName();
   }
 
   /**
@@ -112,7 +112,17 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
         'ttl' => activitypub_cache_ttl(),
         'stream' => activitypub_cache_path()
       ],
+      'logger'   => [
+        'driver' => '\Psr\Log\NullLogger'
+      ],
     ];
+
+    // Override for tests.
+    if ($test_prefix = drupal_valid_test_ua()) {
+      $config['cache'] = ['enabled' => FALSE];
+      $config['http']['agent'] = drupal_generate_test_ua($test_prefix);
+    }
+
     $config['instance']['types'] = 'ignore';
     return new Server($config);
   }

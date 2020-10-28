@@ -99,13 +99,17 @@ class FollowController extends BaseController {
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
 
-    $total = 0;
+    $conditions = ['type' => 'Follow'];
+    $conditions['status'] = 1;
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
-      $conditions = ['type' => 'Follow'];
       $conditions['object'] = $url;
-      $conditions['status'] = 1;
-      $total = $storage->getActivityCount($conditions);
+      $conditions['collection'] = ActivityPubActivityInterface::INBOX;
     }
+    else {
+      $conditions['actor'] = $url;
+      $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
+    }
+    $total = $storage->getActivityCount($conditions);
     return [
       '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollection',
@@ -137,14 +141,20 @@ class FollowController extends BaseController {
     ];
 
     $items = [];
+    $conditions = ['type' => 'Follow', 'status' => 1];
+    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
-      $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
-      $conditions = ['type' => 'Follow', 'object' => $url, 'status' => 1];
-      $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
-      foreach ($activities as $activity) {
-        $items[] = $activity->getActor();
-      }
+      $conditions['object'] = $url;
+      $conditions['collection'] = ActivityPubActivityInterface::INBOX;
+    }
+    else {
+      $conditions['actor'] = $url;
+      $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
+    }
+    $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+    foreach ($activities as $activity) {
+      $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $activity->getActor() : $activity->getObject();
     }
 
     $data['totalItems'] = count($items);

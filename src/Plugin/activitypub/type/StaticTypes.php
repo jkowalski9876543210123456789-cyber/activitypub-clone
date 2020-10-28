@@ -29,52 +29,112 @@ class StaticTypes extends TypePluginBase {
   /**
    * {@inheritdoc}
    */
-  public function onActivitySave(ActivityPubActivityInterface $activity, $update = TRUE) {
+  public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {
 
-    // Delete request for the same actor and object, just remove it.
+    // Delete request for the same actor and object, do not save it.
     if ($activity->getType() == 'Delete' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && $activity->getActor() == $activity->getObject()) {
-      $activity->delete();
+      $doSave = FALSE;
     }
 
-    // Follow request.
-    if ($activity->getType() == 'Follow' && !$update) {
-
-      // Check if the actor already exists, if so, delete the incoming activity.
+    // Check if the actor already exists. If so, do not save the activity,
+    // otherwise, set status to 0.
+    if ($activity->getType() == 'Follow') {
       /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
       $storage = $this->entityTypeManager->getStorage('activitypub_activity');
-      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject(), '!id' => $activity->id()]);
+      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject(), 'collection' => ActivityPubActivityInterface::INBOX]);
       if (!empty($activities)) {
-        $deleteFollow = array_shift($activities);
-        $deleteFollow->delete();
+        $doSave = FALSE;
       }
       else {
-        $values = [
-          'uid' => $activity->getOwnerId(),
-          'collection' => ActivityPubActivityInterface::OUTBOX,
-          'config_id' => 'accept',
-          'type' => 'Accept',
-          'actor' => $activity->getObject(),
-          'object' => $activity->getActor(),
-          'external_id' => $activity->getExternalId(),
-          'status' => 0,
-        ];
+        $activity->set('status', FALSE);
+      }
+    }
 
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
-        $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
-        $outboxActivity->save();
-        $this->activityPubProcessClient->createQueueItem($outboxActivity);
+    // Check undo request.
+    if ($activity->getType() == 'Undo') {
+      $payload = @json_decode($activity->getPayLoad(), TRUE);
+      if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
+        $doSave = FALSE;
+        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
+        if ($activities) {
+          foreach ($activities as $a) {
+            $a->delete();
+          }
+        }
+        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Accept', 'object' => $activity->getActor(), 'actor' => $activity->getObject()]);
+        if ($activities) {
+          foreach ($activities as $a) {
+            $a->delete();
+          }
+        }
+      }
+    }
+
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onActivityPostSave(ActivityPubActivityInterface $activity, $update = TRUE) {
+
+    // Incoming follow request.
+    if ($activity->getType() == 'Follow' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && !$update) {
+
+      $values = [
+        'uid' => $activity->getOwnerId(),
+        'collection' => ActivityPubActivityInterface::OUTBOX,
+        'config_id' => 'accept',
+        'type' => 'Accept',
+        'actor' => $activity->getObject(),
+        'object' => $activity->getActor(),
+        'external_id' => $activity->getExternalId(),
+        'status' => 0,
+      ];
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
+      $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+      $outboxActivity->save();
+      $this->activityPubProcessClient->createQueueItem($outboxActivity);
+    }
+
+    // Outgoing follow request.
+    if ($activity->getType() == 'Follow' && $activity->getCollection() == ActivityPubActivityInterface::OUTBOX && !$update) {
+      $this->activityPubProcessClient->createQueueItem($activity);
+    }
+
+    // Outgoing accept request.
+    if ($activity->getType() == 'Accept' && $activity->getCollection() == ActivityPubActivityInterface::OUTBOX && $update && $activity->isProcessed()) {
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getObject(), 'object' => $activity->getActor(), 'collection' => ActivityPubActivityInterface::INBOX]);
+      if (!empty($activities)) {
+        $followActivity = array_shift($activities);
+        $followActivity->set('status', TRUE);
+        $followActivity->save();
+      }
+    }
+
+    // Incoming accept request.
+    if ($activity->getType() == 'Accept' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && !$update) {
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getObject(), 'object' => $activity->getActor(), 'collection' => ActivityPubActivityInterface::OUTBOX]);
+      if (!empty($activities)) {
+        $followActivity = array_shift($activities);
+        $followActivity->set('status', TRUE);
+        $followActivity->save();
       }
     }
 
     // Undo request.
     if ($activity->getType() == 'Undo' && !$update) {
-
       $payload = @json_decode($activity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
         $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
         if ($activities) {
-          $deleteFollow = array_shift($activities);
-          $deleteFollow->delete();
+          foreach ($activities as $a) {
+            $a->delete();
+          }
         }
       }
     }
@@ -87,7 +147,6 @@ class StaticTypes extends TypePluginBase {
         $this->activityPubProcessClient->createQueueItem($activity);
       }
     }
-
   }
 
   /**
@@ -96,6 +155,19 @@ class StaticTypes extends TypePluginBase {
   public function build(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
     $return = [];
 
+    // Follow type.
+    if ($this->getConfiguration()['activity'] == 'Follow') {
+      $attributes = [
+        'id' => $this->renderEntityUrl($activity),
+        'type' => $this->getConfiguration()['activity'],
+        'actor' => $activity->getActor(),
+        'object' => $activity->getObject(),
+        'to' => [$activity->getObject()],
+      ];
+      $return = $attributes;
+    }
+
+    // Accept type.
     if ($this->getConfiguration()['activity'] == 'Accept') {
       $attributes = [
         'id' => $this->renderEntityUrl($activity),
@@ -112,6 +184,24 @@ class StaticTypes extends TypePluginBase {
       $return = $attributes;
     }
 
+    // Undo type.
+    if ($this->getConfiguration()['activity'] == 'Undo') {
+      $attributes = [
+        'id' => $this->renderEntityUrl($activity),
+        'type' => $this->getConfiguration()['activity'],
+        'actor' => $activity->getActor(),
+        'to' => [$activity->getObject()],
+        'object' => [
+          'type' => 'Follow',
+          'id' => $activity->getExternalId(),
+          'actor' => $activity->getActor(),
+          'object' => $activity->getObject(),
+        ]
+      ];
+      $return = $attributes;
+    }
+
+    // Delete type.
     if ($this->getConfiguration()['activity'] == 'Delete') {
 
       $to = [ActivityPubActivityInterface::PUBLIC_URL];

@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Entity;
 
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
@@ -31,12 +32,13 @@ use Drupal\user\EntityOwnerTrait;
  *       "html" = "Drupal\activitypub\Entity\ActivityPubActivityRouteProvider",
  *     },
  *     "form" = {
+ *       "default" = "Drupal\activitypub\Form\ActivityPubActivityForm",
+ *       "add" = "Drupal\activitypub\Form\ActivityPubActivityForm",
  *       "edit" = "Drupal\activitypub\Form\ActivityPubActivityForm",
  *       "delete" = "Drupal\Core\Entity\ContentEntityDeleteForm"
  *     },
  *   },
  *   base_table = "activitypub_activity",
- *   admin_permission = "access activitypub actor overview",
  *   entity_keys = {
  *     "id" = "id",
  *     "label" = "id",
@@ -45,9 +47,11 @@ use Drupal\user\EntityOwnerTrait;
  *   },
  *   links = {
  *     "canonical" = "/activitypub/{activitypub_activity}",
+ *     "add-form" = "/activitypub/add",
  *     "edit-form" = "/activitypub/{activitypub_activity}/edit",
  *     "delete-form" = "/activitypub/{activitypub_activity}/delete",
  *     "queue" = "/activitypub/{activitypub_activity}/queue",
+ *     "undo" = "/activitypub/{activitypub_activity}/undo"
  *   }
  * )
  */
@@ -233,11 +237,33 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function canBeUndone() {
+    $canBeUndone = FALSE;
+    if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX && $this->getType() == 'Follow' && $this->isPublished()) {
+      $canBeUndone = TRUE;
+    }
+    return $canBeUndone;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preInboxSave(&$doSave) {
+    foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
+      /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+      $object = $this->getTypePluginManager()->createInstance($plugin_id);
+      $object->onActivityInboxPreSave($this,$doSave);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function postSave(EntityStorageInterface $storage, $update = TRUE) {
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
       $object = $this->getTypePluginManager()->createInstance($plugin_id);
-      $object->onActivitySave($this, $update);
+      $object->onActivityPostSave($this, $update);
     }
   }
 

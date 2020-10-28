@@ -20,17 +20,52 @@ class ActivityPubActivityForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    if ($this->entity->isNew()) {
-      $form['#title'] = $this->t('Add activity');
-    }
-    else {
-      $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);
-    }
-
     $form['type'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Type'),
       '#default_value' => $this->entity->getType(),
+    ];
+
+    $form['collection'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Collection'),
+      '#default_value' => $this->entity->getCollection(),
+    ];
+
+    $form['actor'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Actor'),
+      '#default_value' => $this->entity->getActor(),
+    ];
+
+    $form['object'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Object'),
+      '#default_value' => $this->entity->getObject(),
+    ];
+
+    $form['external_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('External ID'),
+      '#default_value' => $this->entity->getExternalId(),
+    ];
+
+    $form['config_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Config ID'),
+      '#default_value' => $this->entity->getConfigID(),
+    ];
+
+    $form['entity_type_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Entity Type ID'),
+      '#default_value' => $this->entity->getTargetEntityTypeId(),
+    ];
+
+    $form['entity_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Entity ID'),
+      '#default_value' => $this->entity->getTargetEntityId(),
     ];
 
     $form['processed'] = [
@@ -49,8 +84,20 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#type' => 'checkbox',
       '#title' => $this->t('Queued'),
       '#default_value' => $this->entity->isQueued(),
-      '#description' => $this->t('This is managed when added or removed from the queue, so only change this when necessary.')
     ];
+
+    if ($this->entity->isNew()) {
+      $form['#title'] = $this->t('Add activity');
+
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_actor');
+      $actor = $storage->loadActorByEntityIdAndType($this->currentUser()->id(), 'person');
+      $form['actor']['#default_value'] = Url::fromRoute('activitypub.user.self', ['user' => $this->currentUser()->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
+
+    }
+    else {
+      $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);
+    }
 
     return $form;
   }

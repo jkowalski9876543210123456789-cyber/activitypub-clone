@@ -125,6 +125,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function buildActivity();
 
   /**
+   * Inbox pre save call.
+   *
+   * @param $doSave
+   */
+  public function preInboxSave(&$doSave);
+
+  /**
    * Do inbox processing.
    */
   public function doInboxProcess();
@@ -135,5 +142,12 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * @return bool
    */
   public function canBeQueued();
+
+  /**
+   * Returns whether the activity can be undone.
+   *
+   * @return bool
+   */
+  public function canBeUndone();
 
 }

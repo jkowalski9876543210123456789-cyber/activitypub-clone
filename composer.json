@@ -17,7 +17,7 @@
     "drupal/core": "^8.8 || ^9",
     "drupal/webfinger": "~1.0",
     "drupal/nodeinfo": "~1.0",
-    "landrok/activitypub": "^0.5.0",
+    "landrok/activitypub": "~0.5",
     "ext-json": "*"
   },
   "extra": {
