@@ -44,10 +44,21 @@ interface ActivityPubKeysInterface {
    * @param $private_key_path
    * @param $host
    * @param $path
+   * @param $digest
    * @param null $date
    *
    * @return string
    */
-  public function createSignature($private_key_path, $host, $path, $date = NULL);
+  public function createSignature($private_key_path, $host, $path, $digest, $date = NULL);
+
+  /**
+   * Create a digest.
+   *
+   * @param $private_key_path
+   * @param $message
+   *
+   * @return string
+   */
+  public function createDigest($private_key_path, $message);
 
 }

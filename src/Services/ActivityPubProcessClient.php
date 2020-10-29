@@ -151,6 +151,10 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
           $this->debug($inboxes);
           $keyId = $activity->getActor();
 
+          // Create digest.
+          $json = json_encode($build);
+          $digest = $this->activityPubKeys->createdigest($actor->getName(), $json);
+
           foreach ($inboxes as $inbox) {
 
             $parsed = parse_url($inbox);
@@ -160,18 +164,21 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
             $this->debug($parsed);
 
             // Create signature.
-            $signature = $this->activityPubKeys->createSignature($actor->getName(), $host, $path, $date);
+            $signature = $this->activityPubKeys->createSignature($actor->getName(), $host, $path, $digest, $date);
 
             $headers = [
               'Content-Type' => 'application/activity+json',
               'host' => $host,
               'date' => $date,
-              'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date",signature="' . base64_encode($signature) . '"',
+              'digest' => $digest,
+              'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '"',
             ];
+
+            $this->debug($headers);
 
             if ($send) {
               try {
-                $response = $this->httpClient->post($inbox, ['json' => $build, 'headers' => $headers]);
+                $response = $this->httpClient->post($inbox, ['body' => $json, 'headers' => $headers]);
                 $this->logger->notice('Outbox response to @inbox for @id: code: @code -  @response', ['@inbox' => $inbox, '@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
               }
               catch (RequestException $e) {

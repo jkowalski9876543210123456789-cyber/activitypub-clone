@@ -53,17 +53,24 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   /**
    * {@inheritdoc}
    */
-  public function createSignature($private_key_path, $host, $path, $date = NULL) {
+  public function createSignature($private_key_path, $host, $path, $digest, $date = NULL) {
     if (!isset($date)) {
       $date = gmdate('D, d M Y H:i:s T', time());
     }
 
     $rsa = new RSA();
     $rsa->loadKey($this->getPrivateKey($private_key_path));
-    $plaintext = "(request-target): post $path\nhost: $host\ndate: $date";
+    $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
     $rsa->setHash("sha256");
     $rsa->setSignatureMode(RSA::SIGNATURE_PKCS1);
     return $rsa->sign($plaintext);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function createDigest($private_key_path, $message) {
+    return 'SHA-256=' . base64_encode(hash('sha256', $message, true));
   }
 
   /**
