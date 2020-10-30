@@ -99,7 +99,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#options' => image_style_options(FALSE),
     ];
 
-    $user_image_fields= ['' => t('None  ')];
+    $user_image_fields = ['' => $this->t('- None -')];
     $fields = $this->entityFieldManager->getFieldStorageDefinitions('user');
     $field_types = $this->fieldTypePluginManager->getDefinitions();
     foreach ($fields as $key => $field) {

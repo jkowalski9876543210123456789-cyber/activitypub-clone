@@ -183,8 +183,16 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function buildActivity() {
 
-    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
-    $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
+    $activityPubType = NULL;
+    if ($this->getConfigID()) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+      $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
+    }
+
+    // No config type found, we can not build anything.
+    if (!$activityPubType) {
+      return [];
+    }
 
     // Add entity.
     $entity = NULL;

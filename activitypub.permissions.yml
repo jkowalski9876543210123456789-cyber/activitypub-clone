@@ -1,9 +1,12 @@
+administer activitypub settings:
+  title: 'Administer ActivityPub settings'
+
 administer activitypub types:
   title: 'Administer ActivityPub types'
 
-administer activitypub settings:
-  title: 'Administer ActivityPub settings'
-  description: ''
-
 allow users to enable activitypub:
   title: 'Allow users to enable ActivityPub for their account'
+
+allow users to view the payload:
+  title: 'Allow users to view the payload'
+  description: 'Add or update the payload of an Activity on the form. If not enabled, the form element will be hidden.'

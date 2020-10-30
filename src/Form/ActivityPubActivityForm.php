@@ -2,8 +2,12 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\ContentEntityType;
+use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 
@@ -24,12 +28,17 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#type' => 'textfield',
       '#title' => $this->t('Type'),
       '#default_value' => $this->entity->getType(),
+      '#description' => $this->t('Add an activity type, e.g. Create, Like, Announce, Follow, Accept, Delete, Undo ..')
     ];
 
     $form['collection'] = [
-      '#type' => 'textfield',
+      '#type' => 'select',
       '#title' => $this->t('Collection'),
       '#default_value' => $this->entity->getCollection(),
+      '#options' => [
+        ActivityPubActivityInterface::INBOX => $this->t('Inbox'),
+        ActivityPubActivityInterface::OUTBOX => $this->t('Outbox'),
+      ],
     ];
 
     $form['actor'] = [
@@ -50,16 +59,36 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->getExternalId(),
     ];
 
+    $config_options = ['' => $this->t('- None -')];
+    foreach ($this->entityTypeManager->getStorage('activitypub_type')->loadMultiple() as $type) {
+      $config_options[$type->id()] = $type->label();
+    }
     $form['config_id'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Config ID'),
+      '#type' => 'select',
+      '#title' => $this->t('ActivityPub Type'),
       '#default_value' => $this->entity->getConfigID(),
+      '#options' => $config_options,
     ];
 
+    $entity_type_type = 'select';
+    $entity_type_description = '';
+    $entity_type_options = ['' => $this->t('- None -')];
+    $entity_type_id = $this->entity->getTargetEntityTypeId();
+    foreach ($this->entityTypeManager->getDefinitions() as $definition) {
+      if ($definition instanceof ContentEntityTypeInterface) {
+        $entity_type_options[$definition->id()] = $definition->getLabel();
+      }
+    }
+    if (!empty($entity_type_id) && !isset($entity_type_options[$entity_type_id])) {
+      $entity_type_type = 'textfield';
+      $entity_type_description = $this->t('Warning: unknown entity type');
+    }
     $form['entity_type_id'] = [
-      '#type' => 'textfield',
+      '#type' => $entity_type_type,
       '#title' => $this->t('Entity Type ID'),
-      '#default_value' => $this->entity->getTargetEntityTypeId(),
+      '#default_value' => $entity_type_id,
+      '#options' => $entity_type_options,
+      '#description' => $entity_type_description,
     ];
 
     $form['entity_id'] = [
@@ -98,6 +127,13 @@ class ActivityPubActivityForm extends ContentEntityForm {
     else {
       $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);
     }
+
+    $form['payload'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Payload'),
+      '#default_value' => $this->entity->getPayLoad(),
+      '#access' => $this->currentUser()->hasPermission('allow users to view the payload'),
+    ];
 
     return $form;
   }
