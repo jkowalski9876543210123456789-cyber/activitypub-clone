@@ -54,11 +54,10 @@ interface ActivityPubKeysInterface {
   /**
    * Create a digest.
    *
-   * @param $private_key_path
    * @param $message
    *
    * @return string
    */
-  public function createDigest($private_key_path, $message);
+  public function createDigest($message);
 
 }

@@ -69,7 +69,7 @@ class ActivityPubKeys implements ActivityPubKeysInterface {
   /**
    * {@inheritdoc}
    */
-  public function createDigest($private_key_path, $message) {
+  public function createDigest($message) {
     return 'SHA-256=' . base64_encode(hash('sha256', $message, true));
   }
 

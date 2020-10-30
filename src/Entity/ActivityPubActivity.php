@@ -221,10 +221,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function canBeQueued() {
     $canBeQueued = FALSE;
-    if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX) {
+    if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX && !$this->isProcessed()) {
       $canBeQueued = TRUE;
     }
-    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX) {
+    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isProcessed()) {
       $json = @json_decode($this->getPayLoad(), TRUE);
       if (isset($json['object']) && !empty($json['object']['inReplyTo'])) {
         $canBeQueued = TRUE;

@@ -153,7 +153,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           // Create digest.
           $json = json_encode($build);
-          $digest = $this->activityPubKeys->createdigest($actor->getName(), $json);
+          $digest = $this->activityPubKeys->createdigest($json);
 
           foreach ($inboxes as $inbox) {
 
