@@ -65,10 +65,10 @@ entity which will process this node in the 'ActivityPub outbox' fieldset.
 
 **Important**
 
-1. The 'Send to' fieldset must have the canonical URL of a user in case the
-owner does not follow you and you are replying to a post. Any post will be
-sent automatically in 'cc' to all your followers too.
-2. Make sure a Reply, Like or Announce URL point to the id of the post You can
+1. The 'Outbox' fieldset has a textarea to enter canonical URLs users in case
+they do not follow you. Any post will be sent automatically in 'cc' to all your
+followers too.
+2. Make sure a Reply, Like or Announce URL point to the id of the post. You can
 get this id from the application/activity+json representation of a post.
 Examples:
     - Mastodon reply/like
@@ -194,6 +194,9 @@ You can by creating a new Follow activity with following properties:
 - actor: your actor url
 - config id: follow
 - status: unpublished
+
+Leave the 'to' textarea empty, the object will be used to send to this users's
+inbox.
 
 After saving, a queue item will be generated if all parameters are ok. If not,
 use the "Add to queue" operation for this activity.

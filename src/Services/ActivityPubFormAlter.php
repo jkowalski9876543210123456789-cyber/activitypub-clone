@@ -82,26 +82,26 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activityPubKeys
+   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
    *   The ActivityPub keys service.
-   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
    * @param \Drupal\Core\Session\AccountInterface $current_user
    *   The current user.
    * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_Client
    *   The ActivityPub process client service.
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger
+   *   The messenger.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activityPubKeys, ActivityPubUtilityInterface $activityPubUtility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activitypub_keys, ActivityPubUtilityInterface $activitypub_utility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
-    $this->activityPubKeys = $activityPubKeys;
-    $this->activityPubUtility = $activityPubUtility;
+    $this->activityPubKeys = $activitypub_keys;
+    $this->activityPubUtility = $activitypub_utility;
     $this->currentUser = $current_user;
     $this->activityPubProcessClient = $activitypub_process_Client;
     $this->messenger = $messenger;
@@ -325,9 +325,10 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#options' => $options,
       ];
 
-      $form['activitypub_wrapper']['activitypub_object'] = [
-        '#type' => 'textfield',
+      $form['activitypub_wrapper']['activitypub_to'] = [
+        '#type' => 'textarea',
         '#title' => $this->t('Send to'),
+        '#description' => $this->t('Add URL\'s of (remote) users line per line. Only add those who do not follow you.'),
       ];
 
       foreach (array_keys($form['actions']) as $action) {
@@ -371,8 +372,8 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'processed' => FALSE,
       ];
 
-      if ($object = $form_state->getValue('activitypub_object')) {
-        $values['object'] = $object;
+      if ($to = $form_state->getValue('activitypub_to')) {
+        $values['to'] = $to;
       }
 
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */

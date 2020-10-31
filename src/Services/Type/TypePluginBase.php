@@ -148,6 +148,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {}
 
   /**
+   * {@inheritdoc}
+   */
+  public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity) {}
+
+  /**
    * Get value for a property.
    *
    * @param $property

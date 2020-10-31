@@ -68,7 +68,7 @@ class OutboxController extends BaseController {
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox', '!type' => ['Follow', 'Undo']];
+    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox', '!type' => ['Follow', 'Undo', 'Delete']];
     $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($id);
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
@@ -116,7 +116,8 @@ class OutboxController extends BaseController {
       ->condition('uid', $user->id())
       ->condition('status', 1)
       ->condition('collection', 'outbox')
-      ->condition('type', ['Follow', 'Undo'], 'NOT IN')
+      // TODO fix this 'IN' when doing paging
+      ->condition('type', ['Follow', 'Undo', 'Delete'], 'NOT IN')
       ->sort('id', 'DESC')
       ->execute();
     $activities = $storage->loadMultiple($ids);

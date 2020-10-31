@@ -6,10 +6,10 @@ use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
+use Drupal\webfinger\Event\WebfingerResponseEvent;
 use Drupal\webfinger\JsonRdLink;
 use Drupal\webfinger\WebfingerEvents;
 use Drupal\webfinger\WebfingerParameters;
-use Drupal\webfinger\Event\WebfingerResponseEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 

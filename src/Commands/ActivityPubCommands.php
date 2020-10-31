@@ -85,42 +85,6 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
-   * Create a delete outbox item.
-   *
-   * @param $uid
-   * @param $entity_id
-   * @param $object
-   * @param int $status
-   * @param string $target_entity_type_id
-   *
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
-   * @throws \Drupal\Core\Entity\EntityStorageException
-   * @command activitypub:delete-activity
-   */
-  public function sendDeleteRequest($uid, $entity_id, $object, $status = 0, $target_entity_type_id = 'node') {
-
-    $actor = \Drupal::entityTypeManager()->getStorage('activitypub_actor')->loadActorByEntityIdAndType($uid, 'person');
-
-    $values = [
-      'status' => (bool) $status,
-      'collection' => 'outbox',
-      'config_id' => 'delete',
-      'uid' => $uid,
-      'actor' => \Drupal::service('activitypub.utility')->getActivityPubID($actor),
-      'entity_type_id' => $target_entity_type_id,
-      'entity_id' => $entity_id,
-      'processed' => FALSE,
-      'object' => $object,
-    ];
-
-    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-    $activity = \Drupal::entityTypeManager()->getStorage('activitypub_activity')->create($values);
-    $activity->save();
-    \Drupal::service('activitypub.process.client')->createQueueItem($activity);
-  }
-
-  /**
    * Fetches and caches remote users for a user.
    *
    * @param $uid

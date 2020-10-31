@@ -185,12 +185,12 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
           'target_entity_type_id' => $target_entity_type_id,
           'field_mapping' => [
             [
-              'field_name' => 'published',
-              'property' => 'created',
+              'field_name' => 'created',
+              'property' => 'published',
             ],
             [
-              'field_name' => 'content',
-              'property' => 'body',
+              'field_name' => 'body',
+              'property' => 'content',
             ],
           ],
         ]
@@ -299,6 +299,65 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     foreach (Cache::getBins() as $service_id => $cache_backend) {
       $cache_backend->deleteAll();
     }
+  }
+
+  /**
+   * Follow a user.
+   *
+   * @param $actor
+   * @param $object
+   * @param int $actor_nr
+   * @param bool $run_queue
+   */
+  protected function followUser($actor, $object, $actor_nr = 1, $run_queue = FALSE) {
+    if ($actor_nr == 2) {
+      $this->drupalLogin($this->authenticatedUserTwo);
+    }
+    else {
+      $this->drupalLogin($this->authenticatedUserOne);
+    }
+    $edit = [
+      'config_id' => 'follow',
+      'actor' => $actor,
+      'object' => $object,
+      'type' => 'Follow',
+      'collection' => 'outbox',
+      'status' => 0,
+    ];
+    $this->drupalPostForm('activitypub/add', $edit, 'Save');
+    $this->drupalLogout();
+
+    if ($run_queue) {
+      $this->runOutboxQueue();
+    }
+  }
+
+  /**
+   * View activities of user 1 and 2.
+   */
+  protected function viewActivityOverview() {
+    $this->drupalLogin($this->authenticatedUserOne);
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
+    $this->drupalLogout();
+    $this->drupalLogin($this->authenticatedUserTwo);
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub');
+    $this->drupalLogout();
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/following', ['query' => ['page' => 0]]);
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/followers', ['query' => ['page' => 0]]);
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/following', ['query' => ['page' => 0]]);
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/followers', ['query' => ['page' => 0]]);
+  }
+
+  /**
+   * Set the outbox handler.
+   */
+  protected function setOutboxHandler() {
+    $this->drupalLogin($this->adminUser);
+    $edit = [
+      'process_outbox_handler' => 'drush',
+    ];
+    $this->drupalPostForm('admin/config/services/activitypub', $edit, 'Save configuration');
+    $this->drupalLogout();;
   }
 
 }

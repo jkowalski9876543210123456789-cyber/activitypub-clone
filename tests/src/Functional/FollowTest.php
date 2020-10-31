@@ -23,12 +23,7 @@ class FollowTest extends ActivityPubTestBase {
     $page = $this->getSession()->getPage();
 
     // Set outbox handler.
-    $this->drupalLogin($this->adminUser);
-    $edit = [
-      'process_outbox_handler' => 'drush',
-    ];
-    $this->drupalPostForm('admin/config/services/activitypub', $edit, 'Save configuration');
-    $this->drupalLogout();;
+    $this->setOutboxHandler();
 
     // Setup ActivityPub actors.
     $this->enableActivityPub($assert_session, TRUE);
@@ -191,17 +186,7 @@ class FollowTest extends ActivityPubTestBase {
     self::assertEquals(0, $count);
 
     // Test follow started from internal.
-    $this->drupalLogin($this->authenticatedUserTwo);
-    $edit = [
-      'config_id' => 'follow',
-      'actor' => $object_href,
-      'object' => $actor_href,
-      'type' => 'Follow',
-      'collection' => 'outbox',
-      'status' => 0,
-    ];
-    $this->drupalPostForm('activitypub/add', $edit, 'Save');
-    $this->drupalLogout();
+    $this->followUser($object_href, $actor_href, 2);
 
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
@@ -245,12 +230,7 @@ class FollowTest extends ActivityPubTestBase {
     // Account 2 check
     $this->assertFollowersAndFollowing($this->authenticatedUserTwo->id(), $this->accountNameTwo, 1, 1, $actor_href, $actor_href, $assert_session, $page);
 
-    /*$this->drupalLogin($this->authenticatedUserTwo);
-    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub');
-    $this->drupalLogout();
-    $this->drupalLogin($this->authenticatedUserOne);
-    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
-    $this->drupalLogout();*/
+    //$this->viewActivityOverview();
 
     // Undo follow.
     $this->drupalLogin($this->authenticatedUserTwo);
@@ -271,12 +251,7 @@ class FollowTest extends ActivityPubTestBase {
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
 
-    /*$this->drupalLogin($this->authenticatedUserTwo);
-    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub');
-    $this->drupalLogout();
-    $this->drupalLogin($this->authenticatedUserOne);
-    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
-    $this->drupalLogout();*/
+    //$this->viewActivityOverview();
 
     $storage->resetCache();
     $activity = $storage->load(6);

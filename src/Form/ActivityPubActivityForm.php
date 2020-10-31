@@ -5,8 +5,6 @@ namespace Drupal\activitypub\Form;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityForm;
-use Drupal\Core\Entity\ContentEntityInterface;
-use Drupal\Core\Entity\ContentEntityType;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -128,10 +126,18 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);
     }
 
+    $form['to'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('To'),
+      '#default_value' => $this->entity->getToRaw(),
+      '#description' => $this->t('Add URL\'s of (remote) users line per line. Only add those who do not follow you.'),
+    ];
+
     $form['payload'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Payload'),
       '#default_value' => $this->entity->getPayLoad(),
+      '#description' => $this->t('Data which was sent with the request'),
       '#access' => $this->currentUser()->hasPermission('allow users to view the payload'),
     ];
 

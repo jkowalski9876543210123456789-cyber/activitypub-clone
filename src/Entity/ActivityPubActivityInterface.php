@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
@@ -118,6 +119,20 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getPayLoad();
 
   /**
+   * Get array of URL's for the to property.
+   *
+   * @return array
+   */
+  public function getTo();
+
+  /**
+   * Get the raw to value.
+   *
+   * @return string
+   */
+  public function getToRaw();
+
+  /**
    * Build the activity.
    *
    * @return array
@@ -130,6 +145,15 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * @param $doSave
    */
   public function preInboxSave(&$doSave);
+
+  /**
+   * Act on entity delete.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity that is being deleted. It is a content entity, apart from the
+   *   user or activitypub actor.
+   */
+  public function onEntityDelete(EntityInterface $entity);
 
   /**
    * Do inbox processing.

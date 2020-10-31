@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Services;
 
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\user\UserInterface;
 
 interface ActivityPubUtilityInterface {
@@ -51,17 +52,12 @@ interface ActivityPubUtilityInterface {
   public function alterNodeInfo(array &$data);
 
   /**
-   * Act on user delete.
+   * Act on entity delete.
    *
-   * @param \Drupal\user\UserInterface $account
-   */
-  public function onUserDelete(UserInterface $account);
-
-  /**
-   * Act on actor delete.
+   * @param \Drupal\Core\Entity\EntityInterface $entity
    *
-   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
+   * @return mixed
    */
-  public function onActorDelete(ActivityPubActorInterface $actor);
+  public function onEntityDelete(EntityInterface $entity);
 
 }

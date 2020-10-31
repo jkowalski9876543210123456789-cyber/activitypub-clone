@@ -42,10 +42,19 @@ function activitypub_requirements($phase) {
 }
 
 /**
- * Installs the summary field for actor.
+ * Installs the "Summary" field for actor.
  */
 function activitypub_update_8001() {
   $field =  BaseFieldDefinition::create('string_long')->setLabel('Summary');
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_manager->installFieldStorageDefinition('summary', 'activitypub_actor', 'activitypub', $field);
+}
+
+/**
+ * Installs the "To" field for activity.
+ */
+function activitypub_update_8002() {
+  $field =  BaseFieldDefinition::create('string_long')->setLabel('To');
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('to', 'activitypub_activity', 'activitypub', $field);
 }

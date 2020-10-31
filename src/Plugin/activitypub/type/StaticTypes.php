@@ -31,9 +31,18 @@ class StaticTypes extends TypePluginBase {
    */
   public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {
 
-    // Delete request for the same actor and object, do not save it.
-    if ($activity->getType() == 'Delete' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && $activity->getActor() == $activity->getObject()) {
+    // Delete request. If actor and object are not the same, try to find an
+    // activity with the id.
+    if ($activity->getType() == 'Delete' && $activity->getCollection() == ActivityPubActivityInterface::INBOX) {
       $doSave = FALSE;
+
+      if ($activity->getActor() != $activity->getObject()) {
+        /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+        $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+        foreach ($storage->getActivities(['object' => $activity->getObject(), '!type' => 'Delete']) as $a) {
+          $a->delete();
+        }
+      }
     }
 
     // Check if the actor already exists. If so, do not save the activity,
@@ -55,17 +64,13 @@ class StaticTypes extends TypePluginBase {
       $payload = @json_decode($activity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
         $doSave = FALSE;
-        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
-        if ($activities) {
-          foreach ($activities as $a) {
-            $a->delete();
-          }
+        /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+        $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+        foreach ($storage->getActivities(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]) as $a) {
+          $a->delete();
         }
-        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Accept', 'object' => $activity->getActor(), 'actor' => $activity->getObject()]);
-        if ($activities) {
-          foreach ($activities as $a) {
-            $a->delete();
-          }
+        foreach ($storage->getActivities(['type' => 'Accept', 'object' => $activity->getActor(), 'actor' => $activity->getObject()]) as $a) {
+          $a->delete();
         }
       }
     }
@@ -130,11 +135,8 @@ class StaticTypes extends TypePluginBase {
     if ($activity->getType() == 'Undo' && !$update) {
       $payload = @json_decode($activity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
-        $activities = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]);
-        if ($activities) {
-          foreach ($activities as $a) {
-            $a->delete();
-          }
+        foreach ($this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]) as $a) {
+          $a->delete();
         }
       }
     }
@@ -204,24 +206,15 @@ class StaticTypes extends TypePluginBase {
     // Delete type.
     if ($this->getConfiguration()['activity'] == 'Delete') {
 
-      $to = [ActivityPubActivityInterface::PUBLIC_URL];
-      if (!empty($activity->getObject())) {
-        $to[] = $activity->getObject();
-      }
-
+      $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
       $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
-
       $attributes['to'] = $to;
       $attributes['cc'] = $cc;
 
-      if (isset($entity)) {
-        $id = $this->renderEntityUrl($entity);
-      }
-      else {
-        $id = $this->renderEntityUrl($activity);
-      }
+      $id = $this->renderEntityUrl($activity);
+      $object_id = $activity->getObject();
 
       $attributes = [
         'type' => $this->getConfiguration()['activity'],
@@ -229,10 +222,9 @@ class StaticTypes extends TypePluginBase {
         'to' => $to,
         'cc' => $cc,
         'id' => $id,
-        'object' => ['id' => $id],
+        'object' => ['id' => $object_id],
       ];
-      $type = Type::create($attributes);
-      $return = $type->toArray();
+      $return = $attributes;
     }
 
     return $return;
@@ -250,6 +242,29 @@ class StaticTypes extends TypePluginBase {
         $this->handleCommentCreation($activity);
       }
     }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity) {
+
+    $values = [
+      'uid' => $activity->getOwnerId(),
+      'collection' => ActivityPubActivityInterface::OUTBOX,
+      'config_id' => 'delete',
+      'type' => 'Delete',
+      'actor' => $activity->getActor(),
+      'object' => $this->renderEntityUrl($entity),
+      'external_id' => $this->renderEntityUrl($activity),
+      'status' => 0,
+      'to' => $activity->getTo(),
+    ];
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
+    $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+    $outboxActivity->save();
+    $this->activityPubProcessClient->createQueueItem($outboxActivity);
   }
 
   /**

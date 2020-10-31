@@ -3,8 +3,11 @@
 namespace Drupal\activitypub\Services;
 
 use ActivityPhp\Server;
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -47,21 +50,34 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $configFactory;
 
   /**
+   * The ActivityPub keys service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
+   */
+  protected $activityPubKeys;
+
+  /**
    * ActivityPubUtility constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
+   *   The request stack.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory.
+   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
+   *   The ActivityPub utility service.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, ActivityPubKeysInterface $activitypub_keys) {
     $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->requestStack = $request_stack;
     $this->configFactory = $config_factory;
+    $this->activityPubKeys = $activitypub_keys;
   }
 
   /**
@@ -139,17 +155,34 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * {@inheritdoc}
    */
-  public function onUserDelete(UserInterface $account) {
-    $actors = $this->actorStorage->loadByProperties(['uid' => $account->id()]);
-    $this->actorStorage->delete($actors);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function onActorDelete(ActivityPubActorInterface $actor) {
-    $activities = $this->activityStorage->loadByProperties(['uid' => $actor->getOwnerId()]);
-    $this->activityStorage->delete($activities);
+  public function onEntityDelete(EntityInterface $entity) {
+    if ($entity instanceof ContentEntityInterface && !($entity instanceof ActivityPubActivityInterface)) {
+      if ($entity instanceof UserInterface) {
+        $actors = $this->actorStorage->loadByProperties(['uid' => $entity->id()]);
+        $this->actorStorage->delete($actors);
+      }
+      elseif ($entity instanceof ActivityPubActorInterface) {
+        $this->activityPubKeys->deleteKeys($entity->getName());
+        $activities = $this->activityStorage->loadByProperties(['uid' => $entity->getOwnerId()]);
+        $this->activityStorage->delete($activities);
+      }
+      elseif (method_exists($entity, 'getOwnerId')) {
+        // Find a single activity for this entity.
+        $conditions = [
+          'uid' => $entity->getOwnerId() ,
+          'entity_id' => $entity->id(),
+          'entity_type_id' => $entity->getEntityTypeId(),
+          'collection' => ActivityPubActivityInterface::OUTBOX
+        ];
+        $activities = $this->activityStorage->loadByProperties($conditions);
+        if (count($activities) == 1) {
+          /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+          $activity = array_shift($activities);
+          $activity->onEntityDelete($entity);
+          $activity->delete();
+        }
+      }
+    }
   }
 
 }

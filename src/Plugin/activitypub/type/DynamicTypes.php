@@ -139,13 +139,10 @@ class DynamicTypes extends TypePluginBase {
       }
     }
 
-    $to = [ActivityPubActivityInterface::PUBLIC_URL];
+    $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
     $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
-    if (!empty($activity->getObject())) {
-      $to[] = $activity->getObject();
-    }
     $object['to'] = $to;
     $object['cc'] = $cc;
 

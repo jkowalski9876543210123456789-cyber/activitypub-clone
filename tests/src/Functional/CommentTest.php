@@ -68,7 +68,6 @@ class CommentTest extends ActivityPubTestBase {
     $this->enableActivityPub($assert_session, TRUE);
     $this->drupalLogout();
     $this->drupalLogin($this->adminUser);
-
     $edit = [
       'process_inbox_handler' => 'drush',
       'comment_create_enable' => TRUE,

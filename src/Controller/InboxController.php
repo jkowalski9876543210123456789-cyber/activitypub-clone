@@ -75,9 +75,9 @@ class InboxController extends BaseController {
     if ($request->getMethod() == 'POST' && !empty($payload)) {
       try {
 
-        // We currently don't verify the signature if it's available since we only
-        // accept types which are useful for the user at the moment. The plugins
-        // handle them when necessary.
+        // We currently don't verify the signature if it's available since we
+        // only accept types which are useful for the user at the moment. The
+        // plugins handle them when necessary.
 
         // Save when the actor is not blocked.
         if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $payload['actor'])) {
@@ -94,6 +94,9 @@ class InboxController extends BaseController {
             }
             elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
               $object = $payload['object']['inReplyTo'];
+            }
+            elseif (is_array($payload['object']) && isset($payload['object']['id'])) {
+              $object = $payload['object']['id'];
             }
             elseif (is_string($payload['object'])) {
               $object = $payload['object'];

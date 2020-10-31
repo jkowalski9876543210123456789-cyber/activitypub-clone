@@ -4,7 +4,6 @@ namespace Drupal\activitypub\Services;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Url;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;

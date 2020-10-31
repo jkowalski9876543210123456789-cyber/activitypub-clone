@@ -2,8 +2,8 @@
 
 namespace Drupal\activitypub\Entity;
 
-use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -181,6 +181,27 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getToRaw() {
+    return $this->get('to')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getTo() {
+    $to = [];
+    foreach (explode("\n", $this->getToRaw()) as $t) {
+      $t = trim($t);
+      if (!empty($t)) {
+        $to[] = $t;
+      }
+    }
+    return $to;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function buildActivity() {
 
     $activityPubType = NULL;
@@ -267,6 +288,17 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function onEntityDelete(EntityInterface $entity) {
+    foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
+      /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+      $object = $this->getTypePluginManager()->createInstance($plugin_id);
+      $object->onEntityDelete($this, $entity);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function postSave(EntityStorageInterface $storage, $update = TRUE) {
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
@@ -332,6 +364,9 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['payload'] = BaseFieldDefinition::create('string_long')
       ->setLabel('Payload');
+
+    $fields['to'] = BaseFieldDefinition::create('string_long')
+      ->setLabel('To');
 
     return $fields;
   }

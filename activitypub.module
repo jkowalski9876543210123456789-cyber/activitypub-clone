@@ -5,31 +5,20 @@
  * ActivityPub module file.
  */
 
-use Drupal\activitypub\Entity\ActivityPubActorInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
-use Drupal\user\UserInterface;
 
 define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
 define('ACTIVITYPUB_INBOX_QUEUE', 'activitypub_inbox');
 
 /**
- * Implements hook_user_delete().
+ * Implements hook_entity_delete().
  *
- * @param \Drupal\user\UserInterface $account
+ * @param \Drupal\Core\Entity\EntityInterface $entity
  */
-function activitypub_user_delete(UserInterface $account) {
-  \Drupal::service('activitypub.utility')->onUserDelete($account);
-}
-
-/**
- * Implements hook_activitypub_actor_delete().
- *
- * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
- */
-function activitypub_activitypub_actor_delete(ActivityPubActorInterface $actor) {
-  \Drupal::service('activitypub.keys')->deleteKeys($actor->getName());
-  \Drupal::service('activitypub.utility')->onActorDelete($actor);
+function activitypub_entity_delete(EntityInterface $entity) {
+  \Drupal::service('activitypub.utility')->onEntityDelete($entity);
 }
 
 /**

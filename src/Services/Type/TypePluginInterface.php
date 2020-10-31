@@ -68,6 +68,18 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
   public function onActivityPostSave(ActivityPubActivityInterface $activity, $update = TRUE);
 
   /**
+   * Act when a content entity is deleted, apart from user or Activitypub actor.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *   The activity that references the entity.
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity that is being deleted.
+   *
+   * @return mixed
+   */
+  public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity);
+
+  /**
    * Provides a configuration form for this type.
    *
    * @param array $form
