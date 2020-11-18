@@ -22,7 +22,8 @@ Open an issue if you have successfully interacted with another platform!
 - HttpSignature for authorization
 - Accept follow requests, Undo (follow)
 - Follow (remote) users
-- Send posts via drush or cron
+- Delete requests when entities are deleted
+- Send outbox requests via drush or cron
 - Use image styles on avatars and attachments
 - Create comments from Create activities from remote users
 - Map Activity types and properties to content types and comments and create
@@ -203,6 +204,15 @@ use the "Add to queue" operation for this activity.
 
 The "Accept" request sent back by the user will set the status of the follow
 activity to 1. To unfollow the user, use the 'Undo' operation on this activity.
+
+To stop following this user, you can use the "Undo" action on the Follow
+activity.
+
+### What happens if a local post is deleted?
+
+When you delete a post (node, comment) which has been sent to (remote) users, a
+"Delete" activity will be created in the outbox collection to notify the other
+platforms to remove this post.
 
 ### Can I use this together with the IndieWeb module
 
