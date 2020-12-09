@@ -32,3 +32,6 @@ services:
   logger.channel.activitypub:
     parent: logger.channel_base
     arguments: ['activitypub']
+  activitypub.reader:
+    class: Drupal\activitypub\Services\Reader
+    arguments: ['@entity_type.manager', '@current_user']

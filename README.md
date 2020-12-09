@@ -28,6 +28,7 @@ Open an issue if you have successfully interacted with another platform!
 - Create comments from Create activities from remote users
 - Map Activity types and properties to content types and comments and create
   posts to send out to the Fediverse.
+- Integration with the Personal reader project: https://www.drupal.org/project/reader
 
 ## Installation and configuration.
 

@@ -127,3 +127,23 @@ function activitypub_cache_ttl() {
 function activitypub_default_avatar_path() {
   return Settings::get('activitypub_default_avatar_path', 'assets/avatar.png');
 }
+
+/**
+ * Implements hook_reader_channels().
+ *
+ * @return array[]
+ */
+function activitypub_reader_channels() {
+  return \Drupal::service('activitypub.reader')->getChannels();
+}
+
+/**
+ * Implements hook_reader_timeline().
+ *
+ * @param $id
+ *
+ * @return array[]
+ */
+function activitypub_reader_timeline($id, $search = NULL) {
+  return \Drupal::service('activitypub.reader')->getTimeline($id);
+}
