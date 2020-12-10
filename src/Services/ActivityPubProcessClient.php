@@ -142,8 +142,14 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
         // Get inboxes.
         foreach ($targets as $target) {
-          $inbox = (string) $server->actor($target)->get('inbox');
-          $inboxes[$inbox] = $inbox;
+          $target_actor = $server->actor($target);
+          if ($target_actor) {
+            $inbox = (string) $target_actor->get('inbox');
+            if (($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
+              $inbox = $endpoints['sharedInbox'];
+            }
+            $inboxes[$inbox] = $inbox;
+          }
         }
 
         if (!empty($inboxes)) {
