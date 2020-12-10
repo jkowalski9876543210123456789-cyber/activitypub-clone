@@ -103,6 +103,12 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
         $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
 
+        // Check the queue value.
+        if (!$activity->isQueued()) {
+          $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
+          continue;
+        }
+
         $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
 
         // Build activity.
@@ -239,6 +245,13 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
       try {
         /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
         $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+
+        // Check the queue value.
+        if (!$activity->isQueued()) {
+          $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
+          continue;
+        }
+
         $activity->doInboxProcess();
         $activity->set('processed', TRUE);
         $activity->set('queued', FALSE);
