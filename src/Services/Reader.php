@@ -271,7 +271,10 @@ class Reader extends ReaderBase {
           foreach ($payload['object']['attachment'] as $attachment) {
             if (isset($attachment['mediaType'])) {
               switch ($attachment['mediaType']) {
+                case 'image/jpg':
+                case 'image/png':
                 case 'image/jpeg':
+                case 'image/gif':
                   if (isset($item['photo'])) {
                     $item['photo'] = [];
                   }
