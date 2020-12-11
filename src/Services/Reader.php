@@ -254,7 +254,6 @@ class Reader extends ReaderBase {
       $item['repost-of'] = [$activity->getObject()];
     }
     elseif ($activity->getType() == 'Create') {
-
       if (is_array($payload['object'])) {
         if (!empty($payload['object']['inReplyTo'])) {
           $item['in-reply-to'] = [$payload['object']['inReplyTo']];
@@ -267,6 +266,22 @@ class Reader extends ReaderBase {
         if (!empty($payload['object']['content'])) {
           $item['content'] = (object) ['html' => $payload['object']['content']];
         }
+
+        if (!empty($payload['object']['attachment'])) {
+          foreach ($payload['object']['attachment'] as $attachment) {
+            if (isset($attachment['mediaType'])) {
+              switch ($attachment['mediaType']) {
+                case 'image/jpeg':
+                  if (isset($item['photo'])) {
+                    $item['photo'] = [];
+                  }
+                  $item['photo'][] = $attachment['url'];
+                  break;
+              }
+            }
+          }
+        }
+
       }
       else {
         if (!empty($payload['name'])) {
