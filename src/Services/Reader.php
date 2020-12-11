@@ -64,6 +64,13 @@ class Reader extends ReaderBase {
   protected $activityPubUtility;
 
   /**
+   * The ActivityPub Media cache service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubMediaCacheInterface
+   */
+  protected $activityPubMediaCache;
+
+  /**
    * ActivityPubFormAlter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -78,11 +85,13 @@ class Reader extends ReaderBase {
    *   The date formatter.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
+   * @param \Drupal\activitypub\Services\ActivityPubMediaCacheInterface $activitypub_media_cache
+   *   The ActivityPub media cache service.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility, ActivityPubMediaCacheInterface $activitypub_media_cache) {
     $this->entityTypeManager = $entity_type_manager;
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->currentUser = $current_user;
@@ -90,6 +99,7 @@ class Reader extends ReaderBase {
     $this->pagerManager = $pager_manager;
     $this->dateFormatter = $date_formatter;
     $this->activityPubUtility = $activitypub_utility;
+    $this->activityPubMediaCache = $activitypub_media_cache;
   }
 
   /**
@@ -278,7 +288,7 @@ class Reader extends ReaderBase {
                   if (isset($item['photo'])) {
                     $item['photo'] = [];
                   }
-                  $item['photo'][] = $attachment['url'];
+                  $item['photo'][] = $this->activityPubMediaCache->applyImageCache($attachment['url'], 'cache_attachment');
                   break;
               }
             }
@@ -306,7 +316,7 @@ class Reader extends ReaderBase {
       $name = $target_actor->get('name');
       $icon = $target_actor->get('icon');
       if (!empty($icon)) {
-        $photo = $icon->get('url');
+        $photo = $this->activityPubMediaCache->applyImageCache($icon->get('url'));
       }
     }
 

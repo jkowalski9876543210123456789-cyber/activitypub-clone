@@ -5,3 +5,6 @@ process_outbox_handler: ''
 process_inbox_handler: ''
 comment_create_enable: false
 comment_create_status: true
+cache_images: false
+cache_avatar_style: ''
+cache_attachment_style: ''

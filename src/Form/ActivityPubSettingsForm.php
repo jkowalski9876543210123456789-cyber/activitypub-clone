@@ -124,6 +124,42 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#options' => image_style_options(TRUE),
     ];
 
+    $form['media']['cache_images'] = [
+      '#title' => $this->t('Cache images'),
+      '#type' => 'checkbox',
+      '#default_value' => $config->get('cache_images'),
+      '#description' => $this->t('Cache avatars and photos in the Inbox locally using the imagecache external module.<br />Used by the Personal reader.'),
+      '#disabled' => !$this->moduleHandler->moduleExists('imagecache_external'),
+    ];
+
+    $form['media']['cache_avatar_style'] = [
+      '#title' => $this->t('Cache avatar style'),
+      '#description' => $this->t('This image style will be used for the avatars in the inbox.'),
+      '#default_value' => $config->get('cache_avatar_style'),
+      '#type' => 'select',
+      '#options' => image_style_options(TRUE),
+      '#disabled' => !$this->moduleHandler->moduleExists('imagecache_external'),
+      '#states' => array(
+        'visible' => array(
+          ':input[name="cache_images"]' => array('checked' => TRUE),
+        ),
+      ),
+    ];
+
+    $form['media']['cache_attachment_style'] = [
+      '#title' => $this->t('Cache content image style'),
+      '#description' => $this->t('This image style will be used for the image attachments on content in the inbox.'),
+      '#default_value' => $config->get('cache_attachment_style'),
+      '#type' => 'select',
+      '#options' => image_style_options(TRUE),
+      '#disabled' => !$this->moduleHandler->moduleExists('imagecache_external'),
+      '#states' => array(
+        'visible' => array(
+          ':input[name="cache_images"]' => array('checked' => TRUE),
+        ),
+      ),
+    ];
+
     $form['outbox'] = [
       '#type' => 'fieldset',
       '#title' => $this->t('Outbox'),
@@ -194,6 +230,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
       ->set('attachment_content_style', $form_state->getValue('attachment_content_style'))
+      ->set('cache_images', $form_state->getValue('cache_images'))
+      ->set('cache_avatar_style', $form_state->getValue('cache_avatar_style'))
+      ->set('cache_attachment_style', $form_state->getValue('cache_attachment_style'))
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable', FALSE))

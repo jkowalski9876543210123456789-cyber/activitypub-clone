@@ -26,6 +26,7 @@ Open an issue if you have successfully interacted with another platform!
 - Send outbox requests via drush or cron
 - Use image styles on avatars and attachments
 - Create comments from Create activities from remote users
+- Caching of image files with the Imagecache external module
 - Map Activity types and properties to content types and comments and create
   posts to send out to the Fediverse.
 - Integration with the Personal reader project: https://www.drupal.org/project/reader

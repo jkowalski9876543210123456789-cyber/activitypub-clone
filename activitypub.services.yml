@@ -11,6 +11,9 @@ services:
   activitypub.keys:
     class: Drupal\activitypub\Services\ActivityPubKeys
     arguments: ['@file_system', '@logger.channel.activitypub']
+  activitypub.media_cache:
+    class: Drupal\activitypub\Services\ActivityPubMediaCache
+    arguments: ['@config.factory', '@module_handler']
   activitypub.utility:
     class: Drupal\activitypub\Services\ActivityPubUtility
     arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@activitypub.keys']
@@ -34,4 +37,4 @@ services:
     arguments: ['activitypub']
   activitypub.reader:
     class: Drupal\activitypub\Services\Reader
-    arguments: ['@entity_type.manager', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility']
+    arguments: ['@entity_type.manager', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility', '@activitypub.media_cache']

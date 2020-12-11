@@ -90,3 +90,12 @@ activitypub.settings:
     comment_create_status:
       type: boolean
       label: 'Default status of the comment'
+    cache_images:
+      type: boolean
+      label: 'Cache images locally'
+    cache_avatar_style:
+      type: string
+      label: 'Cache Avatar style'
+    cache_attachment_style:
+      type: string
+      label: 'Cache attachment image style'
