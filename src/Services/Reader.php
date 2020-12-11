@@ -201,7 +201,7 @@ class Reader extends ReaderBase {
       ->condition('uid', $this->currentUser->id())
       ->condition('status', 1)
       ->condition('collection', 'inbox')
-      ->condition('type', ['Create', 'Like', 'Announce'], 'IN')
+      ->condition('type', $this->activityPubUtility->getTimelineTypes(), 'IN')
       ->pager(20)
       ->sort('id', 'DESC')
       ->execute();

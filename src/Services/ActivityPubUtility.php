@@ -192,4 +192,11 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     return ['Follow', 'Undo', 'Delete'];
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getTimelineTypes() {
+    return ['Create', 'Like', 'Announce'];
+  }
+
 }

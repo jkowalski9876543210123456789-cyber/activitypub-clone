@@ -67,4 +67,11 @@ interface ActivityPubUtilityInterface {
    */
   public function getOutboxIgnoreTypes();
 
+  /**
+   * Returns a collection of types to include for timelines.
+   *
+   * @return array
+   */
+  public function getTimelineTypes();
+
 }
