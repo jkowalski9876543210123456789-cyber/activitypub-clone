@@ -202,6 +202,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function isRead() {
+    return (bool) $this->get('is_read')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function buildActivity() {
 
     $activityPubType = NULL;
@@ -366,7 +373,11 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       ->setLabel('Payload');
 
     $fields['to'] = BaseFieldDefinition::create('string_long')
-      ->setLabel('To');
+      ->setLabel(t('To'));
+
+    $fields['is_read'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Read'))
+      ->setDefaultValue(0);
 
     return $fields;
   }

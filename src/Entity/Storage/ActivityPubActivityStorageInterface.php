@@ -27,4 +27,12 @@ interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterf
    */
   public function getActivityCount($conditions = []);
 
+  /**
+   * Chang read status in inbox.
+   *
+   * @param $status
+   *   The status to update to.
+   */
+  public function changeReadStatus($status);
+
 }

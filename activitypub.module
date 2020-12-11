@@ -147,3 +147,17 @@ function activitypub_reader_channels() {
 function activitypub_reader_timeline($id, $search = NULL) {
   return \Drupal::service('activitypub.reader')->getTimeline($id);
 }
+
+/**
+ * Implements hook_reader_actions().
+ */
+function activitypub_reader_actions($id) {
+  return \Drupal::service('activitypub.reader')->getTimelineActions($id);
+}
+
+/**
+ * Implements hook_reader_do_action().
+ */
+function activitypub_reader_do_action($action, $id) {
+  return \Drupal::service('activitypub.reader')->doTimelineAction($action, $id);
+}

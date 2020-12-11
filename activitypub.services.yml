@@ -34,4 +34,4 @@ services:
     arguments: ['activitypub']
   activitypub.reader:
     class: Drupal\activitypub\Services\Reader
-    arguments: ['@entity_type.manager', '@current_user']
+    arguments: ['@entity_type.manager', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility']

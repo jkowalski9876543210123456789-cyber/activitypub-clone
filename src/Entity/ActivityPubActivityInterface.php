@@ -126,6 +126,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getTo();
 
   /**
+   * Returns whether the item was read or not.
+   *
+   * @return bool
+   */
+  public function isRead();
+
+  /**
    * Get the raw to value.
    *
    * @return string

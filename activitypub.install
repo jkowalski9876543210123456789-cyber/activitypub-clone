@@ -58,3 +58,19 @@ function activitypub_update_8002() {
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_manager->installFieldStorageDefinition('to', 'activitypub_activity', 'activitypub', $field);
 }
+
+/**
+ * Installs the "Read" field for activity.
+ */
+function activitypub_update_8003() {
+  $field =  BaseFieldDefinition::create('integer')->setLabel('Read');
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('is_read', 'activitypub_activity', 'activitypub', $field);
+}
+
+/**
+ * Updates is read to 0.
+ */
+function activitypub_update_8004() {
+  \Drupal::database()->update('activitypub_activity')->fields(['is_read' => 0])->execute();
+}
