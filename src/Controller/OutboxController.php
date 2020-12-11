@@ -62,13 +62,14 @@ class OutboxController extends BaseController {
    * @param \Drupal\Core\Cache\CacheableMetadata $metadata
    *
    * @return array
+   *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox', '!type' => ['Follow', 'Undo', 'Delete']];
+    $conditions = ['uid' => $user->id(), 'status' => 1, 'collection' => 'outbox', '!type' => $this->activityPubUtility->getOutboxIgnoreTypes()];
     $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($id);
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
@@ -97,16 +98,16 @@ class OutboxController extends BaseController {
    */
   protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page, CacheableMetadata $metadata) {
 
-    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $partOf = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $metadata->addCacheableDependency($partOf);
+    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(TRUE);
     $metadata->addCacheableDependency($id);
-    $page = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
-    $metadata->addCacheableDependency($page);
 
     $data = [
       '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollectionPage',
-      'partOf' => $id->getGeneratedUrl(),
-      'id' => $page->getGeneratedUrl(),
+      'partOf' => $partOf->getGeneratedUrl(),
+      'id' => $id->getGeneratedUrl(),
     ];
 
     $items = [];
@@ -116,8 +117,8 @@ class OutboxController extends BaseController {
       ->condition('uid', $user->id())
       ->condition('status', 1)
       ->condition('collection', 'outbox')
-      // TODO fix this 'IN' when doing paging
-      ->condition('type', ['Follow', 'Undo', 'Delete'], 'NOT IN')
+      ->pager(20)
+      ->condition('type', $this->activityPubUtility->getOutboxIgnoreTypes(), 'NOT IN')
       ->sort('id', 'DESC')
       ->execute();
     $activities = $storage->loadMultiple($ids);
@@ -125,8 +126,19 @@ class OutboxController extends BaseController {
       $items[] = $activity->buildActivity();
     }
 
+    $pager = $this->pagerManager->getPager();
+    $pager_total = $pager->getTotalPages();
+    if (isset($pager_total) && is_numeric($pager_total)) {
+      $page++;
+      if ($pager_total > $page) {
+        $nextPage = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(TRUE);
+        $metadata->addCacheableDependency($nextPage);
+        $data['next'] = $nextPage->getGeneratedUrl();
+      }
+    }
+
     $data['orderedItems'] = $items;
-    $data['totalItems'] = count($items);
+    $data['totalItems'] = $pager->getTotalItems();
 
     return $data;
   }

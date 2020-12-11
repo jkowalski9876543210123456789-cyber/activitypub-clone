@@ -152,12 +152,27 @@ class FollowController extends BaseController {
       $conditions['actor'] = $url;
       $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
     }
-    $activities = $this->entityTypeManager()->getStorage('activitypub_activity')->loadByProperties($conditions);
+    $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+    $query = $storage->getQuery()->pager(20);
+    foreach ($conditions as $field => $value) {
+      $query->condition($field, $value);
+    }
+    $ids = $query->execute();
+    $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
       $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $activity->getActor() : $activity->getObject();
     }
 
-    $data['totalItems'] = count($items);
+    $pager = $this->pagerManager->getPager();
+    $pager_total = $pager->getTotalPages();
+    if (isset($pager_total) && is_numeric($pager_total)) {
+      $page++;
+      if ($pager_total > $page) {
+        $data['next'] = Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString();
+      }
+    }
+
+    $data['totalItems'] = $pager->getTotalItems();
     $data['orderedItems'] = $items;
     return $data;
   }

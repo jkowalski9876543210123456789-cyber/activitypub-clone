@@ -185,4 +185,11 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     }
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getOutboxIgnoreTypes() {
+    return ['Follow', 'Undo', 'Delete'];
+  }
+
 }

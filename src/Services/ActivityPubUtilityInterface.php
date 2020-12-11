@@ -60,4 +60,11 @@ interface ActivityPubUtilityInterface {
    */
   public function onEntityDelete(EntityInterface $entity);
 
+  /**
+   * Returns a collection of types to ignore for the outbox.
+   *
+   * @return array
+   */
+  public function getOutboxIgnoreTypes();
+
 }
