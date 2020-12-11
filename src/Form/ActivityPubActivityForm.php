@@ -113,6 +113,12 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->isQueued(),
     ];
 
+    $form['is_read'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Read'),
+      '#default_value' => $this->entity->isRead(),
+    ];
+
     if ($this->entity->isNew()) {
       $form['#title'] = $this->t('Add activity');
 

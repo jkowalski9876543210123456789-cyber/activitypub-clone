@@ -99,6 +99,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         $remove_queue_item = FALSE;
       }
 
+      $activity = NULL;
       try {
         /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
         $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
@@ -193,7 +194,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
                 $this->logger->notice('Outbox response to @inbox for @id: code: @code -  @response', ['@inbox' => $inbox, '@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
               }
               catch (RequestException $e) {
-                $this->logger->notice('Outbox exception to @inbox for @id to @inbox: @message', ['@inbox' => $inbox, '@message' => $e->getMessage(), '@id' => $activity->id()]);
+                $this->logger->error('Outbox exception to @inbox for @id to @inbox: @message', ['@inbox' => $inbox, '@message' => $e->getMessage(), '@id' => $activity->id()]);
               }
             }
           }
@@ -201,17 +202,19 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
       }
       catch (\Exception $e) {
         $this->debug($e->getMessage());
-        $this->logger->notice('Outbox general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+        $this->logger->error('Outbox general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
       }
 
       // Remove or release the queue item.
       if ($remove_queue_item) {
-        try {
-          $activity->set('processed', TRUE);
-          $activity->set('queued', FALSE);
-          $activity->save();
+        if ($activity) {
+          try {
+            $activity->set('processed', TRUE);
+            $activity->set('queued', FALSE);
+            $activity->save();
+          }
+          catch (\Exception $ignored) {}
         }
-        catch (\Exception $ignored) {}
         $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
       }
       else {
@@ -240,6 +243,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         continue;
       }
 
+      $activity = NULL;
       $remove_queue_item = TRUE;
 
       try {
@@ -253,9 +257,6 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         }
 
         $activity->doInboxProcess();
-        $activity->set('processed', TRUE);
-        $activity->set('queued', FALSE);
-        $activity->save();
 
         if (!$remove_item_from_queue) {
           $remove_queue_item = FALSE;
@@ -264,12 +265,19 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
       }
       catch (\Exception $e) {
         $this->debug($e->getMessage());
-        $remove_queue_item = FALSE;
-        $this->logger->notice('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+        $this->logger->error('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
       }
 
       // Remove or release the queue item.
       if ($remove_queue_item) {
+        if ($activity) {
+          try {
+            $activity->set('processed', TRUE);
+            $activity->set('queued', FALSE);
+            $activity->save();
+          }
+          catch (\Exception $ignored) {}
+        }
         $this->deleteItemFromQueue($item, ACTIVITYPUB_INBOX_QUEUE);
       }
       else {

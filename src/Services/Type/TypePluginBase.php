@@ -17,6 +17,7 @@ use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -67,9 +68,16 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $configFactory;
 
   /**
+   * A logger instance.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
@@ -78,6 +86,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->activityPubProcessClient = $activitypub_process_client;
     $this->entityFieldManager = $entity_field_manager;
     $this->configFactory = $config_factory;
+    $this->logger = $logger;
   }
 
   /**
@@ -93,7 +102,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('date.formatter'),
       $container->get('activitypub.process.client'),
       $container->get('entity_field.manager'),
-      $container->get('config.factory')
+      $container->get('config.factory'),
+      $container->get('logger.channel.activitypub')
     );
   }
 

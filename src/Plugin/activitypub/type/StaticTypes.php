@@ -271,10 +271,6 @@ class StaticTypes extends TypePluginBase {
    * Handle comment creation.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
-   *
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
-   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   protected function handleCommentCreation(ActivityPubActivityInterface $activity) {
     $pid = 0;
@@ -284,65 +280,69 @@ class StaticTypes extends TypePluginBase {
       $replyPath = "/";
     }
 
-    $path = \Drupal::service('path_alias.manager')->getPathByAlias($replyPath);
-    $params = Url::fromUri("internal:" . $path)->getRouteParameters();
+    try {
+      $path = \Drupal::service('path_alias.manager')->getPathByAlias($replyPath);
+      $params = Url::fromUri("internal:" . $path)->getRouteParameters();
 
-    // This can be a reply on a comment. Get the node to attach the
-    // comment there and set pid.
-    if (!empty($params) && key($params) == 'comment') {
-      /** @var \Drupal\comment\CommentInterface $comment */
-      $comment = $this->entityTypeManager->getStorage('comment')->load($params['comment']);
-      if ($comment && $comment->getCommentedEntityTypeId() == 'node') {
-        $pid = $comment->id();
-        $params = ['node' => $comment->getCommentedEntityId()];
+      // This can be a reply on a comment. Get the node to attach the
+      // comment there and set pid.
+      if (!empty($params) && key($params) == 'comment') {
+        /** @var \Drupal\comment\CommentInterface $comment */
+        $comment = $this->entityTypeManager->getStorage('comment')->load($params['comment']);
+        if ($comment && $comment->getCommentedEntityTypeId() == 'node') {
+          $pid = $comment->id();
+          $params = ['node' => $comment->getCommentedEntityId()];
+        }
       }
-    }
 
-    // We currently support only comments on nodes.
-    if (!empty($params) && key($params) == 'node') {
-      $entity_type = key($params);
+      // We currently support only comments on nodes.
+      if (!empty($params) && key($params) == 'node') {
+        $entity_type = key($params);
 
-      $storage = $this->entityTypeManager->getStorage($entity_type);
-      if ($storage) {
+        $storage = $this->entityTypeManager->getStorage($entity_type);
+        if ($storage) {
 
-        $payload = @json_decode($activity->getPayLoad(), TRUE);
-        $object = $payload['object'];
+          $payload = @json_decode($activity->getPayLoad(), TRUE);
+          $object = $payload['object'];
 
-        $comment_type = 'comment';
-        $activity_reference_field = 'activitypub_activity';
-        $node_comment_field_name = 'comment';
+          $comment_type = 'comment';
+          $activity_reference_field = 'activitypub_activity';
+          $node_comment_field_name = 'comment';
 
-        /** @var \Drupal\node\NodeInterface $node */
-        $node = $storage->load($params[$entity_type]);
-        if ($node && $node->hasField($node_comment_field_name) && $node->{$node_comment_field_name}->status == 2) {
+          /** @var \Drupal\node\NodeInterface $node */
+          $node = $storage->load($params[$entity_type]);
+          if ($node && $node->hasField($node_comment_field_name) && $node->{$node_comment_field_name}->status == 2) {
 
-          $subject = 'Reply by ' . $payload['actor'];
+            $subject = 'Reply by ' . $payload['actor'];
 
-          $values = [
-            'subject' => $subject,
-            'name' => $payload['actor'],
-            'status' => $this->configFactory->get('activitypub.settings')->get('comment_create_status'),
-            'entity_id' => $node->id(),
-            'entity_type' => 'node',
-            'pid' => $pid,
-            'comment_body' => [
-              'value' => $object['content'],
-              'format' => Settings::get('activitypub_comment_format', 'restricted_html'),
-            ],
-            'comment_type' => $comment_type,
-            'field_name' => $node_comment_field_name,
-            $activity_reference_field => [
-              'target_id' => $activity->id(),
-            ],
-          ];
+            $values = [
+              'subject' => $subject,
+              'name' => $payload['actor'],
+              'status' => $this->configFactory->get('activitypub.settings')->get('comment_create_status'),
+              'entity_id' => $node->id(),
+              'entity_type' => 'node',
+              'pid' => $pid,
+              'comment_body' => [
+                'value' => $object['content'],
+                'format' => Settings::get('activitypub_comment_format', 'restricted_html'),
+              ],
+              'comment_type' => $comment_type,
+              'field_name' => $node_comment_field_name,
+              $activity_reference_field => [
+                'target_id' => $activity->id(),
+              ],
+            ];
 
-          $comment = $this->entityTypeManager->getStorage('comment')->create($values);
-          $comment->setCreatedTime($activity->getCreatedTime());
-          $comment->save();
+            $comment = $this->entityTypeManager->getStorage('comment')->create($values);
+            $comment->setCreatedTime($activity->getCreatedTime());
+            $comment->save();
+          }
         }
       }
     }
+    catch (\Exception $e) {
+      $this->logger->notice('Error creating comment: @message', ['@message' => $e->getMessage()]);
+    }
   }
-
 
 }
