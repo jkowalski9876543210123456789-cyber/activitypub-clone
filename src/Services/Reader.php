@@ -198,11 +198,7 @@ class Reader extends ReaderBase {
     $paging = [];
 
     // Get page.
-    $page = $this->requestStack->getCurrentRequest()->get('after', 0);
-    if ($page > 0) {
-      $this->requestStack->getCurrentRequest()->query->set('page', $page);
-    }
-
+    $page = $this->requestStack->getCurrentRequest()->get('page', 0);
     $server = $this->activityPubUtility->getServer();
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
@@ -226,7 +222,7 @@ class Reader extends ReaderBase {
     $pager = $this->pagerManager->getPager();
     $pager_total = $pager->getTotalPages();
     $page++;
-    if (isset($pager_total) && is_numeric($pager_total) && $pager_total > $page) {
+    if ((isset($pager_total) && is_numeric($pager_total) && $pager_total > $page) || $page > 0) {
       $paging = ['after' => $page];
     }
 
