@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Controller;
 
+use ActivityPhp\Server\Http\HttpSignature;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\user\UserInterface;
@@ -26,9 +27,18 @@ class InboxController extends BaseController {
     if ($request->getMethod() == 'POST' && !empty($payload)) {
       try {
 
-        // We currently don't verify the signature if it's available since we
-        // only accept types which are useful for the user at the moment. The
-        // plugins handle them when necessary.
+        // The signature check is used to set the status of the activity. There
+        // is a big chance some might fail depending how the request is signed
+        // and which rfc version is used.
+        $status = TRUE;
+        try {
+          $httpSignature = new HttpSignature($this->activityPubUtility->getServer());
+          $status = $httpSignature->verify($request);
+        }
+        catch (\Exception $e) {
+          $status = FALSE;
+          $this->getLogger('activitypub')->notice('Signature check failed: @message', ['@message' => $e->getMessage()]);
+        }
 
         // Save when the actor is not blocked.
         if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $payload['actor'])) {
@@ -64,6 +74,7 @@ class InboxController extends BaseController {
             'actor' => $payload['actor'],
             'object' => $object,
             'payload' => (string) $request->getContent(),
+            'status' => $status,
           ];
 
           /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
