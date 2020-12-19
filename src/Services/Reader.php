@@ -281,10 +281,22 @@ class Reader extends ReaderBase {
                 case 'image/png':
                 case 'image/jpeg':
                 case 'image/gif':
-                  if (isset($item['photo'])) {
+                  if (!isset($item['photo'])) {
                     $item['photo'] = [];
                   }
                   $item['photo'][] = $this->activityPubMediaCache->applyImageCache($attachment['url'], 'cache_attachment');
+                  break;
+                case 'video/mp4':
+                  if (!isset($item['video'])) {
+                    $item['video'] = [];
+                  }
+                  $item['video'][] = $attachment['url'];
+                  break;
+                case 'audio/mp3':
+                  if (!isset($item['audio'])) {
+                    $item['audio'] = [];
+                  }
+                  $item['audio'][] = $attachment['url'];
                   break;
               }
             }
