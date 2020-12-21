@@ -161,6 +161,16 @@ types will be stored, but do not have any impact.
 
 An overview can be found at user/x/activitypub.
 
+## Signature verification
+
+Incoming activities are verified, however, not all signatures might be valid
+yet, depending on the source. In case the activity is a post, and you are
+following the user (or it's a reply against a post from a user you follow), the
+status will also be set to published.
+
+In the meantime, we're trying to make sure all variations of signing are
+implemented. Help is always welcome :)
+
 ## Sending posts to followers
 
 On nodes a fieldset will be available to send it to followers. Activities in

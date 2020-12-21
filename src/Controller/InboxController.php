@@ -29,15 +29,25 @@ class InboxController extends BaseController {
 
         // The signature check is used to set the status of the activity. There
         // is a big chance some might fail depending how the request is signed
-        // and which rfc version is used.
-        $status = TRUE;
+        // and which rfc version is used. In case the verification fails, we
+        // allow posts to be followed in case the actor is a followee of the
+        // current user.
         try {
           $httpSignature = new HttpSignature($this->activityPubUtility->getServer());
-          $status = $httpSignature->verify($request);
+          $published = $httpSignature->verify($request);
+          if (!$published && isset($payload['actor']) && isset($payload['type']) && in_array($payload['type'], $this->activityPubUtility->getTimelineTypes())) {
+            $published = $this->isFollowee($payload['actor'], $activitypub_actor->getOwnerId());
+            if ($published) {
+              $this->getLogger('activitypub')->notice('Post published: @actor follows @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+            }
+            else {
+              $this->getLogger('activitypub')->notice('Post left unpublished: @actor does not follow @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+            }
+          }
         }
         catch (\Exception $e) {
-          $status = FALSE;
-          $this->getLogger('activitypub')->notice('Signature check failed: @message', ['@message' => $e->getMessage()]);
+          $published = FALSE;
+          $this->getLogger('activitypub')->error('Signature check exception: @message', ['@message' => $e->getMessage()]);
         }
 
         // Save when the actor is not blocked.
@@ -74,7 +84,7 @@ class InboxController extends BaseController {
             'actor' => $payload['actor'],
             'object' => $object,
             'payload' => (string) $request->getContent(),
-            'status' => $status,
+            'status' => $published,
           ];
 
           /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
@@ -98,6 +108,33 @@ class InboxController extends BaseController {
     }
 
     return new JsonResponse(NULL, $status);
+  }
+
+  /**
+   * Returns if the actor is followed by the user.
+   *
+   * @param $followee
+   * @param $uid
+   *
+   * @return bool
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function isFollowee($followee, $uid) {
+
+    $conditions = [
+      'type' => 'Follow',
+      'status' => 1,
+      'object' => $followee,
+      'uid' => $uid,
+      'collection' => ActivityPubActivityInterface::OUTBOX,
+    ];
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
+    $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
+    $count = (int) $storage->getActivityCount($conditions);
+
+    return $count === 1;
   }
 
   /**
