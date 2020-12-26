@@ -24,6 +24,13 @@ interface ActivityPubTypeInterface extends ConfigEntityInterface {
   public function isLocked();
 
   /**
+   * Returns whether the entity is enabled or not.
+   *
+   * @return boolean
+   */
+  public function isEnabled();
+
+  /**
    * Returns the plugin definition.
    *
    * @return array

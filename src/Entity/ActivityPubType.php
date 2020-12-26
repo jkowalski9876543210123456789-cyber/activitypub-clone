@@ -33,12 +33,14 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
  *     "collection" = "/admin/config/services/activitypub/activitypub-type",
  *     "add-form" = "/admin/config/services/activitypub/activitypub-type/add",
  *     "edit-form" = "/admin/config/services/activitypub/activitypub-type/{activitypub_type}",
- *     "delete-form" = "/admin/config/services/activitypub/activitypub-type/{activitypub_type}/delete"
+ *     "delete-form" = "/admin/config/services/activitypub/activitypub-type/{activitypub_type}/delete",
+ *     "enable" = "/admin/config/services/activitypub/activitypub-type/{activitypub_type}/enable",
+ *     "disable" = "/admin/config/services/activitypub/activitypub-type/{activitypub_type}/disable"
  *   },
  *   entity_keys = {
  *     "id" = "id",
  *     "label" = "label",
- *     "uuid" = "uuid"
+ *     "status" = "status"
  *   },
  *   config_export = {
  *     "id",
@@ -131,6 +133,13 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
   /**
    * {@inheritdoc}
    */
+  public function isEnabled() {
+    return (bool) $this->status;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getPlugin() {
     return $this->plugin;
   }
@@ -142,7 +151,11 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
     parent::calculateDependencies();
 
     /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
-    $object = $this->getTypePluginManager()->createInstance($this->getPlugin()['id'], $this->getPlugin()['configuration']);
+    $configuration = [];
+    if (isset($this->getPlugin()['configuration'])) {
+      $configuration = $this->getPlugin()['configuration'];
+    }
+    $object = $this->getTypePluginManager()->createInstance($this->getPlugin()['id'], $configuration);
     $dependencies = $object->calculateDependencies();
     if (!empty($dependencies)) {
       $this->addDependencies($dependencies);

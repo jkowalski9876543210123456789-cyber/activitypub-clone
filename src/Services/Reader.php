@@ -213,8 +213,7 @@ class Reader extends ReaderBase {
       ->execute();
     $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
-      $payload = json_decode($activity->getPayLoad(), TRUE);
-      if ($item = $this->buildMicrosubItem($activity, $payload, $server)) {
+      if ($item = $this->buildMicrosubItem($activity, $server)) {
         $items[] = $item;
       }
     }
@@ -238,12 +237,14 @@ class Reader extends ReaderBase {
    * Build a Microsub item from an activity payload.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
-   * @param array $payload
    * @param \ActivityPhp\Server $server
    *
    * @return \stdClass $item
    */
-  protected function buildMicrosubItem(ActivityPubActivityInterface $activity, array $payload, Server $server) {
+  protected function buildMicrosubItem(ActivityPubActivityInterface $activity, Server $server) {
+
+    $payload = json_decode($activity->getPayLoad(), TRUE);
+    $context = json_decode($activity->getContext(), TRUE);
 
     $item = [];
     $item['_id'] = $activity->id();
@@ -274,33 +275,7 @@ class Reader extends ReaderBase {
         }
 
         if (!empty($payload['object']['attachment'])) {
-          foreach ($payload['object']['attachment'] as $attachment) {
-            if (isset($attachment['mediaType'])) {
-              switch ($attachment['mediaType']) {
-                case 'image/jpg':
-                case 'image/png':
-                case 'image/jpeg':
-                case 'image/gif':
-                  if (!isset($item['photo'])) {
-                    $item['photo'] = [];
-                  }
-                  $item['photo'][] = $this->activityPubMediaCache->applyImageCache($attachment['url'], 'cache_attachment');
-                  break;
-                case 'video/mp4':
-                  if (!isset($item['video'])) {
-                    $item['video'] = [];
-                  }
-                  $item['video'][] = $attachment['url'];
-                  break;
-                case 'audio/mp3':
-                  if (!isset($item['audio'])) {
-                    $item['audio'] = [];
-                  }
-                  $item['audio'][] = $attachment['url'];
-                  break;
-              }
-            }
-          }
+          $this->handleAttachments($payload['object']['attachment'], $item);
         }
 
       }
@@ -315,7 +290,37 @@ class Reader extends ReaderBase {
       }
     }
 
-    // Response type.
+    // Context.
+    if (!empty($context) && (isset($item['repost-of']) || isset($item['like-of']) || isset($item['in-reply-to']))) {
+      $url = NULL;
+      if (isset($item['repost-of'])) {
+        $url = $item['repost-of'][0];
+      }
+      elseif (isset($item['like-of'])) {
+        $url = $item['like-of'][0];
+      }
+      elseif (isset($item['in-reply-to'])) {
+        $url = $item['in-reply-to'][0];
+      }
+
+      if (isset($url) && isset($context['id']) && $context['id'] == $url) {
+        $ref = [];
+        if (!empty($context['name'])) {
+          $ref['name'] = $context['name'];
+        }
+        if (!empty($context['content'])) {
+          $ref['content'] = (object) ['html' => $context['content']];
+        }
+        if (!empty($context['summary'])) {
+          $ref['summary'] = $context['summary'];
+        }
+        if (!empty($context['attachment'])) {
+          $this->handleAttachments($context['attachment'], $ref);
+        }
+
+        $item['refs']->{$url} = (object) $ref;
+      }
+    }
 
     // Author information.
     $name = $photo = '';
@@ -331,6 +336,42 @@ class Reader extends ReaderBase {
     $item['author'] = (object) ['url' => $activity->getActor(), 'name' => $name, 'photo' => $photo];
 
     return (object) $item;
+  }
+
+  /**
+   * Handle attachments.
+   *
+   * @param $attachments
+   * @param $o
+   */
+  protected function handleAttachments($attachments, &$o) {
+    foreach ($attachments as $attachment) {
+      if (isset($attachment['mediaType'])) {
+        switch ($attachment['mediaType']) {
+          case 'image/jpg':
+          case 'image/png':
+          case 'image/jpeg':
+          case 'image/gif':
+            if (!isset($o['photo'])) {
+              $o['photo'] = [];
+            }
+            $o['photo'][] = $this->activityPubMediaCache->applyImageCache($attachment['url'], 'cache_attachment');
+            break;
+          case 'video/mp4':
+            if (!isset($o['video'])) {
+              $o['video'] = [];
+            }
+            $o['video'][] = $attachment['url'];
+            break;
+          case 'audio/mp3':
+            if (!isset($o['audio'])) {
+              $o['audio'] = [];
+            }
+            $o['audio'][] = $attachment['url'];
+            break;
+        }
+      }
+    }
   }
 
 }

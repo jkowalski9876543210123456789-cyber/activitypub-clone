@@ -74,3 +74,12 @@ function activitypub_update_8003() {
 function activitypub_update_8004() {
   \Drupal::database()->update('activitypub_activity')->fields(['is_read' => 0])->execute();
 }
+
+/**
+ * Installs the "Context" field for activity.
+ */
+function activitypub_update_8005() {
+  $field =  BaseFieldDefinition::create('string_long')->setLabel('Context');
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('context', 'activitypub_activity', 'activitypub', $field);
+}

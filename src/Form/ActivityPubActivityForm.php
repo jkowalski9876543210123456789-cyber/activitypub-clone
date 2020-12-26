@@ -147,6 +147,14 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#access' => $this->currentUser()->hasPermission('allow users to view the payload'),
     ];
 
+    $form['context'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Context'),
+      '#default_value' => $this->entity->getContext(),
+      '#description' => $this->t('Context data'),
+      '#access' => $this->currentUser()->hasPermission('allow users to view the context'),
+    ];
+
     return $form;
   }
 

@@ -119,6 +119,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getPayLoad();
 
   /**
+   * Get the context.
+   *
+   * @return string
+   */
+  public function getContext();
+
+  /**
    * Get array of URL's for the to property.
    *
    * @return array

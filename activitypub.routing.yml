@@ -30,6 +30,24 @@ entity.activitypub_type.delete_form:
   requirements:
     _entity_access: 'activitypub_type.delete'
 
+entity.activitypub_type.enable:
+  path: '/admin/config/services/activitypub/activitypub-type/{activitypub_type}/enable'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\ActivityTypeController::setStatus'
+    op: 'enable'
+  requirements:
+    _entity_access: 'activitypub_type.status'
+    _csrf_token: 'TRUE'
+
+entity.activitypub_type.disable:
+  path: '/admin/config/services/activitypub/activitypub-type/{activitypub_type}/disable'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\ActivityTypeController::setStatus'
+    op: 'disable'
+  requirements:
+    _entity_access: 'activitypub_type.status'
+    _csrf_token: 'TRUE'
+
 activitypub.settings:
   path: '/admin/config/services/activitypub'
   defaults:

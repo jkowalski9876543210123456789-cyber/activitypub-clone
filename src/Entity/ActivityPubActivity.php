@@ -181,6 +181,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getContext() {
+    return $this->get('context')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getToRaw() {
     return $this->get('to')->value;
   }
@@ -218,7 +225,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     }
 
     // No config type found, we can not build anything.
-    if (!$activityPubType) {
+    if (!$activityPubType || !$activityPubType->isEnabled()) {
       return [];
     }
 
@@ -241,6 +248,11 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
     $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
 
+    // No config type found, we can not process anything.
+    if (!$activityPubType || !$activityPubType->isEnabled()) {
+      return FALSE;
+    }
+
     // Add entity.
     $entity = NULL;
     if ($this->getTargetEntityTypeId() && $this->getTargetEntityId()) {
@@ -262,7 +274,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     }
     elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isProcessed()) {
       $json = @json_decode($this->getPayLoad(), TRUE);
-      if (isset($json['object']) && !empty($json['object']['inReplyTo'])) {
+      if ((isset($json['object']) && !empty($json['object']['inReplyTo'])) || in_array($this->getType(), ['Like', 'Announce'])) {
         $canBeQueued = TRUE;
       }
     }
@@ -371,6 +383,9 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['payload'] = BaseFieldDefinition::create('string_long')
       ->setLabel('Payload');
+
+    $fields['context'] = BaseFieldDefinition::create('string_long')
+      ->setLabel('Context');
 
     $fields['to'] = BaseFieldDefinition::create('string_long')
       ->setLabel(t('To'));

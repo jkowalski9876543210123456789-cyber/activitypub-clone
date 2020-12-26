@@ -10,6 +10,7 @@ The module has been tested with the following federated platforms:
 - Mastodon: follow/accept, post articles/notes (with image), reply
 - Pleroma: follow/accept, post articles/notes (with image), reply
 - Pixelfed: follow/accept, post photos, reply
+- Write as: follow/accept
 
 Open an issue if you have successfully interacted with another platform!
 
@@ -118,6 +119,7 @@ module ships with two types of plugins:
 - Dynamic types: map content types and properties
 - Static types: manages the 'Accept', 'Follow' and 'Undo' activity type and
   handles the comment creation queue.
+- Context: can fetch context for Reply, Like and Announce.
 
 **Important**: as this module is still alpha, the interface and methods will
 most likely change, so be careful when implementing your own plugin. If a

@@ -50,3 +50,22 @@ function activitypub_post_update_002() {
   $type = \Drupal::entityTypeManager()->getStorage('activitypub_type')->create($values);
   $type->save();
 }
+
+/**
+ * Installs the "Context" ActivityPub Type.
+ */
+function activitypub_post_update_003() {
+  $values = [
+    'id' => 'context',
+    'label' => 'Context',
+    'description' => "Fetches context for specific Activities: like, announce and replies.\nWhen enabled, the plugin will set the activity to be queued so the context can be fetched later.",
+    'locked' => TRUE,
+    'status' => FALSE,
+    'plugin' => [
+      'id' => 'activitypub_context',
+      'configuration' => [],
+    ],
+  ];
+  $type = \Drupal::entityTypeManager()->getStorage('activitypub_type')->create($values);
+  $type->save();
+}

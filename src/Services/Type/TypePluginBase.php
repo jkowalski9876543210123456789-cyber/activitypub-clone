@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
@@ -54,6 +55,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $activityPubProcessClient;
 
   /**
+   * The ActivityPub utility service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
+   */
+  protected $activityPubUtility;
+
+  /**
    * The entity field manager.
    *
    * @var \Drupal\Core\Entity\EntityFieldManagerInterface
@@ -77,13 +85,14 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
     $this->renderer = $renderer;
     $this->dateFormatter = $date_formatter;
     $this->activityPubProcessClient = $activitypub_process_client;
+    $this->activityPubUtility = $activitypub_utility;
     $this->entityFieldManager = $entity_field_manager;
     $this->configFactory = $config_factory;
     $this->logger = $logger;
@@ -101,6 +110,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('renderer'),
       $container->get('date.formatter'),
       $container->get('activitypub.process.client'),
+      $container->get('activitypub.utility'),
       $container->get('entity_field.manager'),
       $container->get('config.factory'),
       $container->get('logger.channel.activitypub')
