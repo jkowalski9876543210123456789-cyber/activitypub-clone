@@ -318,6 +318,7 @@ class Reader extends ReaderBase {
           $this->handleAttachments($context['attachment'], $ref);
         }
 
+        $item['refs'] = new \stdClass();
         $item['refs']->{$url} = (object) $ref;
       }
     }
