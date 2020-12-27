@@ -161,6 +161,38 @@ class Reader extends ReaderBase {
   /**
    * {@inheritdoc}
    */
+  public function getPostActions($id, $item) {
+
+    if (!$this->getActor()) {
+      return [];
+    }
+
+    $action = 'mark-unread';
+    $title = $this->t('Mark unread');
+    if (isset($item->_is_read) && !$item->_is_read) {
+      $action = 'mark-read';
+      $title = $this->t('Mark read');
+    }
+
+    return [[
+      'action' => $action,
+      'title' => $title,
+    ]];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function doPostAction($action, $id, $items) {
+    if ($action == 'mark-read' || $action == 'mark-unread') {
+      $status = $action == 'mark-read' ? 1 : 0;
+      $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus($status, $items);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getTimeline($id, $search = NULL) {
 
     if (!$this->getActor()) {

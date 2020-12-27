@@ -149,15 +149,29 @@ function activitypub_reader_timeline($id, $search = NULL) {
 }
 
 /**
- * Implements hook_reader_actions().
+ * Implements hook_reader_timeline_actions().
  */
-function activitypub_reader_actions($id) {
+function activitypub_reader_timeline_actions($id) {
   return \Drupal::service('activitypub.reader')->getTimelineActions($id);
 }
 
 /**
- * Implements hook_reader_do_action().
+ * Implements hook_reader_do_timeline_action().
  */
-function activitypub_reader_do_action($action, $id) {
+function activitypub_reader_do_timeline_action($action, $id) {
   return \Drupal::service('activitypub.reader')->doTimelineAction($action, $id);
+}
+
+/**
+ * Implements hook_reader_post_actions().
+ */
+function activitypub_reader_post_actions($id, $item) {
+  return \Drupal::service('activitypub.reader')->getPostActions($id, $item);
+}
+
+/**
+ * Implements hook_reader_do_timeline_action().
+ */
+function activitypub_reader_do_post_action($action, $id, $items) {
+  return \Drupal::service('activitypub.reader')->doPostAction($action, $id, $items);
 }

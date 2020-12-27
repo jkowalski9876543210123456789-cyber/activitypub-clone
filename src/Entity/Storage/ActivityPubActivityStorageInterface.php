@@ -32,7 +32,9 @@ interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterf
    *
    * @param $status
    *   The status to update to.
+   * @param array $items
+   *   The items to update, if any.
    */
-  public function changeReadStatus($status);
+  public function changeReadStatus($status, $items = []);
 
 }
