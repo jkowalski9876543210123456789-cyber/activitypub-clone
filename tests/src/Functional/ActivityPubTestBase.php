@@ -22,6 +22,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'webfinger',
     'nodeinfo',
     'page_cache',
+    'dblog',
     'block',
     'node',
     'user',

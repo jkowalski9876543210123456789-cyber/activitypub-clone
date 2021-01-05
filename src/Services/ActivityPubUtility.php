@@ -324,10 +324,33 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
       }
     }
     catch (\Exception $e) {
-      $this->logger->error('Signature verifying exception: @message', ['@message' => $e->getMessage()]);
+      $store = TRUE;
+      $message = $e->getMessage();
+      foreach ($this->ignoreSignatureExceptionMessages() as $m) {
+        if (strpos($message, $m) !== FALSE) {
+          $store = FALSE;
+          break;
+        }
+      }
+
+      if ($store) {
+        $this->logger->error('Signature verifying exception: @message', ['@message' => $message]);
+      }
     }
 
     return $verified;
+  }
+
+  /**
+   * Returns exceptions we'll ignore.
+   *
+   * @return string[]
+   */
+  protected function ignoreSignatureExceptionMessages() {
+    return [
+      // Client error: `GET example.com` resulted in a `410 Gone` response: {"error":"Gone"}
+      '410 Gone',
+    ];
   }
 
 }

@@ -142,6 +142,16 @@ class OutboxTest extends ActivityPubTestBase {
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
     $this->runOutboxQueue();
+
+    // Verify that signature was ok.
+    $messages = \Drupal::database()->select('watchdog', 'w')
+      ->fields('w')
+      ->range(2, 1)
+      ->orderBy('wid', 'DESC')
+      ->execute()
+      ->fetchAll();
+    self::assertEquals('Signature verified for id @id', $messages[0]->message);
+
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
 
