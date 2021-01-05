@@ -10,6 +10,11 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\user\UserInterface;
+use HttpSignatures\Context;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Log\LoggerInterface;
+use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 class ActivityPubUtility implements ActivityPubUtilityInterface {
@@ -57,6 +62,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $activityPubKeys;
 
   /**
+   * A logger instance.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
    * ActivityPubUtility constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -67,17 +79,20 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    *   The config factory.
    * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
    *   The ActivityPub utility service.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The logger
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, ActivityPubKeysInterface $activitypub_keys) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, ActivityPubKeysInterface $activitypub_keys, LoggerInterface $logger) {
     $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->requestStack = $request_stack;
     $this->configFactory = $config_factory;
     $this->activityPubKeys = $activitypub_keys;
+    $this->logger = $logger;
   }
 
   /**
@@ -141,6 +156,40 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
 
     $config['instance']['types'] = 'ignore';
     return new Server($config);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function verifySignature(Request $request, string $actor) {
+    $verified = FALSE;
+
+    try {
+      $actor = $this->getServer()->actor($actor);
+      $keyId = $actor->get('publicKey')['id'];
+      $publicKeyPem = $actor->getPublicKeyPem();
+      $context = new Context([
+        'keys' => [
+          $keyId => $publicKeyPem,
+        ]
+      ]);
+
+      $psr17Factory = new Psr17Factory();
+      $psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
+      $psrRequest = $psrHttpFactory->createRequest($request);
+      if ($context->verifier()->isSignedWithDigest($psrRequest)) {
+        $verified = TRUE;
+      }
+      else {
+        $verified = $context->verifier()->isSigned($psrRequest);
+      }
+
+    }
+    catch (\Exception $e) {
+      $this->logger->notice('Exception signature: @message', ['@message' => $e->getMessage()]);
+    }
+
+    return $verified;
   }
 
   /**

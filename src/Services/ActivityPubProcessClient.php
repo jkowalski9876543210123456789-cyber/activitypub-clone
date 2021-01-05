@@ -183,7 +183,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
               'host' => $host,
               'date' => $date,
               'digest' => $digest,
-              'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '"',
+              'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '",algorithm="rsa-sha256"',
             ];
 
             $this->debug($headers);

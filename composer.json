@@ -18,6 +18,8 @@
     "drupal/webfinger": "~1.0",
     "drupal/nodeinfo": "~1.0",
     "landrok/activitypub": "~0.5",
+    "liamdennehy/http-signatures-php": "^11.0",
+    "nyholm/psr7": "^1.3",
     "ext-json": "*"
   },
   "extra": {

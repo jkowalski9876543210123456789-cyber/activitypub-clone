@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Controller;
 
-use ActivityPhp\Server\Http\HttpSignature;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\user\UserInterface;
@@ -23,65 +22,49 @@ class InboxController extends BaseController {
   public function inbox(Request $request, UserInterface $user, ActivitypubActorInterface $activitypub_actor) {
     $status = 400;
     $payload = @json_decode((string)$request->getContent(), TRUE);
+    $actor = !empty($payload['actor']) ? $payload['actor'] : '';
+    $id = !empty($payload['id']) ? $payload['id'] : '';
 
-    if ($request->getMethod() == 'POST' && !empty($payload)) {
+    if ($request->getMethod() == 'POST' && !empty($payload) && !empty($actor) && !empty($id)) {
       try {
+        if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $actor)) {
 
-        // The signature check is used to set the status of the activity. There
-        // is a big chance some might fail depending how the request is signed
-        // and which rfc version is used. In case the verification fails, we
-        // allow posts to be followed in case the actor is a followee of the
-        // current user.
-        try {
-          $httpSignature = new HttpSignature($this->activityPubUtility->getServer());
-          $published = $httpSignature->verify($request);
-          if (!$published && isset($payload['actor']) && isset($payload['type']) && in_array($payload['type'], $this->activityPubUtility->getTimelineTypes())) {
-            $published = $this->isFollowee($payload['actor'], $activitypub_actor->getOwnerId());
+          // The signature check is used to set the status of the activity. There
+          // is a big chance some might fail depending how the request is signed
+          // and which rfc version is used. In case the verification fails, we
+          // allow posts to be followed in case the actor is a followee of the
+          // current user.
+          try {
+            $published = $this->activityPubUtility->verifySignature($request, $actor);
             if ($published) {
-              $this->getLogger('activitypub')->notice('Post published: @actor follows @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+              $this->getLogger('activitypub')->notice('Signature verified for id @id', ['@id' => $id]);
             }
-            else {
-              $this->getLogger('activitypub')->notice('Post left unpublished: @actor does not follow @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
-            }
-          }
-        }
-        catch (\Exception $e) {
-          $published = FALSE;
-          $this->getLogger('activitypub')->error('Signature check exception: @message', ['@message' => $e->getMessage()]);
-        }
-
-        // Save when the actor is not blocked.
-        if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $payload['actor'])) {
-
-          $object = '';
-          if (isset($payload['object'])) {
-            if (is_array($payload['object']) && isset($payload['object']['object'])) {
-              if ($payload['type'] == 'Accept' && isset($payload['object']['actor'])) {
-                $object = $payload['object']['actor'];
+            elseif (isset($payload['type']) && in_array($payload['type'], $this->activityPubUtility->getTimelineTypes())) {
+              $published = $this->isFollowee($actor, $activitypub_actor->getOwnerId());
+              if ($published) {
+                $this->getLogger('activitypub')->notice('Post published: @actor follows @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
               }
               else {
-                $object = $payload['object']['object'];
+                $this->getLogger('activitypub')->notice('Post left unpublished: @actor does not follow @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
               }
             }
-            elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
-              $object = $payload['object']['inReplyTo'];
-            }
-            elseif (is_array($payload['object']) && isset($payload['object']['id'])) {
-              $object = $payload['object']['id'];
-            }
-            elseif (is_string($payload['object'])) {
-              $object = $payload['object'];
-            }
           }
+          catch (\Exception $e) {
+            $published = FALSE;
+            $this->getLogger('activitypub')->error('Signature check exception: @message', ['@message' => $e->getMessage()]);
+          }
+
+          // Get the object.
+          $object = $this->getObject($payload);
 
           /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
           $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
           $values = [
             'uid' => $user->id(),
             'collection' => ActivityPubActivityInterface::INBOX,
-            'external_id' => $payload['id'],
+            'external_id' => $id,
             'type' => $payload['type'],
-            'actor' => $payload['actor'],
+            'actor' => $actor,
             'object' => $object,
             'payload' => (string) $request->getContent(),
             'status' => $published,
@@ -94,13 +77,13 @@ class InboxController extends BaseController {
           if ($doSave) {
             $activity->save();
           }
+          $this->getLogger('activitypub')->notice('Saved: @saved - Payload: @payload', ['@saved' => ($doSave ? 'yes' : 'no'), '@payload' => print_r($payload, 1)]);
 
           $status = 202;
         }
         else {
           $status = 403;
         }
-
       }
       catch (\Exception $e) {
         $this->getLogger('activitypub')->notice('Inbox error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
@@ -153,6 +136,39 @@ class InboxController extends BaseController {
     }
 
     return $blocked;
+  }
+
+  /**
+   * Gets the object.
+   *
+   * @param $payload
+   *
+   * @return mixed|string
+   */
+  protected function getObject($payload) {
+    $object = '';
+
+    if (isset($payload['object'])) {
+      if (is_array($payload['object']) && isset($payload['object']['object'])) {
+        if ($payload['type'] == 'Accept' && isset($payload['object']['actor'])) {
+          $object = $payload['object']['actor'];
+        }
+        else {
+          $object = $payload['object']['object'];
+        }
+      }
+      elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
+        $object = $payload['object']['inReplyTo'];
+      }
+      elseif (is_array($payload['object']) && isset($payload['object']['id'])) {
+        $object = $payload['object']['id'];
+      }
+      elseif (is_string($payload['object'])) {
+        $object = $payload['object'];
+      }
+    }
+
+    return $object;
   }
 
 }

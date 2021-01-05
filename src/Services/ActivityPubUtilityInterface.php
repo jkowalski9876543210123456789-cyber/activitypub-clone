@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Services;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 interface ActivityPubUtilityInterface {
 
@@ -43,6 +44,16 @@ interface ActivityPubUtilityInterface {
    * @return \ActivityPhp\Server
    */
   public function getServer(array $config = []);
+
+  /**
+   * Verify signature.
+   *
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param string $actor
+   *
+   * @return bool
+   */
+  public function verifySignature(Request $request, string $actor);
 
   /**
    * Alter the nodeinfo data.
