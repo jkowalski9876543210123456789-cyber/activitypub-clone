@@ -43,13 +43,6 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $activityStorage;
 
   /**
-   * The ActivityPub keys service.
-   *
-   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
-   */
-  protected $activityPubKeys;
-
-  /**
    * The ActivityPub utility service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
@@ -82,8 +75,6 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
-   *   The ActivityPub keys service.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
    * @param \Drupal\Core\Session\AccountInterface $current_user
@@ -96,11 +87,10 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubKeysInterface $activitypub_keys, ActivityPubUtilityInterface $activitypub_utility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
-    $this->activityPubKeys = $activitypub_keys;
     $this->activityPubUtility = $activitypub_utility;
     $this->currentUser = $current_user;
     $this->activityPubProcessClient = $activitypub_process_Client;
@@ -259,7 +249,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $actor->save();
 
       if ($actor) {
-        $this->activityPubKeys->generateKeys($actor->getName());
+        $this->activityPubUtility->generateKeys($actor->getName());
       }
 
     }

@@ -4,7 +4,6 @@ namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
-use Drupal\activitypub\Services\ActivityPubKeysInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
@@ -16,13 +15,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class UserController extends BaseController {
 
   /**
-   * The ActivityPub keys service.
-   *
-   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
-   */
-  protected $activityPubKeys;
-
-  /**
    * The ActivityPub utility service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
@@ -32,13 +24,10 @@ class UserController extends BaseController {
   /**
    * SelfController constructor
    *
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface|null $activitypub_keys
-   *   The ActivityPub keys service.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
    */
-  public function __construct(ActivityPubKeysInterface $activitypub_keys, ActivityPubUtilityInterface $activitypub_utility) {
-    $this->activityPubKeys = $activitypub_keys;
+  public function __construct(ActivityPubUtilityInterface $activitypub_utility) {
     $this->activityPubUtility = $activitypub_utility;
   }
 
@@ -47,7 +36,6 @@ class UserController extends BaseController {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('activitypub.keys'),
       $container->get('activitypub.utility')
     );
   }
@@ -89,7 +77,7 @@ class UserController extends BaseController {
       'publicKey' => [
         'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
         'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
-        'publicKeyPem' => $this->activityPubKeys->getPublicKey($activitypub_actor->getName()),
+        'publicKeyPem' => $this->activityPubUtility->getPublicKey($activitypub_actor->getName()),
       ],
     ];
 

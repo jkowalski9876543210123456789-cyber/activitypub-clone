@@ -51,7 +51,7 @@ class InboxController extends BaseController {
           }
           catch (\Exception $e) {
             $published = FALSE;
-            $this->getLogger('activitypub')->error('Signature check exception: @message', ['@message' => $e->getMessage()]);
+            $this->getLogger('activitypub')->error('Inbox signature/followee exception: @message', ['@message' => $e->getMessage()]);
           }
 
           // Get the object.
@@ -86,7 +86,7 @@ class InboxController extends BaseController {
         }
       }
       catch (\Exception $e) {
-        $this->getLogger('activitypub')->notice('Inbox error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
+        $this->getLogger('activitypub')->notice('Inbox general error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
       }
     }
 

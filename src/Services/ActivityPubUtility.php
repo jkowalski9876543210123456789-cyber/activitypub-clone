@@ -9,9 +9,11 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\user\UserInterface;
 use HttpSignatures\Context;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use phpseclib\Crypt\RSA;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Component\HttpFoundation\Request;
@@ -55,18 +57,18 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $configFactory;
 
   /**
-   * The ActivityPub keys service.
-   *
-   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
-   */
-  protected $activityPubKeys;
-
-  /**
    * A logger instance.
    *
    * @var \Psr\Log\LoggerInterface
    */
   protected $logger;
+
+  /**
+   * The file system service.
+   *
+   * @var \Drupal\Core\File\FileSystemInterface
+   */
+  protected $fileSystem;
 
   /**
    * ActivityPubUtility constructor
@@ -77,21 +79,18 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    *   The request stack.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The config factory.
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
-   *   The ActivityPub utility service.
+   * @param \Drupal\Core\File\FileSystemInterface $file_system
+   *   The file system service.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger
-   *
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, ActivityPubKeysInterface $activitypub_keys, LoggerInterface $logger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, FileSystemInterface $file_system, LoggerInterface $logger) {
     $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->requestStack = $request_stack;
     $this->configFactory = $config_factory;
-    $this->activityPubKeys = $activitypub_keys;
+    $this->fileSystem = $file_system;
     $this->logger = $logger;
   }
 
@@ -161,40 +160,6 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * {@inheritdoc}
    */
-  public function verifySignature(Request $request, string $actor) {
-    $verified = FALSE;
-
-    try {
-      $actor = $this->getServer()->actor($actor);
-      $keyId = $actor->get('publicKey')['id'];
-      $publicKeyPem = $actor->getPublicKeyPem();
-      $context = new Context([
-        'keys' => [
-          $keyId => $publicKeyPem,
-        ]
-      ]);
-
-      $psr17Factory = new Psr17Factory();
-      $psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
-      $psrRequest = $psrHttpFactory->createRequest($request);
-      if ($context->verifier()->isSignedWithDigest($psrRequest)) {
-        $verified = TRUE;
-      }
-      else {
-        $verified = $context->verifier()->isSigned($psrRequest);
-      }
-
-    }
-    catch (\Exception $e) {
-      $this->logger->notice('Exception signature: @message', ['@message' => $e->getMessage()]);
-    }
-
-    return $verified;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function alterNodeInfo(array &$data) {
     $data['protocols'] = ['activitypub'];
     $data['usage']['users']['total'] = $this->actorStorage->getActorCount(['status' => 1]);
@@ -211,7 +176,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
         $this->actorStorage->delete($actors);
       }
       elseif ($entity instanceof ActivityPubActorInterface) {
-        $this->activityPubKeys->deleteKeys($entity->getName());
+        $this->deleteKeys($entity->getName());
         $activities = $this->activityStorage->loadByProperties(['uid' => $entity->getOwnerId()]);
         $this->activityStorage->delete($activities);
       }
@@ -246,6 +211,123 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    */
   public function getTimelineTypes() {
     return ['Create', 'Like', 'Announce'];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getPublicKey($path) {
+    $key_path = rtrim(activitypub_keys_path(), '/') . '/' . $path . '/public.pem';
+    return file_get_contents($key_path);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getPrivateKey($path) {
+    $key_path = rtrim(activitypub_keys_path(), '/') . '/' . $path . '/private.pem';
+    return file_get_contents($key_path);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function createSignature($private_key_path, $host, $path, $digest, $date = NULL) {
+    if (!isset($date)) {
+      $date = gmdate('D, d M Y H:i:s T', time());
+    }
+
+    $rsa = new RSA();
+    $rsa->loadKey($this->getPrivateKey($private_key_path));
+    $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
+    $rsa->setHash("sha256");
+    $rsa->setSignatureMode(RSA::SIGNATURE_PKCS1);
+    return $rsa->sign($plaintext);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function createDigest($message) {
+    return 'SHA-256=' . base64_encode(hash('sha256', $message, true));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function generateKeys($path) {
+    $return = FALSE;
+
+    try {
+
+      $rsa = new RSA();
+      $keys = $rsa->createKey(4096);
+
+      $dir_path = rtrim(activitypub_keys_path(), '/') . '/' . $path;
+      $this->fileSystem->prepareDirectory($dir_path, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+
+      foreach (['public' => 'publickey', 'private' => 'privatekey'] as $filename => $rsakey) {
+
+        // Key uri.
+        $key_uri = "$dir_path/$filename.pem";
+
+        // Write key content to key file.
+        $this->fileSystem->saveData($keys[$rsakey], $key_uri, FileSystemInterface::EXISTS_REPLACE);
+
+        // Set correct permission to key file.
+        $this->fileSystem->chmod($key_uri, 0600);
+
+      }
+
+      $return = TRUE;
+    }
+    catch (\Exception $e) {
+      $this->logger->error('Error generating keys: @message', ['@message' => $e->getMessage()]);
+    }
+
+    return $return;
+
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function deleteKeys($path) {
+    $dir_path = rtrim(activitypub_keys_path(), '/') . '/' . $path;
+    $this->fileSystem->deleteRecursive($dir_path);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function verifySignature(Request $request, string $actor) {
+    $verified = FALSE;
+
+    try {
+      $actor = $this->getServer()->actor($actor);
+      $keyId = $actor->get('publicKey')['id'];
+      $publicKeyPem = $actor->getPublicKeyPem();
+      $context = new Context([
+        'keys' => [
+          $keyId => $publicKeyPem,
+        ]
+      ]);
+
+      $psr17Factory = new Psr17Factory();
+      $psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
+      $psrRequest = $psrHttpFactory->createRequest($request);
+      if ($context->verifier()->isSignedWithDigest($psrRequest)) {
+        $verified = TRUE;
+      }
+      else {
+        $verified = $context->verifier()->isSigned($psrRequest);
+      }
+    }
+    catch (\Exception $e) {
+      $this->logger->error('Signature verifying exception: @message', ['@message' => $e->getMessage()]);
+    }
+
+    return $verified;
   }
 
 }

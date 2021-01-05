@@ -25,13 +25,6 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   protected $activityPubUtility;
 
   /**
-   * The ActivityPub keys service.
-   *
-   * @var \Drupal\activitypub\Services\ActivityPubKeysInterface
-   */
-  protected $activityPubKeys;
-
-  /**
    * The http client.
    *
    * @var \GuzzleHttp\ClientInterface
@@ -59,17 +52,14 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
    *   The entity type manager.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The activitypub utility.
-   * @param \Drupal\activitypub\Services\ActivityPubKeysInterface $activitypub_keys
-   *   The activitypub keys.
    * @param \GuzzleHttp\ClientInterface $http_client
    *   The HTTP client.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ActivityPubKeysInterface $activitypub_keys, ClientInterface $http_client, LoggerInterface $logger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, LoggerInterface $logger) {
     $this->entityTypeManager = $entity_type_manager;
     $this->activityPubUtility = $activitypub_utility;
-    $this->activityPubKeys = $activitypub_keys;
     $this->httpClient = $http_client;
     $this->logger = $logger;
   }
@@ -165,7 +155,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           // Create digest.
           $json = json_encode($build);
-          $digest = $this->activityPubKeys->createdigest($json);
+          $digest = $this->activityPubUtility->createdigest($json);
 
           foreach ($inboxes as $inbox) {
 
@@ -176,7 +166,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
             $this->debug($parsed);
 
             // Create signature.
-            $signature = $this->activityPubKeys->createSignature($actor->getName(), $host, $path, $digest, $date);
+            $signature = $this->activityPubUtility->createSignature($actor->getName(), $host, $path, $digest, $date);
 
             $headers = [
               'Content-Type' => 'application/activity+json',

@@ -50,7 +50,7 @@ class BaseController extends ControllerBase {
    * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_client
    *   The ActivityPub process client
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
-   *   The ActivityPub utility
+   *   The ActivityPub utility service
    * @param \Drupal\Core\Pager\PagerManagerInterface $pager_manager
    *   The pager manager
    */
