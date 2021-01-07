@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -77,7 +78,9 @@ class InboxController extends BaseController {
           if ($doSave) {
             $activity->save();
           }
-          $this->getLogger('activitypub')->notice('Saved: @saved - Payload: @payload', ['@saved' => ($doSave ? 'yes' : 'no'), '@payload' => print_r($payload, 1)]);
+          elseif (Settings::get('activitypub_log_unsaved_inbox_activity', FALSE)) {
+            $this->getLogger('activitypub')->notice('Not saved - Payload: @payload', ['@payload' => print_r($payload, 1)]);
+          }
 
           $status = 202;
         }
@@ -86,7 +89,7 @@ class InboxController extends BaseController {
         }
       }
       catch (\Exception $e) {
-        $this->getLogger('activitypub')->notice('Inbox general error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
+        $this->getLogger('activitypub')->error('Inbox general error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
       }
     }
 

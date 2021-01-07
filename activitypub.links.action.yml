@@ -8,3 +8,8 @@ activitypub.activity.add_form:
   title: 'Add Activity'
   appears_on:
     - activitypub.user.activities
+activitypub.activity.add_form_follow:
+  route_name: entity.activitypub_activity.add_form_follow
+  title: 'Follow user'
+  appears_on:
+    - activitypub.user.activities

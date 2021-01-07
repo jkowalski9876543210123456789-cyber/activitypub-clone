@@ -32,6 +32,13 @@ class ActivityPubActivityRouteProvider implements EntityRouteProviderInterface {
       ->setOption('_admin_route', TRUE);
     $route_collection->add('entity.activitypub_activity.add_form', $route);
 
+    $route = (new Route('/activitypub/add/follow'))
+      ->setDefault('_entity_form', 'activitypub_activity.add')
+      ->setDefault('entity_type_id', 'activitypub_activity')
+      ->setRequirement('_entity_create_access', 'activitypub_activity')
+      ->setOption('_admin_route', TRUE);
+    $route_collection->add('entity.activitypub_activity.add_form_follow', $route);
+
     $route = (new Route('/activitypub/{activitypub_activity}/edit'))
       ->setDefault('_entity_form', 'activitypub_activity.edit')
       ->setRequirement('_entity_access', 'activitypub_activity.update')

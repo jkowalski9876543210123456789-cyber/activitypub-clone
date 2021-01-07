@@ -146,7 +146,7 @@ class OutboxTest extends ActivityPubTestBase {
     // Verify that signature was ok.
     $messages = \Drupal::database()->select('watchdog', 'w')
       ->fields('w')
-      ->range(2, 1)
+      ->range(1, 1)
       ->orderBy('wid', 'DESC')
       ->execute()
       ->fetchAll();

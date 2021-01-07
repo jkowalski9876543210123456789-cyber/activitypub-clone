@@ -7,6 +7,7 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
 
 /**
@@ -155,6 +156,8 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#access' => $this->currentUser()->hasPermission('allow users to view the context'),
     ];
 
+    $this->alterForm($form);
+
     return $form;
   }
 
@@ -171,6 +174,41 @@ class ActivityPubActivityForm extends ContentEntityForm {
     Cache::invalidateTags(['user:' . $this->entity->getOwnerId()]);
     $form_state->setRedirectUrl(Url::fromRoute('activitypub.user.activities', ['user' => $this->entity->getOwnerId()]));
     return $result;
+  }
+
+  /**
+   * Returns the action form element for the current entity form.
+   */
+  protected function actionsElement(array $form, FormStateInterface $form_state) {
+    $element = parent::actionsElement($form, $form_state);
+
+    if ($this->getRouteMatch()->getRouteName() == 'entity.activitypub_activity.add_form_follow') {
+      $element['submit']['#value'] = $this->t('Follow');
+    }
+
+    return $element;
+  }
+
+  /**
+   * Alters the form depending on the route.
+   *
+   * @param $form
+   */
+  protected function alterForm(&$form) {
+    if ($this->getRouteMatch()->getRouteName() == 'entity.activitypub_activity.add_form_follow') {
+      $form['type']['#default_value'] = 'Follow';
+      $form['collection']['#default_value'] = ActivityPubActivityInterface::OUTBOX;
+      $form['config_id']['#default_value'] = 'follow';
+      $form['status']['#default_value'] = FALSE;
+      $form['object']['#title'] = $this->t('User URL');
+      $form['#title'] = $this->t('Follow user');
+      $this->messenger()->addMessage(print_r(array_keys($form), 1));
+      foreach (Element::children($form) as $child) {
+        if (!in_array($child, ['object'])) {
+          $form[$child]['#access'] = FALSE;
+        }
+      }
+    }
   }
 
 }

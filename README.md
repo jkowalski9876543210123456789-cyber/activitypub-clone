@@ -210,17 +210,16 @@ You can by creating a new Follow activity with following properties:
 - config id: follow
 - status: unpublished
 
-Leave the 'to' textarea empty, the object will be used to send to this users's
-inbox.
+Leave the 'to' textarea empty, the object will be used to send to the users'
+inbox. These properties are automatically filled populated when using the
+"Follow user" action, which also hides all form elements, except the user url
+textfield.
 
 After saving, a queue item will be generated if all parameters are ok. If not,
 use the "Add to queue" operation for this activity.
 
 The "Accept" request sent back by the user will set the status of the follow
 activity to 1. To unfollow the user, use the 'Undo' operation on this activity.
-
-To stop following this user, you can use the "Undo" action on the Follow
-activity.
 
 ### What happens if a local post is deleted?
 
