@@ -202,7 +202,6 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $form['status']['#default_value'] = FALSE;
       $form['object']['#title'] = $this->t('User URL');
       $form['#title'] = $this->t('Follow user');
-      $this->messenger()->addMessage(print_r(array_keys($form), 1));
       foreach (Element::children($form) as $child) {
         if (!in_array($child, ['object'])) {
           $form[$child]['#access'] = FALSE;
