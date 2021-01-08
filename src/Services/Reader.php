@@ -141,10 +141,12 @@ class Reader extends ReaderBase {
       return [];
     }
 
-    return [[
-      'action' => 'mark-read',
-      'title' => $this->t('Mark read'),
-    ]];
+    $status_title = isset($_SESSION['activitypub_status']) ? $this->t('View all items') : $this->t('View unread items');
+
+    return [
+      ['action' => 'mark-read', 'title' => $this->t('Mark read')],
+      ['action' => 'status', 'title' => $status_title]
+    ];
   }
 
   /**
@@ -154,6 +156,14 @@ class Reader extends ReaderBase {
     if ($this->getActor()) {
       if ($action == 'mark-read') {
         $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus(1);
+      }
+      if ($action == 'status') {
+        if (isset($_SESSION['activitypub_status'])) {
+          unset($_SESSION['activitypub_status']);
+        }
+        else {
+          $_SESSION['activitypub_status'] = TRUE;
+        }
       }
     }
   }
@@ -235,14 +245,17 @@ class Reader extends ReaderBase {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager->getStorage('activitypub_activity');
-    $ids = $storage->getQuery()
+    $query = $storage->getQuery()
       ->condition('uid', $this->currentUser->id())
       ->condition('status', 1)
       ->condition('collection', 'inbox')
       ->condition('type', $this->activityPubUtility->getTimelineTypes(), 'IN')
       ->pager(20)
-      ->sort('id', 'DESC')
-      ->execute();
+      ->sort('id', 'DESC');
+    if (isset($_SESSION['activitypub_status'])) {
+      $query->condition('is_read', 0);
+    }
+    $ids = $query->execute();
     $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
       if ($item = $this->buildMicrosubItem($activity, $server)) {
