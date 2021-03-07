@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
 
 define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
+define('ACTIVITYPUB_OUTBOX_SEND_QUEUE', 'activitypub_outbox_send');
 define('ACTIVITYPUB_INBOX_QUEUE', 'activitypub_inbox');
 
 /**
@@ -63,6 +64,9 @@ function activitypub_nodeinfo_alter(&$data) {
  * Implements hook_cron().
  */
 function activitypub_cron() {
+  if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'cron') {
+    \Drupal::service('activitypub.process.client')->prepareOutboxQueue();
+  }
   if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'cron') {
     \Drupal::service('activitypub.process.client')->handleOutboxQueue();
   }

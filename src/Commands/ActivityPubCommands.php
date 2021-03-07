@@ -10,6 +10,31 @@ use Drush\Commands\DrushCommands;
 class ActivityPubCommands extends DrushCommands {
 
   /**
+   * Prepare outbox.
+   *
+   * @param int $create_queue_item
+   *   Create send queue item.
+   * @param int $remove_queue_item
+   *   Delete item from queue.
+   * @param int $debug
+   *   Whether to view debug statements.
+   *
+   * @command activitypub:prepare-outbox
+   */
+  public function prepareOutbox($create_queue_item = 1, $remove_queue_item = 1, $debug = 0) {
+    if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
+
+      // Make sure the host is not set to default.
+      if (\Drupal::request()->getHost() == 'default') {
+        $this->writeln("Please provide the -l or --uri parameter to set the host.");
+        return;
+      }
+
+      \Drupal::service('activitypub.process.client')->prepareOutboxQueue((bool) $create_queue_item, (bool) $remove_queue_item, (bool) $debug);
+    }
+  }
+
+  /**
    * Process outbox.
    *
    * @param int $send

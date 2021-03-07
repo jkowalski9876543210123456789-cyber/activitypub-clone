@@ -179,7 +179,20 @@ On nodes a fieldset will be available to send it to followers. Activities in
 the outbox are stored in a queue and send either by cron or drush. Configure
 this at /admin/config/services/activitypub
 
-The drush command is activitypub:process-outbox which has 3 parameters
+This happens in two steps:
+
+First preparing: checks all (shared) inboxes and created individual queue items
+for every (shared) inbox.
+
+The drush command is activitypub:prepare-outbox and has 3 parameters
+
+- create: create send queue item (defaults to 1)
+- delete: remove queue item (defaults to 1)
+- debug: show command line debug messages (defaults to 0)
+
+In a second step, the actual outbox requests are send out.
+The drush command is activitypub:process-outbox and has 3 parameters
+
 - send: send request (defaults to 1)
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
@@ -191,7 +204,8 @@ a comment on the entity which is stored in the inReplyTo property.
 
 ## Drush commands
 
-- activitypub:process-outbox: process activities ready to be send out.
+- activitypub:prepare-outbox: create queue items per (shared) inbox for activities.
+- activitypub:process-outbox: process activities ready to be send out, created by prepare-outbox.
 - activitypub:process-inbox: process activities (e.g. Create with reply)
 - activitypub:add-to-queue: adds an activity to the queue
 - activitypub:delete-activity: send a delete request
