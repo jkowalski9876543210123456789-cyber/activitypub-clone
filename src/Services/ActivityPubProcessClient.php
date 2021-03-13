@@ -185,6 +185,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
       $inboxes = [];
       $build = $data['build'];
+      $build['@context'] = ActivityPubActivityInterface::CONTEXT_URL;
       $targets = $data['targets'];
 
       $remove_queue_item = TRUE;
