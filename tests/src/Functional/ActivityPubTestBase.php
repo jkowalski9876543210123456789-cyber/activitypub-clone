@@ -275,6 +275,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected function runOutboxQueue() {
     if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
+      \Drupal::service('activitypub.process.client')->prepareOutboxQueue();
       \Drupal::service('activitypub.process.client')->handleOutboxQueue();
     }
   }
