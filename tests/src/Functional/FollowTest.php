@@ -203,6 +203,7 @@ class FollowTest extends ActivityPubTestBase {
     $this->assertFollowersAndFollowing($this->authenticatedUserTwo->id(), $this->accountNameTwo, 1, 0, $actor_href, '', $assert_session, $page);
 
     $this->runOutboxQueue();
+    $this->runOutboxQueue();
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
 

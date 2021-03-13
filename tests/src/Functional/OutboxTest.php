@@ -190,6 +190,7 @@ class OutboxTest extends ActivityPubTestBase {
     $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
     $object_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
     $this->followUser($object_href, $actor_href, 2, TRUE);
+    $this->runOutboxQueue();
     //$this->viewActivityOverview();
 
     // Create type.
@@ -208,6 +209,7 @@ class OutboxTest extends ActivityPubTestBase {
 
     /** @var \Drupal\node\NodeInterface $node */
     $node = \Drupal::entityTypeManager()->getStorage('node')->load(1);
+    //$this->viewActivityOverview();
 
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
