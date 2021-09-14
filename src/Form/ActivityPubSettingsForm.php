@@ -174,7 +174,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
         'drush' => $this->t('With drush'),
       ],
       '#default_value' => $config->get('process_outbox_handler'),
-      '#description' => $this->t('Activities in the Outbox are not send immediately, but are stored in a queue.<br />The drush command is <strong>activitypub:process-outbox</strong>')
+      '#description' => $this->t('Activities in the Outbox are not send immediately, but are prepared and stored in a queue.<br />The drush commands are <strong>activitypub:prepare-outbox</strong> and <strong>activitypub:process-outbox</strong>')
     ];
 
     $form['inbox'] = [
