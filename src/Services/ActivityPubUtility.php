@@ -13,7 +13,8 @@ use Drupal\Core\File\FileSystemInterface;
 use Drupal\user\UserInterface;
 use HttpSignatures\Context;
 use Nyholm\Psr7\Factory\Psr17Factory;
-use phpseclib\Crypt\RSA;
+use phpseclib3\Crypt\PublicKeyLoader;
+use phpseclib3\Crypt\RSA;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Component\HttpFoundation\Request;
@@ -236,13 +237,18 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     if (!isset($date)) {
       $date = gmdate('D, d M Y H:i:s T', time());
     }
+    try {
+      $key = PublicKeyLoader::loadPrivateKey($this->getPrivateKey($private_key_path))->withHash('sha256')->withMGFHash('sha256');
+      $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
+      /** $key must be instanceof \phpseclib3\Crypt\Common\PrivateKey) */
+      //$key->withPadding(RSA::SIGNATURE_PKCS1);
+      return $key->sign($plaintext);
+    }
+    catch (\Exception $e) {
+      $this->logger->error('Error creating the signature: @message', ['@message' => $e->getMessage()]);
+    }
 
-    $rsa = new RSA();
-    $rsa->loadKey($this->getPrivateKey($private_key_path));
-    $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
-    $rsa->setHash("sha256");
-    $rsa->setSignatureMode(RSA::SIGNATURE_PKCS1);
-    return $rsa->sign($plaintext);
+
   }
 
   /**
@@ -260,8 +266,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
 
     try {
 
-      $rsa = new RSA();
-      $keys = $rsa->createKey(4096);
+      $private_key = RSA::createKey(4096);
 
       $dir_path = rtrim(activitypub_keys_path(), '/') . '/' . $path;
       $this->fileSystem->prepareDirectory($dir_path, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
@@ -272,7 +277,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
         $key_uri = "$dir_path/$filename.pem";
 
         // Write key content to key file.
-        $this->fileSystem->saveData($keys[$rsakey], $key_uri, FileSystemInterface::EXISTS_REPLACE);
+        $this->fileSystem->saveData(($rsakey == "publickey")? (string)$private_key : (string)$private_key->getPublicKey(), $key_uri, FileSystemInterface::EXISTS_REPLACE);
 
         // Set correct permission to key file.
         $this->fileSystem->chmod($key_uri, 0600);
