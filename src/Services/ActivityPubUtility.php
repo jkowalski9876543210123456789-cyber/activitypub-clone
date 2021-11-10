@@ -277,7 +277,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
         $key_uri = "$dir_path/$filename.pem";
 
         // Write key content to key file.
-        $this->fileSystem->saveData(($rsakey == "publickey")? (string)$private_key : (string)$private_key->getPublicKey(), $key_uri, FileSystemInterface::EXISTS_REPLACE);
+        $this->fileSystem->saveData(($rsakey == "publickey")? (string)$private_key->getPublicKey() : $private_key, $key_uri, FileSystemInterface::EXISTS_REPLACE);
 
         // Set correct permission to key file.
         $this->fileSystem->chmod($key_uri, 0600);
