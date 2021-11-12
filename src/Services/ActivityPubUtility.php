@@ -11,12 +11,8 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\user\UserInterface;
-use HttpSignatures\Context;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use phpseclib3\Crypt\PublicKeyLoader;
 use phpseclib3\Crypt\RSA;
 use Psr\Log\LoggerInterface;
-use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -238,11 +234,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
       $date = gmdate('D, d M Y H:i:s T', time());
     }
     try {
-      $key = PublicKeyLoader::loadPrivateKey($this->getPrivateKey($private_key_path))->withHash('sha256')->withMGFHash('sha256');
       $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
-      /** $key must be instanceof \phpseclib3\Crypt\Common\PrivateKey) */
-      //$key->withPadding(RSA::SIGNATURE_PKCS1);
-      return $key->sign($plaintext);
+
+      $rsa = RSA::createKey()
+        ->loadPrivateKey($this->getPrivateKey($private_key_path)
+        )->withHash("sha256")->withPadding(RSA::SIGNATURE_PKCS1);
+
+      return $rsa->sign($plaintext);
     }
     catch (\Exception $e) {
       $this->logger->error('Error creating the signature: @message', ['@message' => $e->getMessage()]);
@@ -277,7 +275,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
         $key_uri = "$dir_path/$filename.pem";
 
         // Write key content to key file.
-        $this->fileSystem->saveData(($rsakey == "publickey")? (string)$private_key->getPublicKey() : $private_key, $key_uri, FileSystemInterface::EXISTS_REPLACE);
+        $this->fileSystem->saveData(($rsakey == "publickey") ? (string) $private_key->getPublicKey() : $private_key, $key_uri, FileSystemInterface::EXISTS_REPLACE);
 
         // Set correct permission to key file.
         $this->fileSystem->chmod($key_uri, 0600);
@@ -309,23 +307,54 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $verified = FALSE;
 
     try {
-      $actor = $this->getServer()->actor($actor);
-      $keyId = $actor->get('publicKey')['id'];
-      $publicKeyPem = $actor->getPublicKeyPem();
-      $context = new Context([
-        'keys' => [
-          $keyId => $publicKeyPem,
-        ]
-      ]);
 
-      $psr17Factory = new Psr17Factory();
-      $psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
-      $psrRequest = $psrHttpFactory->createRequest($request);
-      if ($context->verifier()->isSignedWithDigest($psrRequest)) {
-        $verified = TRUE;
+      $actor = $this->getServer()->actor($actor);
+      $publicKeyPem = $actor->getPublicKeyPem();
+
+      $signature = '';
+      $strings = [];
+      $header_signature = $request->headers->get('signature');
+      //file_put_contents('verify', "");
+      //file_put_contents('verify', 'request: ' . $request . "\n--------\n");
+      //file_put_contents('verify', "method:\n" . $request->getMethod() . "\n------\n", FILE_APPEND);
+      //file_put_contents('verify', "path:\n" . $request->getPathInfo() . "\n------\n", FILE_APPEND);
+      //file_put_contents('verify', "signature:\n" . $header_signature . "\n------\n", FILE_APPEND);
+      $sig_explode = explode(",", $header_signature);
+      //file_put_contents('verify', "sig explode:\n" . print_r($sig_explode, 1) . "\n------------\n", FILE_APPEND);
+      foreach ($sig_explode as $entry) {
+        $entry_ex = explode("=", $entry);
+        if (!empty($entry_ex[0]) && !empty($entry_ex[1])) {
+          if ($entry_ex[0] == 'headers') {
+            $ex = explode(" ", str_replace('"', '', $entry_ex[1]));
+            //file_put_contents('verify', "header explode: \n" . print_r($ex, 1) . "\n------------\n", FILE_APPEND);
+            foreach ($ex as $header_key) {
+              if ($header_key == '(request-target)') {
+                $strings[] = '(request-target): ' . strtolower($request->getMethod()) . ' ' . $request->getPathInfo();
+              }
+              else {
+                $strings[] = $header_key .': ' . $request->headers->get($header_key);
+              }
+            }
+          }
+          if ($entry_ex[0] == 'signature') {
+            $signature = str_replace(['"', 'signature='], '', $entry);
+          }
+        }
       }
-      else {
-        $verified = $context->verifier()->isSigned($psrRequest);
+      //file_put_contents('verify', "strings:\n" . print_r($strings, 1) . "\n------------\n", FILE_APPEND);
+      //file_put_contents('verify', "signature: \n" . print_r($signature, 1) . "\n------------\n", FILE_APPEND);
+
+      $data = implode("\n", $strings);
+      //file_put_contents('verify', "data:\n" . print_r($data, 1) . "\n------------\n", FILE_APPEND);
+      //'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '",algorithm="rsa-sha256"',
+      //$plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
+
+      if (!empty($data) && !empty($signature)) {
+        $rsa = RSA::createKey()
+          ->loadPublicKey($publicKeyPem)
+          ->withHash('sha256')
+          ->withPadding(RSA::SIGNATURE_PKCS1);
+        $verified = $rsa->verify($data, base64_decode($signature, true));
       }
     }
     catch (\Exception $e) {

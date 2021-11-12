@@ -14,12 +14,6 @@ class OutboxTest extends ActivityPubTestBase {
 
   /**
    * Test outbox responses.
-   *
-   * @throws \Behat\Mink\Exception\ExpectationException
-   * @throws \Behat\Mink\Exception\ResponseTextException
-   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
-   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
-   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function testOutboxResponse() {
     $assert_session = $this->assertSession();
