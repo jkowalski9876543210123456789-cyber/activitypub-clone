@@ -329,7 +329,8 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
             //file_put_contents('verify', "header explode: \n" . print_r($ex, 1) . "\n------------\n", FILE_APPEND);
             foreach ($ex as $header_key) {
               if ($header_key == '(request-target)') {
-                $strings[] = '(request-target): ' . strtolower($request->getMethod()) . ' ' . $request->getPathInfo();
+                $parsed = parse_url($request->getPathInfo());
+                $strings[] = '(request-target): ' . strtolower($request->getMethod()) . ' ' . $parsed['path'];
               }
               else {
                 $strings[] = $header_key .': ' . $request->headers->get($header_key);
