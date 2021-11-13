@@ -169,7 +169,6 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   public function handleOutboxQueue($send = TRUE, $remove_item_from_queue = TRUE, $debug = FALSE) {
     $end = time() + 15;
     $release_items = [];
-    $debug = TRUE;
     $this->setDebug($debug);
     $server = $this->activityPubUtility->getServer();
 

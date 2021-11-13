@@ -15,7 +15,7 @@ class OutboxTest extends ActivityPubTestBase {
   /**
    * Test outbox responses.
    */
-  public function _testOutboxResponse() {
+  public function testOutboxResponse() {
     $assert_session = $this->assertSession();
     $page = $this->getSession()->getPage();
 
@@ -168,7 +168,7 @@ class OutboxTest extends ActivityPubTestBase {
   /**
    * Tests delete requests.
    */
-  public function _testDeleteRequest() {
+  public function testDeleteRequest() {
     $assert_session = $this->assertSession();
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */

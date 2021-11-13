@@ -328,7 +328,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
             $this->debug("header explode: \n" . print_r($ex, 1));
             foreach ($ex as $header_key) {
               if ($header_key == '(request-target)') {
-                $parsed = parse_url($request->getPathInfo());
+                $parsed = parse_url($request->getRequestUri());
                 $strings[] = '(request-target): ' . strtolower($request->getMethod()) . ' ' . $parsed['path'];
               }
               else {
@@ -393,8 +393,8 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * @param $var
    */
   protected function debug($var) {
-    print_r($var);
-    echo "<br /><br />-------------------------------<br /><br />";
+    //print_r($var);
+    //echo "<br /><br />-------------------------------<br /><br />";
   }
 
 }
