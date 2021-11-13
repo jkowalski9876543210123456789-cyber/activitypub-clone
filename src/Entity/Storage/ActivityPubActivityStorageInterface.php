@@ -19,6 +19,15 @@ interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterf
   public function getActivities($conditions = []);
 
   /**
+   * Get activity records.
+   *
+   * @param array $conditions
+   *
+   * @return array $records
+   */
+  public function getActivityRecords($conditions = []);
+
+  /**
    * Get activity count.
    *
    * @param array $conditions

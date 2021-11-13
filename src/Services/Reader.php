@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 use Drupal\reader\ReaderBase;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -111,6 +112,7 @@ class Reader extends ReaderBase {
       return [];
     }
 
+
     $conditions = [
       'uid' => $this->currentUser->id(),
       'status' => 1,
@@ -118,14 +120,25 @@ class Reader extends ReaderBase {
       'is_read' => 0,
       'type' => ['Create', 'Like', 'Announce'],
     ];
-    $unread = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
+
+    $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
+    if (!empty($following)) {
+      $conditions['actor'] = $following;
+    }
+
+    $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
     return [
       'label' => $this->t('Fediverse'),
       'channels' => [
         (object) [
+          'uid' => 'home',
+          'unread' => $unread_home,
+          'name' => $this->t('Home')
+        ],
+        (object) [
           'uid' => 'local',
-          'unread' => $unread,
+          'unread' => 0,
           'name' => $this->t('Local timeline')
         ],
       ],
@@ -215,10 +228,50 @@ class Reader extends ReaderBase {
   /**
    * Get the actor for the current user.
    *
-   * @return bool
+   * @return bool|NULL|\Drupal\activitypub\Entity\ActivitypubActorInterface
    */
   protected function getActor() {
-    return $this->currentUser->hasPermission('access reader') && (bool) $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
+    if ($this->currentUser->hasPermission('access reader')) {
+      return $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
+    }
+
+    return FALSE;
+  }
+
+  /**
+   * Get actors.
+   *
+   * @param $type
+   *   The type of followers.
+   *
+   * @return array
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function getActors($type) {
+    $items = [];
+
+    $actor = $this->getActor();
+    $conditions = ['type' => 'Follow', 'status' => 1];
+    $url = Url::fromRoute('activitypub.user.self', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
+    if ($type == ActivityPubActivityInterface::FOLLOWERS) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
+      $conditions['object'] = $url;
+      $conditions['collection'] = ActivityPubActivityInterface::INBOX;
+    }
+    else {
+      $conditions['actor'] = $url;
+      $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
+    }
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+    $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+    $records = $storage->getActivityRecords($conditions);
+    foreach ($records as $record) {
+      $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $record->actor : $record->object;
+    }
+
+    return $items;
   }
 
   /**
@@ -255,10 +308,18 @@ class Reader extends ReaderBase {
     if (isset($_SESSION['activitypub_status'])) {
       $query->condition('is_read', 0);
     }
+
+    if ($id == 'home') {
+      $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
+      if (!empty($following)) {
+        $query->condition('actor', $following, 'IN');
+      }
+    }
+
     $ids = $query->execute();
     $activities = $storage->loadMultiple($ids);
     foreach ($activities as $activity) {
-      if ($item = $this->buildMicrosubItem($activity, $server)) {
+      if ($item = $this->buildMicrosubItem($activity, $server, $id)) {
         $items[] = $item;
       }
     }
@@ -283,17 +344,18 @@ class Reader extends ReaderBase {
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
    * @param \ActivityPhp\Server $server
+   * @param string $id
    *
    * @return \stdClass $item
    */
-  protected function buildMicrosubItem(ActivityPubActivityInterface $activity, Server $server) {
+  protected function buildMicrosubItem(ActivityPubActivityInterface $activity, Server $server, string $id) {
 
     $payload = json_decode($activity->getPayLoad(), TRUE);
     $context = json_decode($activity->getContext(), TRUE);
 
     $item = [];
     $item['_id'] = $activity->id();
-    $item['_is_read'] = $activity->isRead();
+    $item['_is_read'] = !($id == 'home') || $activity->isRead();
     $item['type'] = 'entry';
     $item['url'] = $activity->getObject();
     $item['published'] = $this->dateFormatter->format($activity->getCreatedTime(), 'custom','Y-m-dTH:i:s');
@@ -306,7 +368,7 @@ class Reader extends ReaderBase {
       $item['repost-of'] = [$activity->getObject()];
     }
     elseif ($activity->getType() == 'Create') {
-      if (is_array($payload['object'])) {
+      if (!empty($payload['object']) && is_array($payload['object'])) {
         if (!empty($payload['object']['inReplyTo'])) {
           $item['in-reply-to'] = [$payload['object']['inReplyTo']];
         }

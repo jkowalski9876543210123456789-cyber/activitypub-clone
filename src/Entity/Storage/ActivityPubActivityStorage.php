@@ -21,6 +21,14 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
   /**
    * {@inheritdoc}
    */
+  public function getActivityRecords($conditions = []) {
+    $query = $this->getBaseQuery($conditions);
+    return $query->execute()->fetchAll();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getActivityCount($conditions = []) {
     $query = $this->getBaseQuery($conditions);
     return $query->countQuery()->execute()->fetchField();
@@ -35,7 +43,7 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
    */
   protected function getBaseQuery($conditions = []) {
     $query = $this->database->select($this->getBaseTable(), 't');
-    $query->fields('t', ['id']);
+    $query->fields('t', ['id', 'actor', 'object']);
     foreach ($conditions as $key => $value) {
       $operator = is_array($value) ? 'IN' : '=';
       if (strpos($key, '!') !== FALSE) {
