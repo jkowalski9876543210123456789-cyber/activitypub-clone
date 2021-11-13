@@ -9,6 +9,7 @@ use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
+use Drupal\views\Views;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -146,7 +147,19 @@ class UserController extends BaseController {
       ];
     }
     else {
-      return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render();
+      /** @var \Drupal\views\ViewEntityInterface $view */
+      $view = NULL;
+      try {
+        $view = $this->entityTypeManager()->getStorage('view')->load('activitypub_user_activities');
+      }
+      catch (\Exception $ignored) {}
+      if ($view && $view->status()) {
+        $view = Views::getView('activitypub_user_activities');
+        return $view->render('block_1');
+      }
+      else {
+        return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render();
+      }
     }
   }
 }

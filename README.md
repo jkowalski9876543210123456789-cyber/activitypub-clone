@@ -162,6 +162,9 @@ stored and outgoing posts to your followers.
 types will be stored, but do not have any impact.
 
 An overview can be found at user/x/activitypub.
+A default view which exposes a block is available, but disabled by default.
+If enabled, this block will be used on user/x/activitypub with default exposed
+filters.
 
 ## Signature verification
 

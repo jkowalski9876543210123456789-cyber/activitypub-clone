@@ -28,6 +28,7 @@ use Drupal\user\EntityOwnerTrait;
  *     "storage" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage",
  *     "storage_schema" = "Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageSchema",
  *     "list_builder" = "Drupal\activitypub\Entity\ActivityPubActivityListBuilder",
+ *     "views_data" = "Drupal\views\EntityViewsData",
  *     "route_provider" = {
  *       "html" = "Drupal\activitypub\Entity\ActivityPubActivityRouteProvider",
  *     },
