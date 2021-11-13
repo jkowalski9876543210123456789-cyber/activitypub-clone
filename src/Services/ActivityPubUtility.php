@@ -314,19 +314,18 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
       $signature = '';
       $strings = [];
       $header_signature = $request->headers->get('signature');
-      //file_put_contents('verify', "");
-      //file_put_contents('verify', 'request: ' . $request . "\n--------\n");
-      //file_put_contents('verify', "method:\n" . $request->getMethod() . "\n------\n", FILE_APPEND);
-      //file_put_contents('verify', "path:\n" . $request->getPathInfo() . "\n------\n", FILE_APPEND);
-      //file_put_contents('verify', "signature:\n" . $header_signature . "\n------\n", FILE_APPEND);
+      $this->debug('request: ' . $request);
+      $this->debug("method:\n" . $request->getMethod());
+      $this->debug("path:\n" . $request->getPathInfo());
+      $this->debug("signature:\n" . $header_signature);
       $sig_explode = explode(",", $header_signature);
-      //file_put_contents('verify', "sig explode:\n" . print_r($sig_explode, 1) . "\n------------\n", FILE_APPEND);
+      $this->debug("sig explode:\n" . print_r($sig_explode, 1));
       foreach ($sig_explode as $entry) {
         $entry_ex = explode("=", $entry);
         if (!empty($entry_ex[0]) && !empty($entry_ex[1])) {
           if ($entry_ex[0] == 'headers') {
             $ex = explode(" ", str_replace('"', '', $entry_ex[1]));
-            //file_put_contents('verify', "header explode: \n" . print_r($ex, 1) . "\n------------\n", FILE_APPEND);
+            $this->debug("header explode: \n" . print_r($ex, 1));
             foreach ($ex as $header_key) {
               if ($header_key == '(request-target)') {
                 $parsed = parse_url($request->getPathInfo());
@@ -342,11 +341,11 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
           }
         }
       }
-      //file_put_contents('verify', "strings:\n" . print_r($strings, 1) . "\n------------\n", FILE_APPEND);
-      //file_put_contents('verify', "signature: \n" . print_r($signature, 1) . "\n------------\n", FILE_APPEND);
+      $this->debug("strings:\n" . print_r($strings, 1));
+      $this->debug("signature: \n" . print_r($signature, 1));
 
       $data = implode("\n", $strings);
-      //file_put_contents('verify', "data:\n" . print_r($data, 1) . "\n------------\n", FILE_APPEND);
+      $this->debug("data:\n" . print_r($data, 1));
       //'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '",algorithm="rsa-sha256"',
       //$plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
 
@@ -386,6 +385,16 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
       // Client error: `GET example.com` resulted in a `410 Gone` response: {"error":"Gone"}
       '410 Gone',
     ];
+  }
+
+  /**
+   * Debug helper function.
+   *
+   * @param $var
+   */
+  protected function debug($var) {
+    print_r($var);
+    echo "<br /><br />-------------------------------<br /><br />";
   }
 
 }
