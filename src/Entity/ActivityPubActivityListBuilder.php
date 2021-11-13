@@ -62,24 +62,6 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public function render() {
-    $build = parent::render();
-
-    $conditions = [
-      'uid' => $this->currentUser->id(),
-      'queued' => 1,
-    ];
-    $total = $this->storage->getActivityCount($conditions);
-    $build['queue'] = [
-      '#markup' => '<p>' . $this->t('Items in queue: @count', ['@count' => $total]) . '</p>',
-      '#weight' => -10,
-    ];
-
-    return $build;
-  }
-  /**
-   * {@inheritdoc}
-   */
   public function buildHeader() {
     $header['id'] = $this->t('ID');
     $header['created'] = $this->t('Created');

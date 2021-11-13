@@ -147,6 +147,19 @@ class UserController extends BaseController {
       ];
     }
     else {
+
+      $build = [];
+
+      $conditions = [
+        'uid' => $this->currentUser()->id(),
+        'queued' => 1,
+      ];
+      $total = $this->entityTypeManager()->getStorage('activitypub_activity')->getActivityCount($conditions);
+      $build['queue'] = [
+        '#markup' => '<p>' . $this->t('Items in queue: @count', ['@count' => $total]) . '</p>',
+        '#weight' => -10,
+      ];
+
       /** @var \Drupal\views\ViewEntityInterface $view */
       $view = NULL;
       try {
@@ -155,11 +168,13 @@ class UserController extends BaseController {
       catch (\Exception $ignored) {}
       if ($view && $view->status()) {
         $view = Views::getView('activitypub_user_activities');
-        return $view->render('block_1');
+        $build['list'] = $view->render('block_1');
       }
       else {
-        return $this->entityTypeManager()->getListBuilder('activitypub_activity')->render();
+        $build['list'] = $this->entityTypeManager()->getListBuilder('activitypub_activity')->render();
       }
+
+      return $build;
     }
   }
 }
