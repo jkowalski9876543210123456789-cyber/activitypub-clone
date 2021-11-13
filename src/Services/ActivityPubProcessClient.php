@@ -193,69 +193,71 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         $remove_queue_item = FALSE;
       }
 
-      try {
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
-        $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+      if (!empty($activity)) {
+        try {
+          $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
 
-        $this->debug($build);
+          $this->debug($build);
 
-        // Get inboxes.
-        foreach ($targets as $target) {
-          $target_actor = $server->actor($target);
-          if ($target_actor) {
-            $inbox = (string) $target_actor->get('inbox');
-            if (($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
-              $inbox = $endpoints['sharedInbox'];
-            }
-            $inboxes[$inbox] = $inbox;
-          }
-        }
-
-        if (!empty($inboxes)) {
-          $this->debug($inboxes);
-          $keyId = $activity->getActor();
-
-          // Create digest.
-          $json = json_encode($build);
-          $digest = $this->activityPubUtility->createdigest($json);
-
-          foreach ($inboxes as $inbox) {
-
-            $parsed = parse_url($inbox);
-            $host = $parsed['host'];
-            $path = $parsed['path'];
-            $date = gmdate('D, d M Y H:i:s T', time());
-            $this->debug($parsed);
-
-            // Create signature.
-            $signature = $this->activityPubUtility->createSignature($actor->getName(), $host, $path, $digest, $date);
-
-            $headers = [
-              'Content-Type' => 'application/activity+json',
-              'host' => $host,
-              'date' => $date,
-              'digest' => $digest,
-              'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '",algorithm="rsa-sha256"',
-            ];
-
-            $this->debug($headers);
-
-            if ($send) {
-              try {
-                $response = $this->httpClient->post($inbox, ['body' => $json, 'headers' => $headers]);
-                $this->logger->notice('Outbox response to @inbox for @id: code: @code -  @response', ['@inbox' => $inbox, '@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
+          // Get inboxes.
+          foreach ($targets as $target) {
+            $target_actor = $server->actor($target);
+            if ($target_actor) {
+              $inbox = (string) $target_actor->get('inbox');
+              if (($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
+                $inbox = $endpoints['sharedInbox'];
               }
-              catch (RequestException $e) {
-                $this->logger->error('Outbox exception to @inbox for @id to @inbox: @message', ['@inbox' => $inbox, '@message' => $e->getMessage(), '@id' => $activity->id()]);
-              }
+              $inboxes[$inbox] = $inbox;
             }
           }
+
+          if (!empty($inboxes)) {
+            $this->debug($inboxes);
+            $keyId = $activity->getActor();
+
+            // Create digest.
+            $json = json_encode($build);
+            $digest = $this->activityPubUtility->createdigest($json);
+
+            foreach ($inboxes as $inbox) {
+
+              $parsed = parse_url($inbox);
+              $host = $parsed['host'];
+              $path = $parsed['path'];
+              $date = gmdate('D, d M Y H:i:s T', time());
+              $this->debug($parsed);
+
+              // Create signature.
+              $signature = $this->activityPubUtility->createSignature($actor->getName(), $host, $path, $digest, $date);
+
+              $headers = [
+                'Content-Type' => 'application/activity+json',
+                'host' => $host,
+                'date' => $date,
+                'digest' => $digest,
+                'Signature' => 'keyId="' . $keyId . '#main-key",headers="(request-target) host date digest",signature="' . base64_encode($signature) . '",algorithm="rsa-sha256"',
+              ];
+
+              $this->debug($headers);
+
+              if ($send) {
+                try {
+                  $response = $this->httpClient->post($inbox, ['body' => $json, 'headers' => $headers]);
+                  $this->logger->notice('Outbox response to @inbox for @id: code: @code -  @response', ['@inbox' => $inbox, '@id' => $activity->id(), '@code' => $response->getStatusCode(), '@response' => (string) $response->getBody()]);
+                }
+                catch (RequestException $e) {
+                  $this->logger->error('Outbox exception to @inbox for @id to @inbox: @message', ['@inbox' => $inbox, '@message' => $e->getMessage(), '@id' => $activity->id()]);
+                }
+              }
+            }
+          }
         }
-      }
-      catch (\Exception $e) {
-        $this->debug($e->getMessage());
-        $this->logger->error('Outbox general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+        catch (\Exception $e) {
+          $this->debug($e->getMessage());
+          $this->logger->error('Outbox general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+        }
       }
 
       // Remove or release the queue item.
