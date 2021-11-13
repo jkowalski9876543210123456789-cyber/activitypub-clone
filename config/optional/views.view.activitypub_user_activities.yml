@@ -819,49 +819,6 @@ display:
           entity_type: activitypub_activity
           entity_field: actor
           plugin_id: string
-        collection:
-          id: collection
-          table: activitypub_activity
-          field: collection
-          relationship: none
-          group_type: group
-          admin_label: ''
-          operator: contains
-          value: ''
-          group: 1
-          exposed: true
-          expose:
-            operator_id: collection_op
-            label: Collection
-            description: ''
-            use_operator: false
-            operator: collection_op
-            operator_limit_selection: false
-            operator_list: {  }
-            identifier: collection
-            required: false
-            remember: false
-            multiple: false
-            remember_roles:
-              authenticated: authenticated
-              anonymous: '0'
-              administrator: '0'
-            placeholder: ''
-          is_grouped: false
-          group_info:
-            label: ''
-            description: ''
-            identifier: ''
-            optional: true
-            widget: select
-            multiple: false
-            remember: false
-            default_group: All
-            default_group_multiple: {  }
-            group_items: {  }
-          entity_type: activitypub_activity
-          entity_field: collection
-          plugin_id: string
         object:
           id: object
           table: activitypub_activity
@@ -872,21 +829,24 @@ display:
           operator: contains
           value: ''
           group: 1
-          exposed: false
+          exposed: true
           expose:
-            operator_id: ''
-            label: ''
+            operator_id: object_op
+            label: Object
             description: ''
             use_operator: false
-            operator: ''
+            operator: object_op
             operator_limit_selection: false
             operator_list: {  }
-            identifier: ''
+            identifier: object
             required: false
             remember: false
             multiple: false
             remember_roles:
               authenticated: authenticated
+              anonymous: '0'
+              editor: '0'
+              administrator: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -946,6 +906,179 @@ display:
           entity_type: activitypub_activity
           entity_field: type
           plugin_id: string
+        collection:
+          id: collection
+          table: activitypub_activity
+          field: collection
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: contains
+          value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: collection_op
+            label: Collection
+            description: ''
+            use_operator: false
+            operator: collection_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: collection
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              editor: '0'
+              administrator: '0'
+            placeholder: ''
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          entity_type: activitypub_activity
+          entity_field: collection
+          plugin_id: string
+        processed:
+          id: processed
+          table: activitypub_activity
+          field: processed
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '='
+          value: All
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Processed
+            description: ''
+            use_operator: false
+            operator: processed_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: processed
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              editor: '0'
+              administrator: '0'
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          entity_type: activitypub_activity
+          entity_field: processed
+          plugin_id: boolean
+        queued:
+          id: queued
+          table: activitypub_activity
+          field: queued
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '='
+          value: All
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Queued
+            description: ''
+            use_operator: false
+            operator: queued_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: queued
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              editor: '0'
+              administrator: '0'
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          entity_type: activitypub_activity
+          entity_field: queued
+          plugin_id: boolean
+        status:
+          id: status
+          table: activitypub_activity
+          field: status
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '='
+          value: All
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Status
+            description: ''
+            use_operator: false
+            operator: status_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: status
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              editor: '0'
+              administrator: '0'
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          entity_type: activitypub_activity
+          entity_field: status
+          plugin_id: boolean
       sorts:
         created:
           id: created
@@ -964,7 +1097,18 @@ display:
           entity_field: created
           plugin_id: date
       title: Activities
-      header: {  }
+      header:
+        area_text_custom:
+          id: area_text_custom
+          table: views
+          field: area_text_custom
+          relationship: none
+          group_type: group
+          admin_label: ''
+          empty: true
+          tokenize: false
+          content: 'Quick filters: <a href="?collection=inbox">Inbox</a> - <a href="?collection=outbox">Outbox</a> - <a href="?collection=Outbox&type=Follow&status=1">Following</a> - <a href="?collection=Inbox&type=Follow&status=1">Followers</a>'
+          plugin_id: text_custom
       footer: {  }
       empty: {  }
       relationships: {  }
@@ -1007,6 +1151,10 @@ display:
           plugin_id: numeric
       display_extenders: {  }
       use_ajax: true
+      filter_groups:
+        operator: AND
+        groups:
+          1: AND
     cache_metadata:
       max-age: -1
       contexts:
