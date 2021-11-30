@@ -57,12 +57,16 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
   /**
    * {@inheritdoc}
    */
-  public function changeReadStatus($status, $items = []) {
+  public function changeReadStatus($status, $id, $items = []) {
     $is_read_condition = $status ? 0 : 1;
     $query = $this->database->update('activitypub_activity')
       ->fields(['is_read' => $status])
       ->condition('type', ['Create', 'Like', 'Announce'], 'IN')
       ->condition('is_read', $is_read_condition);
+
+    if ($id != 'direct') {
+      $query->condition('direct', 0);
+    }
 
     if (!empty($items)) {
       $query->condition('id', $items, 'IN');

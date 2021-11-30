@@ -118,7 +118,7 @@ class InboxController extends BaseController {
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $count = (int) $storage->getActivityCount($conditions);
+    $count = $storage->getActivityCount($conditions);
 
     return $count === 1;
   }

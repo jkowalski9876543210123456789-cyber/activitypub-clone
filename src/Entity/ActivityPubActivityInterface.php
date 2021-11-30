@@ -140,6 +140,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function isRead();
 
   /**
+   * Returns whether the item is Direct message or not.
+   *
+   * @return bool
+   */
+  public function isDirectMessage();
+
+  /**
    * Get the raw to value.
    *
    * @return string
@@ -157,8 +164,21 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * Inbox pre save call.
    *
    * @param $doSave
+   *   Whether to save the activity, defaults to TRUE.
    */
   public function preInboxSave(&$doSave);
+
+  /**
+   * Outbox pre save call.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity being saved, usually a node.
+   * @param \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType
+   *   The activitypub type.
+   * @param $doSave
+   *   Whether to save the activity, defaults to TRUE.
+   */
+  public function preOutboxSave(EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave);
 
   /**
    * Act on entity delete.

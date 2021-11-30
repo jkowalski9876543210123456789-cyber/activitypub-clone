@@ -345,13 +345,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   public function submitOutboxForm($form, FormStateInterface $form_state) {
     /** @var \Drupal\Core\Entity\EntityInterface $entity */
     $entity = $form_state->getFormObject()->getEntity();
-    if (method_exists($entity, 'isPublished') && $entity->isPublished() && ($type = $form_state->getValue('activitypub_type'))) {
+    if ($type = $form_state->getValue('activitypub_type')) {
 
       /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
       $activityPubType = $this->typeStorage->load($type);
 
       $values = [
-        'status' => TRUE,
         'collection' => 'outbox',
         'config_id' => $type,
         'type' => $activityPubType->getPlugin()['configuration']['activity'],
@@ -360,6 +359,8 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'entity_type_id' => $entity->getEntityTypeId(),
         'entity_id' => $entity->id(),
         'processed' => FALSE,
+        'status' => TRUE,
+        'direct' => FALSE,
       ];
 
       if ($to = $form_state->getValue('activitypub_to')) {
@@ -368,9 +369,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
-      $activity->save();
-      $this->activityPubProcessClient->createQueueItem($activity);
-      Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
+      $doSave = TRUE;
+      $activity->preOutboxSave($entity, $activityPubType, $doSave);
+      if ($doSave) {
+        $activity->save();
+        $this->activityPubProcessClient->createQueueItem($activity);
+        Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
+      }
     }
 
   }

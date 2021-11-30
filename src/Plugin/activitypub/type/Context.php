@@ -12,7 +12,7 @@ use Drupal\Core\Form\FormStateInterface;
  *
  * @ActivityPubType(
  *   id = "activitypub_context",
- *   label = @Translation("ActivityPub Context")
+ *   label = @Translation("Context"),
  * )
  */
 class Context extends TypePluginBase {

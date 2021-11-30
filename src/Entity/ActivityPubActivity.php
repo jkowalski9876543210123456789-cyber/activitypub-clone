@@ -217,6 +217,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function isDirectMessage() {
+    return (bool) $this->get('direct')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function buildActivity() {
 
     $activityPubType = NULL;
@@ -308,6 +315,17 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function preOutboxSave(EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {
+    foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
+      /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+      $object = $this->getTypePluginManager()->createInstance($plugin_id);
+      $object->onActivityOutboxPreSave($this, $entity, $activityPubType, $doSave);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function onEntityDelete(EntityInterface $entity) {
     foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
@@ -393,6 +411,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['is_read'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Read'))
+      ->setDefaultValue(0);
+
+    $fields['direct'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Direct'))
       ->setDefaultValue(0);
 
     return $fields;

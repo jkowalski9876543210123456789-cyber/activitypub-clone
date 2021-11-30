@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\DependentPluginInterface;
 use Drupal\Core\Entity\EntityInterface;
@@ -56,6 +57,23 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
    *   to be saved.
    */
   public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave);
+
+  /**
+   * Act on outbox pre save.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *   The activity being saved.
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity being saved, usually a node.
+   * @param \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType
+   *   The activitypub type.
+   * @param $doSave
+   *   Whether to save the activity. Set to FALSE if you don't want the activity
+   *   to be saved.
+   *
+   * @return mixed
+   */
+  public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave);
 
   /**
    * Act on post save of an activity.

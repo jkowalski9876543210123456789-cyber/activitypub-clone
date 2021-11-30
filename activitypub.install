@@ -83,3 +83,19 @@ function activitypub_update_8005() {
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_manager->installFieldStorageDefinition('context', 'activitypub_activity', 'activitypub', $field);
 }
+
+/**
+ * Installs the "Direct message" field for activity.
+ */
+function activitypub_update_8006() {
+  $field =  BaseFieldDefinition::create('boolean')->setLabel('Direct message');
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('direct', 'activitypub_activity', 'activitypub', $field);
+}
+
+/**
+ * Updates direct to 0.
+ */
+function activitypub_update_8007() {
+  \Drupal::database()->update('activitypub_activity')->fields(['direct' => 0])->execute();
+}

@@ -7,7 +7,7 @@ come.
 
 The module has been tested with the following federated platforms:
 
-- Mastodon: follow/accept, post articles/notes (with image), reply
+- Mastodon: follow/accept, post articles/notes (with image), reply, DM
 - Pleroma: follow/accept, post articles/notes (with image), reply
 - Pixelfed: follow/accept, post photos, reply
 - Write as: follow/accept
@@ -71,7 +71,7 @@ entity which will process this node in the 'ActivityPub outbox' fieldset.
 
 1. The 'Outbox' fieldset has a textarea to enter canonical URLs users in case
 they do not follow you. Any post will be sent automatically in 'cc' to all your
-followers too.
+followers too, unless it's a type which is using the Direct message plugin.
 2. Make sure a Reply, Like or Announce URL point to the id of the post. You can
 get this id from the application/activity+json representation of a post.
 Examples:
@@ -114,12 +114,14 @@ See https://www.drupal.org/project/manage_comment_own_content
 ## Plugins
 
 ActivityPub types (activities, objects, etc) are managed by plugins. This
-module ships with two types of plugins:
+module ships with four types of plugins:
 
-- Dynamic types: map content types and properties
+- Public message: map content types and properties
+- Direct message: map content types and properties like public message, but
+  send as a direct message to a user.
+- Context: can fetch context for Reply, Like and Announce.
 - Static types: manages the 'Accept', 'Follow' and 'Undo' activity type and
   handles the comment creation queue.
-- Context: can fetch context for Reply, Like and Announce.
 
 **Important**: as this module is still alpha, the interface and methods will
 most likely change, so be careful when implementing your own plugin. If a
@@ -313,9 +315,11 @@ function hook_indieweb_micropub_node_saved(NodeInterface $node, $values, $payloa
 
 ### Can I send DM's
 
-You can not at this moment, but you should probably just use e-mail :)
-Although not tested yet, DM's probably will arrive in the inbox when a user
-would send one.
+You can: use the 'Direct message' plugin. This will make 'cc' empty and not
+pass the public url in the 'to' property.
+
+This is alpha, so be careful, and simply don't send important information via
+direct messages!
 
 ## Sponsors
 

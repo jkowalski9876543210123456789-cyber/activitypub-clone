@@ -118,8 +118,23 @@ class OutboxTest extends ActivityPubTestBase {
     // Create type.
     $this->createType('Create', 'page', 'Note');
 
-    // Send to outbox.
+    // Login.
     $this->drupalLogin($this->authenticatedUserOne);
+
+    // Unpublished one should not create a queue item.
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => 'Sending to someone',
+      'body[0][value]' => 'Hello unknown follower!',
+      'activitypub_type' => 'map',
+      'activitypub_to' => $object_href,
+      'status[value]' => FALSE,
+    ];
+    $this->drupalPostForm(NULL, $edit, 'Save');
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(0, $count);
+
+    // Now send to outbox.
     $this->drupalGet('node/add/page');
     $edit = [
       'title[0][value]' => 'Sending to someone',
@@ -131,10 +146,17 @@ class OutboxTest extends ActivityPubTestBase {
     $this->drupalLogout();
 
     /** @var \Drupal\node\NodeInterface $node */
-    $node = \Drupal::entityTypeManager()->getStorage('node')->load(1);
+    $node = \Drupal::entityTypeManager()->getStorage('node')->load(2);
 
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = $storage->load(1);
+    $build = $activity->buildActivity();
+    self::assertTrue(in_array(ActivityPubActivityInterface::PUBLIC_URL, $build['to']));
+    self::assertTrue(in_array($object_href, $build['to']));
+
     $this->runOutboxQueue();
 
     // Verify that signature was ok.

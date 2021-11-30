@@ -160,13 +160,14 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @param $activity
    * @param $bundle
    * @param $object
-   * @param $target_entity_type_id
+   * @param string $plugin_id
+   * @param string $target_entity_type_id
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createType($activity, $bundle, $object, $target_entity_type_id = 'node') {
+  protected function createType($activity, $bundle, $object, string $plugin_id = 'activitypub_dynamic_types', string $target_entity_type_id = 'node') {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
       $this->drupalCreateContentType(['type' => 'page']);
@@ -178,7 +179,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       'label' => $bundle . ' - ' . $object,
       'id' => 'map',
       'plugin' => [
-        'id' => 'activitypub_dynamic_types',
+        'id' => $plugin_id,
         'configuration' => [
           'activity' => $activity,
           'object' => $object,

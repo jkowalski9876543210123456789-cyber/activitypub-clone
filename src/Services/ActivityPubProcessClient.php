@@ -111,7 +111,8 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
         $this->debug($build);
 
-        // cc, these are always followers at the moment.
+        // cc, these are always followers at the moment, unless it's a Direct
+        // message.
         if (!empty($build['cc'][0])) {
 
           // Get followers.
@@ -131,7 +132,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
         $this->debug($inboxes);
         if (!empty($inboxes) && $created_send_queue_item) {
-          foreach ($inboxes as $host => $targets) {
+          foreach ($inboxes as $targets) {
             $this->createSendQueueItem($activity, $build, $targets);
           }
         }
@@ -183,9 +184,14 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         continue;
       }
 
+      $direct = FALSE;
       $inboxes = [];
       $build = $data['build'];
       $build['@context'] = ActivityPubActivityInterface::CONTEXT_URL;
+      if (isset($build['_drupal_internal_direct'])) {
+        $direct = TRUE;
+        unset($build['_drupal_internal_direct']);
+      }
       $targets = $data['targets'];
 
       $remove_queue_item = TRUE;
@@ -206,7 +212,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
             $target_actor = $server->actor($target);
             if ($target_actor) {
               $inbox = (string) $target_actor->get('inbox');
-              if (($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
+              if (!$direct && ($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
                 $inbox = $endpoints['sharedInbox'];
               }
               $inboxes[$inbox] = $inbox;

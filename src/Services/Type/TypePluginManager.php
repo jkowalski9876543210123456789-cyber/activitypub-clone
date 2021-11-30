@@ -20,4 +20,14 @@ class TypePluginManager extends DefaultPluginManager {
     $this->alterInfo('activitypub_type_plugin_info');
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  protected function findDefinitions() {
+    $definitions = parent::findDefinitions();
+    uasort($definitions, array('Drupal\Component\Utility\SortArray', 'sortByWeightElement'));
+    return $definitions;
+  }
+
+
 }

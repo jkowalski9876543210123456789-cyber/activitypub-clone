@@ -120,6 +120,12 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->isRead(),
     ];
 
+    $form['direct'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Direct message'),
+      '#default_value' => $this->entity->isDirectMessage(),
+    ];
+
     if ($this->entity->isNew()) {
       $form['#title'] = $this->t('Add activity');
 

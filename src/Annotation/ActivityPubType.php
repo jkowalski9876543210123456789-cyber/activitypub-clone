@@ -33,19 +33,10 @@ class ActivityPubType extends Plugin {
   public $label;
 
   /**
-   * The widget description.
+   * The weight of the plugin.
    *
-   * @var \Drupal\Core\Annotation\Translation
-   *
-   * @ingroup plugin_translatable
+   * @var int
    */
-  public $description;
-
-  /**
-   * Class used to retrieve derivative definitions.
-   *
-   * @var string
-   */
-  public $derivative = '';
+  public $weight;
 
 }

@@ -13,7 +13,7 @@ use Drupal\Core\Url;
  *
  * @ActivityPubType(
  *   id = "activitypub_dynamic_types",
- *   label = @Translation("ActivityPub dynamic types")
+ *   label = @Translation("Public message")
  * )
  */
 class DynamicTypes extends TypePluginBase {
@@ -148,7 +148,7 @@ class DynamicTypes extends TypePluginBase {
 
     // Create.
     if ($this->getConfiguration()['activity'] == 'Create') {
-      $activity = [
+      $return = [
         'type' => $this->getConfiguration()['activity'],
         'id' => $this->renderEntityUrl($activity),
         'actor' => $activity->getActor(),
@@ -158,7 +158,7 @@ class DynamicTypes extends TypePluginBase {
       ];
     }
     else {
-      $activity = [
+      $return = [
         'type' => $this->getConfiguration()['activity'],
         'id' => $this->renderEntityUrl($activity),
         'actor' => $activity->getActor(),
@@ -168,7 +168,7 @@ class DynamicTypes extends TypePluginBase {
       ];
     }
 
-    return $activity;
+    return $return;
   }
 
 }

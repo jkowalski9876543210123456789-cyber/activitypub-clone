@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Component\Utility\NestedArray;
@@ -156,6 +157,15 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    * {@inheritdoc}
    */
   public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {
+    if (method_exists($entity, 'isPublished') && !$entity->isPublished()) {
+      $doSave = FALSE;
+    }
+  }
 
   /**
    * {@inheritdoc}

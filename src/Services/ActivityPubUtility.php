@@ -160,7 +160,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   public function alterNodeInfo(array &$data) {
     $data['protocols'] = ['activitypub'];
     $data['usage']['users']['total'] = $this->actorStorage->getActorCount(['status' => 1]);
-    $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1]);
+    $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1, 'direct' => 0]);
   }
 
   /**

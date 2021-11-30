@@ -13,7 +13,7 @@ use Drupal\Core\Url;
  *
  * @ActivityPubType(
  *   id = "activitypub_static_types",
- *   label = @Translation("ActivityPub static types")
+ *   label = @Translation("Static types")
  * )
  */
 class StaticTypes extends TypePluginBase {
@@ -49,7 +49,7 @@ class StaticTypes extends TypePluginBase {
     if ($activity->getType() == 'Follow') {
       /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
       $storage = $this->entityTypeManager->getStorage('activitypub_activity');
-      $activities = $storage->getActivities(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject(), 'collection' => ActivityPubActivityInterface::INBOX]);
+      $activities = $storage->getActivityRecords(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject(), 'collection' => ActivityPubActivityInterface::INBOX]);
       if (!empty($activities)) {
         $doSave = FALSE;
       }
@@ -205,10 +205,17 @@ class StaticTypes extends TypePluginBase {
     // Delete type.
     if ($this->getConfiguration()['activity'] == 'Delete') {
 
-      $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
-      $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
+
+      if (!$activity->isDirectMessage()) {
+        $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
+        $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
+      }
+      else {
+        $to = $activity->getTo();
+        $cc = [];
+      }
       $attributes['to'] = $to;
       $attributes['cc'] = $cc;
 
@@ -223,6 +230,11 @@ class StaticTypes extends TypePluginBase {
         'id' => $id,
         'object' => ['id' => $object_id],
       ];
+
+      if ($activity->isDirectMessage()) {
+        $attributes['_drupal_internal_direct'] = TRUE;
+      }
+
       $return = $attributes;
     }
 
@@ -236,8 +248,6 @@ class StaticTypes extends TypePluginBase {
     if ($activity->getType() == 'Create' && $this->configFactory->get('activitypub.settings')->get('comment_create_enable')) {
       $payload = @json_decode($activity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
-        /** @noinspection PhpUnhandledExceptionInspection */
-        // The exception is caught in the process client.
         $this->handleCommentCreation($activity);
       }
     }
@@ -332,6 +342,7 @@ class StaticTypes extends TypePluginBase {
               ],
             ];
 
+            /** @var \Drupal\comment\CommentInterface $comment */
             $comment = $this->entityTypeManager->getStorage('comment')->create($values);
             $comment->setCreatedTime($activity->getCreatedTime());
             $comment->save();

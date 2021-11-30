@@ -118,6 +118,7 @@ class Reader extends ReaderBase {
       'status' => 1,
       'collection' => 'inbox',
       'is_read' => 0,
+      'direct' => 0,
       'type' => ['Create', 'Like', 'Announce'],
     ];
 
@@ -127,6 +128,9 @@ class Reader extends ReaderBase {
     }
 
     $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
+    $conditions['direct'] = 1;
+    unset($conditions['actor']);
+    $unread_direct = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
     return [
       'label' => $this->t('Fediverse'),
@@ -135,6 +139,11 @@ class Reader extends ReaderBase {
           'uid' => 'home',
           'unread' => $unread_home,
           'name' => $this->t('Home')
+        ],
+        (object) [
+          'uid' => 'direct',
+          'unread' => $unread_direct,
+          'name' => $this->t('Direct messages')
         ],
         (object) [
           'uid' => 'local',
@@ -168,7 +177,7 @@ class Reader extends ReaderBase {
   public function doTimelineAction($action, $id) {
     if ($this->getActor()) {
       if ($action == 'mark-read') {
-        $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus(1);
+        $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus(1, $id);
       }
       if ($action == 'status') {
         if (isset($_SESSION['activitypub_status'])) {
@@ -209,7 +218,7 @@ class Reader extends ReaderBase {
   public function doPostAction($action, $id, $items) {
     if ($action == 'mark-read' || $action == 'mark-unread') {
       $status = $action == 'mark-read' ? 1 : 0;
-      $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus($status, $items);
+      $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus($status, $id, $items);
     }
   }
 
@@ -309,11 +318,20 @@ class Reader extends ReaderBase {
       $query->condition('is_read', 0);
     }
 
-    if ($id == 'home') {
-      $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
-      if (!empty($following)) {
-        $query->condition('actor', $following, 'IN');
-      }
+    switch ($id) {
+      case 'home':
+        $query->condition('direct', 0);
+        $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
+        if (!empty($following)) {
+          $query->condition('actor', $following, 'IN');
+        }
+        break;
+      case 'direct':
+        $query->condition('direct', 1);
+        break;
+      default:
+        $query->condition('direct', 0);
+        break;
     }
 
     $ids = $query->execute();
@@ -355,9 +373,14 @@ class Reader extends ReaderBase {
 
     $item = [];
     $item['_id'] = $activity->id();
-    $item['_is_read'] = !($id == 'home') || $activity->isRead();
+    $item['_is_read'] = !($id == 'home' || $id == 'direct') || $activity->isRead();
     $item['type'] = 'entry';
-    $item['url'] = $activity->getObject();
+    if ($activity->isDirectMessage()) {
+      $item['url'] = !empty($payload['object']['id']) ? $payload['object']['id'] : str_replace('/activity', '', $activity->getExternalId());
+    }
+    else {
+      $item['url'] = $activity->getObject();
+    }
     $item['published'] = $this->dateFormatter->format($activity->getCreatedTime(), 'custom','Y-m-dTH:i:s');
 
     // Content and response type.
