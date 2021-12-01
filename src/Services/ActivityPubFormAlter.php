@@ -319,6 +319,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#type' => 'textarea',
         '#title' => $this->t('Send to'),
         '#description' => $this->t('Add URL\'s of (remote) users line per line. Only add those who do not follow you.'),
+        '#default_value' => !empty($_GET['to']) ? $_GET['to'] : '',
       ];
 
       foreach (array_keys($form['actions']) as $action) {
