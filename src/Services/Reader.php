@@ -8,6 +8,7 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\reader\ReaderBase;
@@ -301,6 +302,8 @@ class Reader extends ReaderBase {
     $items = [];
     $paging = [];
 
+    $limit = Settings::get('reader_activitypub_timeline_limit', 20);
+
     // Get page.
     $page = $this->requestStack->getCurrentRequest()->get('page', 0);
     $server = $this->activityPubUtility->getServer();
@@ -312,7 +315,7 @@ class Reader extends ReaderBase {
       ->condition('status', 1)
       ->condition('collection', 'inbox')
       ->condition('type', $this->activityPubUtility->getTimelineTypes(), 'IN')
-      ->pager(20)
+      ->pager($limit)
       ->sort('id', 'DESC');
     if (isset($_SESSION['activitypub_status'])) {
       $query->condition('is_read', 0);
