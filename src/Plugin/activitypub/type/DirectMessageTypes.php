@@ -44,7 +44,6 @@ class DirectMessageTypes extends DynamicTypes {
    * {@inheritdoc}
    */
   public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {
-    \Drupal::messenger()->addMessage('plugin id: ' . $this->getPluginId());
     parent::onActivityOutboxPreSave($activity, $entity, $activityPubType, $doSave);
     if ($activityPubType->getPlugin()['id'] == 'activitypub_direct_message_types') {
       $doSave = TRUE;
