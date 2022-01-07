@@ -1150,7 +1150,7 @@ display:
           admin_label: ''
           empty: true
           tokenize: false
-          content: 'Quick filters: <a href="?collection=inbox">Inbox</a> - <a href="?collection=outbox">Outbox</a> - <a href="?collection=Outbox&type=Follow&status=1">Following</a> - <a href="?collection=Inbox&type=Follow&status=1">Followers</a> - <a href="?collection=Inbox&direct=1">Direct messages</a>'
+          content: 'Quick filters: <a href="?collection=inbox">Inbox</a> - <a href="?collection=outbox">Outbox</a> - <a href="?collection=outbox&type=Follow&status=1">Following</a> - <a href="?collection=inbox&type=Follow&status=1">Followers</a> - <a href="?collection=inbox&direct=1">Direct messages</a> - <a href="?collection=context">Context</a>'
           plugin_id: text_custom
       footer: {  }
       empty: {  }

@@ -84,67 +84,68 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         $remove_queue_item = FALSE;
       }
 
-      $activity = NULL;
-      try {
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+      if (!empty($activity)) {
+        try {
 
-        // Check the queue value.
-        if (!$activity->isQueued()) {
-          $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
-          continue;
-        }
+          // Check the queue value.
+          if (!$activity->isQueued()) {
+            $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
+            continue;
+          }
 
-        // Build activity.
-        $build = $activity->buildActivity();
+          // Build activity.
+          $build = $activity->buildActivity();
 
-        // Send to.
-        $inboxes = [];
-        $targets = [];
-        if (!empty($build['to'])) {
-          foreach ($build['to'] as $t) {
-            if ($t != ActivityPubActivityInterface::PUBLIC_URL) {
-              $targets[] = $t;
+          // Send to.
+          $inboxes = [];
+          $targets = [];
+          if (!empty($build['to'])) {
+            foreach ($build['to'] as $t) {
+              if ($t != ActivityPubActivityInterface::PUBLIC_URL) {
+                $targets[] = $t;
+              }
+            }
+          }
+
+          $this->debug($build);
+
+          // cc, these are always followers at the moment, unless it's a Direct
+          // message.
+          if (!empty($build['cc'][0])) {
+
+            // Get followers.
+            $conditions = ['type' => 'Follow', 'object' => str_replace('/followers', '', $build['cc'][0]), 'status' => 1];
+            /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $followers */
+            $followers = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($conditions);
+            foreach ($followers as $follower) {
+              $targets[] = $follower->getActor();
+            }
+          }
+
+          // Create inboxes based on host.
+          foreach ($targets as $target) {
+            $parsed = parse_url($target);
+            $inboxes[$parsed['host']][] = $target;
+          }
+
+          $this->debug($inboxes);
+          if (!empty($inboxes) && $created_send_queue_item) {
+            foreach ($inboxes as $targets) {
+              $this->createSendQueueItem($activity, $build, $targets);
             }
           }
         }
-
-        $this->debug($build);
-
-        // cc, these are always followers at the moment, unless it's a Direct
-        // message.
-        if (!empty($build['cc'][0])) {
-
-          // Get followers.
-          $conditions = ['type' => 'Follow', 'object' => str_replace('/followers', '', $build['cc'][0]), 'status' => 1];
-          /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $followers */
-          $followers = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($conditions);
-          foreach ($followers as $follower) {
-            $targets[] = $follower->getActor();
-          }
+        catch (\Exception $e) {
+          $this->debug($e->getMessage());
+          $this->logger->error('Outbox prepare general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
         }
-
-        // Create inboxes based on host.
-        foreach ($targets as $target) {
-          $parsed = parse_url($target);
-          $inboxes[$parsed['host']][] = $target;
-        }
-
-        $this->debug($inboxes);
-        if (!empty($inboxes) && $created_send_queue_item) {
-          foreach ($inboxes as $targets) {
-            $this->createSendQueueItem($activity, $build, $targets);
-          }
-        }
-      }
-      catch (\Exception $e) {
-        $this->debug($e->getMessage());
-        $this->logger->error('Outbox prepare general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
       }
 
       // Remove or release the queue item.
       if ($remove_queue_item) {
-        if ($activity) {
+        if (isset($activity)) {
           try {
             $activity->set('processed', TRUE);
             $activity->set('queued', FALSE);
@@ -299,26 +300,28 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
       $activity = NULL;
       $remove_queue_item = TRUE;
 
-      try {
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
+      if (!empty($activity)) {
+        try {
 
-        // Check the queue value.
-        if (!$activity->isQueued()) {
-          $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
-          continue;
+          // Check the queue value.
+          if (!$activity->isQueued()) {
+            $this->deleteItemFromQueue($item, ACTIVITYPUB_INBOX_QUEUE);
+            continue;
+          }
+
+          $activity->doInboxProcess();
+
+          if (!$remove_item_from_queue) {
+            $remove_queue_item = FALSE;
+          }
+
         }
-
-        $activity->doInboxProcess();
-
-        if (!$remove_item_from_queue) {
-          $remove_queue_item = FALSE;
+        catch (\Exception $e) {
+          $this->debug($e->getMessage());
+          $this->logger->error('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
         }
-
-      }
-      catch (\Exception $e) {
-        $this->debug($e->getMessage());
-        $this->logger->error('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
       }
 
       // Remove or release the queue item.

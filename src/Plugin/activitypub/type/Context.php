@@ -42,8 +42,23 @@ class Context extends TypePluginBase {
       if ($activityPubType && $activityPubType->isEnabled()) {
         $payload = @json_decode($activity->getPayLoad(), TRUE);
         if ((isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) || (in_array($activity->getType(), ['Like', 'Announce']))) {
-          $activity->set('config_id', 'context');
-          $this->activityPubProcessClient->createQueueItem($activity);
+
+          $values = [
+            'uid' => $activity->getOwnerId(),
+            'collection' => ActivityPubActivityInterface::CONTEXT,
+            'config_id' => 'context',
+            'type' => '',
+            'actor' => $activity->getObject(),
+            'object' => $activity->getActor(),
+            'external_id' => $activity->id(),
+            'status' => 0,
+            'payload' => $activity->getPayLoad(),
+          ];
+
+          /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $contextActivity */
+          $contextActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+          $contextActivity->save();
+          $this->activityPubProcessClient->createQueueItem($contextActivity);
         }
       }
     }
@@ -53,14 +68,18 @@ class Context extends TypePluginBase {
    * {@inheritdoc}
    */
   public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
-    if (in_array($activity->getType(), $this->activityPubUtility->getTimelineTypes()) && !$activity->isProcessed() && $activity->getConfigID() == 'context') {
+    if (!$activity->isProcessed() && $activity->getConfigID() == 'context') {
       $url = NULL;
-      $payload = @json_decode($activity->getPayLoad(), TRUE);
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $loadActivity */
+      $loadActivity = $this->entityTypeManager->getStorage('activitypub_activity')->load($activity->getExternalId());
+
+      $payload = @json_decode($loadActivity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
         $url = $payload['object']['inReplyTo'];
       }
-      elseif (in_array($activity->getType(), ['Like', 'Announce'])) {
-        $url = $activity->getObject();
+      elseif (in_array($loadActivity->getType(), ['Like', 'Announce'])) {
+        $url = $loadActivity->getObject();
       }
 
       if (isset($url)) {
@@ -75,7 +94,7 @@ class Context extends TypePluginBase {
           $body = $response->getBody()->getContents();
           $context = @json_decode($body, TRUE);
           if (isset($context['id']) && $context['id'] == $url) {
-            $activity->set('context', $body);
+            $loadActivity->set('context', $body)->save();
           }
         }
         catch (\Exception $ignored) {

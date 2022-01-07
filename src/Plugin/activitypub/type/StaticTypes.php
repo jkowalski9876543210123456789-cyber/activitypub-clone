@@ -141,7 +141,7 @@ class StaticTypes extends TypePluginBase {
     }
 
     // Create comment.
-    if ($activity->getType() == 'Create' && $this->configFactory->get('activitypub.settings')->get('comment_create_enable') && !$update) {
+    if ($activity->getType() == 'Create' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && $this->configFactory->get('activitypub.settings')->get('comment_create_enable') && !$update) {
       $payload = @json_decode($activity->getPayLoad(), TRUE);
       if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
         $activity->set('config_id', 'inbox_reply');

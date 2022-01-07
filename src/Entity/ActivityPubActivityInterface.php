@@ -15,6 +15,9 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   const FOLLOWING = 'following';
   const INBOX = 'inbox';
   const OUTBOX = 'outbox';
+  // This isn't an 'official' collection from the spec. It's used to gather
+  // context information about an activity.
+  const CONTEXT = 'context';
   const CONTEXT_URL = 'https://www.w3.org/ns/activitystreams';
   const SECURITY_URL = 'https://w3id.org/security/v1';
   const PUBLIC_URL = 'https://www.w3.org/ns/activitystreams#Public';

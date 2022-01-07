@@ -203,6 +203,22 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Enables an ActivityPub type.
+   *
+   * @param $type
+   * @param bool $status
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function setTypeStatus($type, bool $status = TRUE) {
+    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $entity */
+    $entity = \Drupal::entityTypeManager()->getStorage('activitypub_type')->load($type);
+    $entity->setStatus($status)->save();
+  }
+
+  /**
    * Generate dummy Activity for a user id.
    *
    * @param $uid
@@ -272,7 +288,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
-   * Runs the outbox queue.
+   * Runs the complete outbox queue.
    */
   protected function runOutboxQueue() {
     if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
@@ -288,6 +304,25 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected function clearQueue($queue_name) {
     \Drupal::database()->delete('queue')->condition('name', $queue_name)->execute();
+  }
+
+  /**
+   * Get queued items.
+   *
+   * @param bool $dump
+   *
+   * @return array
+   */
+  protected function getQueuedItems(bool $dump = FALSE) {
+    $items = [];
+    $records = \Drupal::database()->select('queue', 'q')->fields('q')->orderBy('name', 'DESC');
+    foreach ($records->execute() as $r) {
+      $items[] = $r;
+      if ($dump) {
+        file_put_contents('queued-items', print_r($r, 1) . "\n\n", FILE_APPEND);
+      }
+    }
+    return $items;
   }
 
   /**

@@ -323,7 +323,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       ];
 
       foreach (array_keys($form['actions']) as $action) {
-        if ($action != 'preview' && isset($form['actions'][$action]['#type']) && $form['actions'][$action]['#type'] === 'submit') {
+        if ($action === 'submit' && isset($form['actions'][$action]['#type']) && $form['actions'][$action]['#type'] === 'submit') {
           $form['actions'][$action]['#submit'][] = [$this, 'submitOutboxForm'];
         }
       }
