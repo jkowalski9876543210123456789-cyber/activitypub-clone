@@ -172,10 +172,19 @@ class ActivityPubActivityForm extends ContentEntityForm {
    */
   public function save(array $form, FormStateInterface $form_state) {
     $result = parent::save($form, $form_state);
-    $message_args = ['%label' => $this->entity->label()];
-    $message = $result == SAVED_NEW
-      ? $this->t('Created new ActivityPub activity %label.', $message_args)
-      : $this->t('Updated ActivityPub activity %label.', $message_args);
+
+    if (in_array($this->getRouteMatch()->getRouteName(), ['entity.activitypub_activity.add_form_follow', 'reader.sources'])) {
+      $message_args = ['%label' => $this->entity->getObject()];
+      $message = $result == SAVED_NEW
+        ? $this->t('Started following %label.', $message_args)
+        : $this->t('Updated %label.', $message_args);
+    }
+    else {
+      $message_args = ['%label' => $this->entity->label()];
+      $message = $result == SAVED_NEW
+        ? $this->t('Created new ActivityPub activity %label.', $message_args)
+        : $this->t('Updated ActivityPub activity %label.', $message_args);
+    }
     $this->messenger()->addStatus($message);
     Cache::invalidateTags(['user:' . $this->entity->getOwnerId()]);
     $form_state->setRedirectUrl(Url::fromRoute('activitypub.user.activities', ['user' => $this->entity->getOwnerId()]));
@@ -188,7 +197,7 @@ class ActivityPubActivityForm extends ContentEntityForm {
   protected function actionsElement(array $form, FormStateInterface $form_state) {
     $element = parent::actionsElement($form, $form_state);
 
-    if ($this->getRouteMatch()->getRouteName() == 'entity.activitypub_activity.add_form_follow') {
+    if (in_array($this->getRouteMatch()->getRouteName(), ['entity.activitypub_activity.add_form_follow', 'reader.sources'])) {
       $element['submit']['#value'] = $this->t('Follow');
     }
 
@@ -201,7 +210,7 @@ class ActivityPubActivityForm extends ContentEntityForm {
    * @param $form
    */
   protected function alterForm(&$form) {
-    if ($this->getRouteMatch()->getRouteName() == 'entity.activitypub_activity.add_form_follow') {
+    if (in_array($this->getRouteMatch()->getRouteName(), ['entity.activitypub_activity.add_form_follow', 'reader.sources'])) {
       $form['type']['#default_value'] = 'Follow';
       $form['collection']['#default_value'] = ActivityPubActivityInterface::OUTBOX;
       $form['config_id']['#default_value'] = 'follow';

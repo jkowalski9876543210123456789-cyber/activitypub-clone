@@ -134,19 +134,20 @@ function activitypub_default_avatar_path() {
 
 /**
  * Implements hook_reader_channels().
- *
- * @return array[]
  */
 function activitypub_reader_channels() {
   return \Drupal::service('activitypub.reader')->getChannels();
 }
 
 /**
+ * Implements hook_reader_sources().
+ */
+function activitypub_reader_sources($op) {
+  return \Drupal::service('activitypub.reader')->getSourcesPage($op);
+}
+
+/**
  * Implements hook_reader_timeline().
- *
- * @param $id
- *
- * @return array[]
  */
 function activitypub_reader_timeline($id, $search = NULL) {
   return \Drupal::service('activitypub.reader')->getTimeline($id);

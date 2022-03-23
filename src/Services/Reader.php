@@ -5,7 +5,9 @@ namespace Drupal\activitypub\Services;
 use ActivityPhp\Server;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityFormBuilderInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Link;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Site\Settings;
@@ -54,6 +56,13 @@ class Reader extends ReaderBase {
   protected $entityTypeManager;
 
   /**
+   * The entity form builder.
+   *
+   * @var \Drupal\Core\Entity\EntityFormBuilderInterface
+   */
+  protected $entityFormBuilder;
+
+  /**
    * @var \Drupal\Core\Datetime\DateFormatInterface
    */
   protected $dateFormatter;
@@ -77,6 +86,8 @@ class Reader extends ReaderBase {
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
+   * @param \Drupal\Core\Entity\EntityFormBuilderInterface $entity_form_builder
+   *   The entity form builder.
    * @param \Drupal\Core\Session\AccountInterface $current_user
    *   The current user.
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
@@ -93,8 +104,9 @@ class Reader extends ReaderBase {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility, ActivityPubMediaCacheInterface $activitypub_media_cache) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, EntityFormBuilderInterface $entity_form_builder, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility, ActivityPubMediaCacheInterface $activitypub_media_cache) {
     $this->entityTypeManager = $entity_type_manager;
+    $this->entityFormBuilder = $entity_form_builder;
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->currentUser = $current_user;
     $this->requestStack = $request_stack;
@@ -153,6 +165,78 @@ class Reader extends ReaderBase {
         ],
       ],
     ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getSourcesPage($op) {
+    switch ($op) {
+
+      case 'add':
+        $build = $this->addSourcesButton($this->t('Back to follow collection'), 'activitypub');
+        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->create();
+        $form = $this->entityFormBuilder->getForm($activity);
+        $form['#action'] .= '?destination=/reader/sources/activitypub';
+        $build['add'] = $form;
+        break;
+
+      case 'delete':
+        $build = $this->addSourcesButton($this->t('Back to follow collection'), 'activitypub');
+        $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($_GET['id']);
+        if (!$activity->isPublished()) {
+          $form = $this->entityFormBuilder->getForm($activity, 'delete');
+          $form['actions']['cancel']['#access'] = FALSE;
+          $form['#action'] .= '&destination=/reader/sources/activitypub';
+          $build['delete'] = $form;
+        }
+        else {
+          $build['delete'] = ['#markup' => '<div class="form-actions side-padding">' . $this->t(' This action cannot be undone.') . '</div>'];
+          $build['actions'] = [
+            '#prefix' => '<div class="form-actions side-padding">',
+            '#suffix' => '</div>',
+            'delete' => [
+              '#type' => 'link',
+              '#title' => 'delete',
+              '#url' => $activity->toUrl('undo', ['query' => ['destination' => 'reader/sources/activitypub']]),
+              '#attributes' => ['class' => ['button']],
+            ],
+          ];
+        }
+        $build['delete']['#prefix'] = $this->addSourcesConfirmDeleteText($activity->getObject());
+        break;
+
+      default:
+        $build = $this->addSourcesButton($this->t('+ Follow'), 'activitypub', 'add');
+
+        $rows = [];
+        $following_properties = [
+          'collection' => 'outbox',
+          'type' => 'Follow',
+        ];
+        $following = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($following_properties);
+        foreach ($following as $follow) {
+          $row = [];
+          $row[] = ['data' => ['#markup' => $follow->getObject() . (!$follow->isPublished() ? '<br /><div class="smaller-text">' . $this->t('Waiting for confirmation') . '</div>' : '')]];
+          $row[] = Link::fromTextAndUrl($this->t('Unfollow'), Url::fromRoute('reader.sources', [
+            'module' => 'activitypub',
+            'op' => 'delete',
+          ], ['query' => ['id' => $follow->id()]]))->toString();
+          $rows[] = $row;
+        }
+
+        $build['table'] = [
+          '#type' => 'table',
+          '#rows' => $rows,
+          '#empty' => $this->t('No followers available'),
+          '#attributes' => ['class' => ['reader-content-table']],
+        ];
+
+        break;
+    }
+
+    $build['#title'] = $this->t('Manage Fediverse Followers');
+    return $build;
   }
 
   /**
