@@ -132,9 +132,12 @@ class StaticTypes extends TypePluginBase {
 
     // Undo request.
     if ($activity->getType() == 'Undo' && !$update) {
-      $payload = @json_decode($activity->getPayLoad(), TRUE);
-      if (isset($payload['object']) && isset($payload['object']['type']) && $payload['object']['type'] == 'Follow') {
+      $build = $activity->buildActivity();
+      if (isset($build['object']) && isset($build['object']['type']) && $build['object']['type'] == 'Follow') {
         foreach ($this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Follow', 'actor' => $activity->getActor(), 'object' => $activity->getObject()]) as $a) {
+          $a->delete();
+        }
+        foreach ($this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties(['type' => 'Accept', 'object' => $activity->getActor(), 'actor' => $activity->getObject()]) as $a) {
           $a->delete();
         }
       }

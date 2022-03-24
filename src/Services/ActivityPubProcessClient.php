@@ -210,6 +210,14 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           // Get inboxes.
           foreach ($targets as $target) {
+
+            // Ignore 'https://example.com/user/random' target which is used in
+            // the follow test, we don't care about it that the call is going
+            // out.
+            if ($target == ACTIVITYPUB_FOLLOW_TEST_USER) {
+              continue;
+            }
+
             $target_actor = $server->actor($target);
             if ($target_actor) {
               $inbox = (string) $target_actor->get('inbox');

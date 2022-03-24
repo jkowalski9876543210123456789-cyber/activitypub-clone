@@ -12,6 +12,7 @@ use Drupal\Core\Site\Settings;
 define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
 define('ACTIVITYPUB_OUTBOX_SEND_QUEUE', 'activitypub_outbox_send');
 define('ACTIVITYPUB_INBOX_QUEUE', 'activitypub_inbox');
+define('ACTIVITYPUB_FOLLOW_TEST_USER', 'https://example.com/user/random');
 
 /**
  * Implements hook_entity_delete().
