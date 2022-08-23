@@ -139,7 +139,7 @@ class OutboxController extends BaseController {
     }
 
     $data['orderedItems'] = $items;
-    $data['totalItems'] = $pager->getTotalItems();
+    $data['totalItems'] = (int)$pager->getTotalItems();
 
     return $data;
   }

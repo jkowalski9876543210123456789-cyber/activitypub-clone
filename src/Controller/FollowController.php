@@ -172,7 +172,7 @@ class FollowController extends BaseController {
       }
     }
 
-    $data['totalItems'] = $pager->getTotalItems();
+    $data['totalItems'] = (int)$pager->getTotalItems();
     $data['orderedItems'] = $items;
     return $data;
   }

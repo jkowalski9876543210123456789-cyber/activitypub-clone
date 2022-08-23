@@ -31,7 +31,7 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
    */
   public function getActivityCount($conditions = []) {
     $query = $this->getBaseQuery($conditions);
-    return $query->countQuery()->execute()->fetchField();
+    return (int)$query->countQuery()->execute()->fetchField();
   }
 
   /**
