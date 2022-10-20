@@ -108,6 +108,21 @@ activitypub.node.json:
     _entity_access: 'node.view'
     _format: 'json'
 
+activitypub.node.interact:
+  path: '/node/{node}/activitypub_interact/{interact_type}'
+  defaults:
+    _title_callback: '\Drupal\activitypub\Form\ActivitypubInteractForm::title'
+    _form: '\Drupal\activitypub\Form\ActivitypubInteractForm'
+  requirements:
+    _entity_access: 'node.view'
+    interact_type: 'favourite|announce'
+    _custom_access: '\Drupal\activitypub\Form\ActivitypubInteractForm::access'
+    _csrf_token: 'TRUE'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+
 activitypub.comment.json:
   path: '/comment/{comment}'
   defaults:
