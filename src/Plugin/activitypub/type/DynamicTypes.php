@@ -132,7 +132,8 @@ class DynamicTypes extends TypePluginBase {
     foreach ($this->getConfiguration()['field_mapping'] as $mapping) {
       if (!empty($mapping['field_name'])) {
         if ($entity->hasField($mapping['field_name']) && ($value = $entity->get($mapping['field_name'])->getValue())) {
-          if ($v = $this->getValue($mapping['property'], $value)) {
+          $field_type = $entity->get($mapping['field_name'])->getFieldDefinition()->getType();
+          if ($v = $this->getValue($mapping['property'], $value, $field_type)) {
             $object[$mapping['property']] = $v;
           }
         }

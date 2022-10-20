@@ -167,7 +167,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createType($activity, $bundle, $object, string $plugin_id = 'activitypub_dynamic_types', string $target_entity_type_id = 'node') {
+  protected function createType($activity, $bundle, $object, string $plugin_id = 'activitypub_dynamic_types', string $target_entity_type_id = 'node', string $image_attachment_field = "") {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
       $this->drupalCreateContentType(['type' => 'page']);
@@ -198,6 +198,12 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
         ]
       ],
     ];
+    if (isset($image_attachment_field)) {
+      $values['plugin']['configuration']['field_mapping'][] = [
+        'field_name' => $image_attachment_field,
+        'property' => 'attachment'
+      ];
+    }
     $entity = \Drupal::entityTypeManager()->getStorage('activitypub_type')->create($values);
     $entity->save();
   }

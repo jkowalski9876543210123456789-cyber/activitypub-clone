@@ -187,12 +187,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    *
    * @param $property
    * @param $value
+   * @param $field_type
    *
    * @return array|mixed|null
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getValue($property, $value) {
+  protected function getValue($property, $value, $field_type = NULL) {
     $return = NULL;
 
     switch ($property) {
@@ -211,8 +212,17 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       case 'attachment':
         $return = [];
         foreach ($value as $v) {
-          /** @var \Drupal\file\FileInterface $file */
-          $file = $this->entityTypeManager->getStorage('file')->load($v['target_id']);
+          // Check if field_type is coming from media entity reference field type
+          if ($field_type == 'entity_reference') {        
+            /** @var \Drupal\media\MediaInterface */
+            $media = $this->entityTypeManager->getStorage('media')->load($v['target_id']);
+            $fid = $media->getSource()->getSourceFieldValue($media);
+            /** @var \Drupal\file\FileInterface $file */
+            $file = $this->entityTypeManager->getStorage('file')->load($fid);
+          } else {                                     
+            /** @var \Drupal\file\FileInterface $file */
+            $file = $this->entityTypeManager->getStorage('file')->load($v['target_id']);
+          }
           $return[] = (object) [
             'type' => 'Image',
             'mediaType' => $file->getMimeType(),
