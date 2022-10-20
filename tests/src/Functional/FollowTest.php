@@ -397,5 +397,4 @@ class FollowTest extends ActivityPubTestBase {
       self::assertTrue(in_array($following_urls, $content->orderedItems));
     }
   }
-
 }

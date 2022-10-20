@@ -61,6 +61,10 @@ class FollowForm extends FormBase {
         '#type' => 'submit',
         '#value' => $this->t('Proceed to follow'),
       ];
+      $form['local-actor'] = [
+        '#type' => 'hidden',
+        '#value' => $this->activityPubUtility->getActivityPubName($actor)
+      ];
     }
     else {
       $form['info'] = ['#markup' => $this->t('No ActivityPub actor found')];
@@ -100,8 +104,9 @@ class FollowForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $handle = $form_state->getValue('handle');
+    $local_actor = $form_state->getValue('local-actor');
     $endpoint = $form_state->getValue('endpoint');
-    $redirect = str_replace('{uri}', $handle, $endpoint);
+    $redirect = str_replace('{uri}', $local_actor, $endpoint);
     $response = new TrustedRedirectResponse($redirect);
     $form_state->setResponse($response);
   }
