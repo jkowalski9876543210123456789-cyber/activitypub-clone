@@ -12,6 +12,8 @@ use Drupal\webfinger\WebfingerEvents;
 use Drupal\webfinger\WebfingerParameters;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Language\Language;
 
 /**
  * Webfinger subscriber.
@@ -47,6 +49,13 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $activityPubUtility;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * WebfingerProfileSubscriber constructor
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
@@ -55,14 +64,17 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    *   The entity type manager service.
    * @param \Psr\Log\LoggerInterface $logger
    *   A logger instance.
+   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
+   *   The language manager.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(ActivityPubUtilityInterface $activityPubUtility, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger) {
+  public function __construct(ActivityPubUtilityInterface $activityPubUtility, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger, LanguageManagerInterface $language_manager) {
     $this->activityPubUtility = $activityPubUtility;
     $this->userStorage = $entity_type_manager->getStorage('user');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
+    $this->languageManager = $language_manager;
     $this->logger = $logger;
   }
 
@@ -75,6 +87,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    * @throws \Exception
    */
   public function onBuildResponseBuildProfile(WebfingerResponseEvent $event) {
+    $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
     $json_rd = $event->getJsonRd();
     $request = $event->getRequest();
     $params = $event->getParams();
@@ -90,7 +103,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
 
       $response_cacheability->addCacheContexts(['user']);
 
-      $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
+      $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
       $response_cacheability->addCacheableDependency($url);
       $account_href = $url->getGeneratedUrl();
 

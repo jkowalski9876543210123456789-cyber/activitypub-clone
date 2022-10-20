@@ -5,6 +5,8 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Language\Language;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
@@ -23,13 +25,23 @@ class UserController extends BaseController {
   protected $activityPubUtility;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * SelfController constructor
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
+   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
+   *   The language manager.
    */
-  public function __construct(ActivityPubUtilityInterface $activitypub_utility) {
+  public function __construct(ActivityPubUtilityInterface $activitypub_utility, LanguageManagerInterface $language_manager) {
     $this->activityPubUtility = $activitypub_utility;
+    $this->languageManager = $language_manager;
   }
 
   /**
@@ -37,7 +49,8 @@ class UserController extends BaseController {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('activitypub.utility')
+      $container->get('activitypub.utility'),
+      $container->get('language_manager')
     );
   }
 
@@ -50,9 +63,9 @@ class UserController extends BaseController {
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
   public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
-
+    $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
     $metadata = new CacheableMetadata();
-    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE])->toString(TRUE);
+    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
     $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $following = Url::fromRoute('activitypub.following', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);

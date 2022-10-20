@@ -16,7 +16,7 @@ services:
     arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@file_system', '@logger.channel.activitypub']
   activitypub.webfinger_subscriber:
     class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
-    arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub']
+    arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub', '@language_manager']
     tags:
       - { name: 'event_subscriber' }
   plugin.manager.activitypub.type:
@@ -35,3 +35,8 @@ services:
   activitypub.reader:
     class: Drupal\activitypub\Services\Reader
     arguments: ['@entity_type.manager', '@entity.form_builder', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility', '@activitypub.media_cache']
+  activitypub.route_subscriber:
+    class: Drupal\activitypub\EventSubscriber\ActivitypubRouteSubscriber
+    arguments: ['@language_manager']
+    tags:
+      - { name: event_subscriber }
