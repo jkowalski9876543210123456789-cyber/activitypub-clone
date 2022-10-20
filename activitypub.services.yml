@@ -40,3 +40,7 @@ services:
     arguments: ['@language_manager']
     tags:
       - { name: event_subscriber }
+  activitypub.resolve_service:
+    class: Drupal\activitypub\Services\ResolveService
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@http_client', '@email.validator', '@logger.channel.activitypub']
+

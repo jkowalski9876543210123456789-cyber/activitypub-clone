@@ -14,3 +14,7 @@ allow users to view the payload:
 allow users to view the context:
   title: 'Allow users to view the context'
   description: 'Add or update the context of an Activity on the form. If not enabled, the form element will be hidden.'
+
+resolve remote activitypub activities and actors:
+  title: 'Allow users to resolve remote activities and actors'
+  description: 'Allow users to resolve remote activities and actors. If not enabled, the remote lookup in search form will not be possible.'
