@@ -401,7 +401,7 @@ class Reader extends ReaderBase {
       ->condition('type', $this->activityPubUtility->getTimelineTypes(), 'IN')
       ->pager($limit)
       ->sort('id', 'DESC');
-    if (isset($_SESSION['activitypub_status'])) {
+    if (isset($_SESSION['activitypub_status']) && empty($search)) {
       $query->condition('is_read', 0);
     }
 
