@@ -6,8 +6,11 @@
  */
 
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\Url;                                                             
+
 
 define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
 define('ACTIVITYPUB_OUTBOX_SEND_QUEUE', 'activitypub_outbox_send');
@@ -180,4 +183,36 @@ function activitypub_reader_post_actions($id, $item) {
  */
 function activitypub_reader_do_post_action($action, $id, $items) {
   return \Drupal::service('activitypub.reader')->doPostAction($action, $id, $items);
+}
+
+/**
+ * Implements hook_node_view().
+ *
+ * Adds a HTTP header and a <link> tag which give the activitypub link
+ * URL.
+ */
+function activitypub_node_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
+  if ($view_mode == 'full' && empty($entity->in_preview)) {
+    $activitypub_type_query = \Drupal::entityTypeManager()->getStorage('activitypub_type')->getQuery();
+    $activitypub_type_query
+      ->condition('status', 1)
+      ->condition('plugin.configuration.target_entity_type_id', $entity->getEntityType()->id())
+      ->condition('plugin.configuration.target_bundle', $entity->bundle());
+    $enabled_activitypub_types = $activitypub_type_query->execute();
+
+    if ($enabled_activitypub_types) {
+
+      $activitypub_url = Url::fromRoute('activitypub.node.json', ['node' => $entity->id()], ['absolute' => TRUE, 'query' => [ '_format' => 'json'] ])->toString();
+      $activitypub_link = [
+        '#type' => 'html_tag',
+        '#tag' => 'link',
+        '#attributes' => [
+          'rel' => 'alternate',
+          'href' => $activitypub_url,
+          'type' => "application/activity+json"
+        ],
+      ];
+      $build['#attached']['html_head'][] = [$activitypub_link, 'activitypub'];
+    }
+  }
 }

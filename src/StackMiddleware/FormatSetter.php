@@ -39,7 +39,13 @@ class FormatSetter implements HttpKernelInterface {
   public function handle(Request $request, $type = self::MASTER_REQUEST, $catch = TRUE) {
     if ($request->headers->has('Accept')) {
       $accept = $request->headers->get('Accept');
-      if (in_array($accept, ['application/activity+json', 'application/ld+json'])) {
+      if (!function_exists('str_contains')) {
+        function str_contains (string $haystack, string $needle)
+        {
+          return empty($needle) || strpos($haystack, $needle) !== false;
+        }
+      }
+      if (str_contains($accept, "application/activity+json") || str_contains($accept, 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"')) {      
         $request->setRequestFormat('json');
       }
     }
