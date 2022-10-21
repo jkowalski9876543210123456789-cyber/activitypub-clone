@@ -22,6 +22,8 @@ use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Path\PathValidatorInterface;
+
 
 /**
  * A base class for ActivityPub types that implements most of the boilerplate.
@@ -85,6 +87,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $logger;
 
   /**
+   * Provides a default path validator and access checker.
+   *
+   * @var \Drupal\Core\Path\PathValidatorInterface
+   */
+  protected $pathValidator;
+
+  /**
    * The file url generator.
    *
    * @var \Drupal\Core\File\FileUrlGeneratorInterface
@@ -94,7 +103,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator, PathValidatorInterface $path_validator) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
@@ -105,6 +114,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->entityFieldManager = $entity_field_manager;
     $this->configFactory = $config_factory;
     $this->logger = $logger;
+    $this->pathValidator = $path_validator;
     $this->fileUrlGenerator = $file_url_generator;
   }
 
@@ -124,6 +134,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('entity_field.manager'),
       $container->get('config.factory'),
       $container->get('logger.channel.activitypub'),
+      $container->get('path.validator'),
       $container->get('file_url_generator')
     );
   }
