@@ -13,7 +13,7 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\activitypub\Services\ResolveServiceInterface;
 
 /**
- * Provides a ActivityPub form.
+ * Provides the AuthorizeInteractionForm form.
  */
 class AuthorizeInteractionForm extends FormBase {
 
@@ -47,7 +47,7 @@ class AuthorizeInteractionForm extends FormBase {
   protected $activitypubResolver;
 
   /**
-   * The controller constructor.
+   * The constructor.
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $utility
    *   The activitypub.utility service.

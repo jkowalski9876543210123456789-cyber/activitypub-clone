@@ -13,7 +13,7 @@ services:
     arguments: ['@config.factory', '@module_handler']
   activitypub.utility:
     class: Drupal\activitypub\Services\ActivityPubUtility
-    arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@file_system', '@logger.channel.activitypub']
+    arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@file_system', '@logger.channel.activitypub', '@file_url_generator']
   activitypub.webfinger_subscriber:
     class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
     arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub', '@language_manager']

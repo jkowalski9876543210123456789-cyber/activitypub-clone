@@ -64,7 +64,7 @@ class MediaAttachmentTest extends ActivityPubTestBase {
     // Add media.
     $this->drupalGet('/media/add/image');
     $page->fillField('Name', 'Foobar');
-    $page->attachFileToField('Image', $this->root . '/modules/contrib/activitypub/tests/fixtures/example.jpg');
+    $page->attachFileToField('Image', \Drupal::service('extension.list.module')->getPath('activitypub') . '/tests/fixtures/example.jpg');
     $page->pressButton('Save');
 
     // Create type.

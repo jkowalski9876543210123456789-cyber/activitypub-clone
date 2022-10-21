@@ -63,9 +63,7 @@ class ActivitypubRouteSubscriber extends RouteSubscriberBase {
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
-    $events = parent::getSubscribedEvents();
-
+  public static function getSubscribedEvents(): array {
     // Use a lower priority than \Drupal\views\EventSubscriber\RouteSubscriber
     // to ensure the requirement will be added to its routes.
     $events[RoutingEvents::ALTER] = ['onAlterRoutes', -300];

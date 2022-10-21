@@ -153,7 +153,7 @@ class FollowController extends BaseController {
       $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
     }
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $query = $storage->getQuery()->pager(20);
+    $query = $storage->getQuery()->accessCheck()->pager(20);
     foreach ($conditions as $field => $value) {
       $query->condition($field, $value);
     }

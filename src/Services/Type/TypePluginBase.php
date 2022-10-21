@@ -12,6 +12,7 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
@@ -84,9 +85,16 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $logger;
 
   /**
+   * The file url generator.
+   *
+   * @var \Drupal\Core\File\FileUrlGeneratorInterface
+   */
+  protected $fileUrlGenerator;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
@@ -97,6 +105,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->entityFieldManager = $entity_field_manager;
     $this->configFactory = $config_factory;
     $this->logger = $logger;
+    $this->fileUrlGenerator = $file_url_generator;
   }
 
   /**
@@ -114,7 +123,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('activitypub.utility'),
       $container->get('entity_field.manager'),
       $container->get('config.factory'),
-      $container->get('logger.channel.activitypub')
+      $container->get('logger.channel.activitypub'),
+      $container->get('file_url_generator')
     );
   }
 
@@ -212,14 +222,16 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       case 'attachment':
         $return = [];
         foreach ($value as $v) {
-          // Check if field_type is coming from media entity reference field type
+          // Check if field_type is coming from media entity reference field
+          // type.
           if ($field_type == 'entity_reference') {        
-            /** @var \Drupal\media\MediaInterface */
+            /** @var \Drupal\media\MediaInterface $media */
             $media = $this->entityTypeManager->getStorage('media')->load($v['target_id']);
             $fid = $media->getSource()->getSourceFieldValue($media);
             /** @var \Drupal\file\FileInterface $file */
             $file = $this->entityTypeManager->getStorage('file')->load($fid);
-          } else {                                     
+          }
+          else {
             /** @var \Drupal\file\FileInterface $file */
             $file = $this->entityTypeManager->getStorage('file')->load($v['target_id']);
           }
@@ -255,7 +267,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       return $image_style->buildUrl($file->getFileUri());
     }
     else {
-      return file_create_url($file->getFileUri());
+      return $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
     }
   }
 

@@ -10,6 +10,7 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\user\UserInterface;
 use phpseclib3\Crypt\RSA;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $fileSystem;
 
   /**
+   * The file url generator.
+   *
+   * @var \Drupal\Core\File\FileUrlGeneratorInterface
+   */
+  protected $fileUrlGenerator;
+
+  /**
    * ActivityPubUtility constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -80,8 +88,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    *   The file system service.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger
+   * @param \Drupal\Core\File\FileUrlGeneratorInterface $file_url_generator
+   *   The file url generator.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, FileSystemInterface $file_system, LoggerInterface $logger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, FileSystemInterface $file_system, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator) {
     $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
@@ -89,6 +102,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $this->configFactory = $config_factory;
     $this->fileSystem = $file_system;
     $this->logger = $logger;
+    $this->fileUrlGenerator = $file_url_generator;
   }
 
   /**
@@ -122,9 +136,9 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     else {
       $avatar_path = activitypub_default_avatar_path();
       if ($avatar_path == 'assets/avatar.png') {
-        $avatar_path = drupal_get_path('module', 'activitypub') . '/' . $avatar_path;
+        $avatar_path = \Drupal::service('extension.list.module')->getPath('activitypub') . '/' . $avatar_path;
       }
-      $image_url = file_create_url($avatar_path);
+      $image_url = $this->fileUrlGenerator->generateAbsoluteString($avatar_path);
     }
 
     return $image_url;
@@ -318,10 +332,10 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
       $this->debug("method:\n" . $request->getMethod());
       $this->debug("path:\n" . $request->getPathInfo());
       $this->debug("signature:\n" . $header_signature);
-      $sig_explode = explode(",", $header_signature);
+      $sig_explode = explode(",", $header_signature ?: '');
       $this->debug("sig explode:\n" . print_r($sig_explode, 1));
       foreach ($sig_explode as $entry) {
-        $entry_ex = explode("=", $entry);
+        $entry_ex = explode("=", $entry ?: '');
         if (!empty($entry_ex[0]) && !empty($entry_ex[1])) {
           if ($entry_ex[0] == 'headers') {
             $ex = explode(" ", str_replace('"', '', $entry_ex[1]));

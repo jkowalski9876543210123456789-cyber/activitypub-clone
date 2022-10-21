@@ -46,7 +46,7 @@ class CommentTest extends ActivityPubTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setUp(){
+  protected function setUp(): void{
     parent::setUp();
 
     /** @var \Drupal\user\RoleInterface $role */
@@ -72,10 +72,13 @@ class CommentTest extends ActivityPubTestBase {
       'process_inbox_handler' => 'drush',
       'comment_create_enable' => TRUE,
     ];
-    $this->drupalPostForm('admin/config/services/activitypub', $edit, 'Save configuration');
+    $this->drupalGet('admin/config/services/activitypub');
+    $this->submitForm($edit, 'Save configuration');
     $edit = ['existing_storage_name' => 'activitypub_activity', 'existing_storage_label' => 'Activity reference'];
-    $this->drupalPostForm('admin/structure/comment/manage/comment/fields/add-field', $edit, 'Save and continue');
-    $this->drupalPostForm('admin/structure/comment/manage/comment/display', ['fields[activitypub_activity][region]' => 'hidden'], 'Save');
+    $this->drupalGet('admin/structure/comment/manage/comment/fields/add-field');
+    $this->submitForm($edit, 'Save and continue');
+    $this->drupalGet('admin/structure/comment/manage/comment/display');
+    $this->submitForm(['fields[activitypub_activity][region]' => 'hidden'], 'Save');
 
     $node_content = 'But who will read it?';
     $node_values = [

@@ -9,10 +9,9 @@ use Drupal\Core\Access\AccessibleInterface;
 use Drupal\search\Plugin\SearchPluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\activitypub\Services\ResolveServiceInterface;
-use Drupal\Core\Url;
 
 /**
- * Executes a keyword search for users against the {users} database table.
+ * Executes a search for users or content on the fediverse.
  *
  * @SearchPlugin(
  *   id = "activitypub_search",
@@ -57,7 +56,7 @@ class ActivitypubSearch extends SearchPluginBase implements AccessibleInterface 
   }
 
   /**
-   * Creates a UserSearch object.
+   * Creates a ActivitypubSearch object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
@@ -102,8 +101,6 @@ class ActivitypubSearch extends SearchPluginBase implements AccessibleInterface 
     $keys = $this->keywords;
 
     $lookup_results = $this->activityPubResolveService->resolveQuery($keys);
-    // $accounts = $this->entityTypeManager->getStorage('activitypub_activity')
-    // ->loadMultiple($uids);
     // @todo add local things.
     foreach ($lookup_results['accounts'] as $account) {
       $result = [
@@ -134,7 +131,7 @@ class ActivitypubSearch extends SearchPluginBase implements AccessibleInterface 
    * {@inheritdoc}
    */
   public function getHelp() {
-    $help = [
+    return [
       'list' => [
         '#theme' => 'item_list',
         '#items' => [
@@ -143,8 +140,6 @@ class ActivitypubSearch extends SearchPluginBase implements AccessibleInterface 
         ],
       ],
     ];
-
-    return $help;
   }
 
 }

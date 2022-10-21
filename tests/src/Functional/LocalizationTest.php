@@ -209,7 +209,8 @@ class LocalizationTest extends ActivityPubTestBase {
     $edit = [
       'activitypub_blocked_domains' => 'http://blocked.domain*',
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $assert_session->responseContains('http://blocked.domain*');
     $this->drupalLogout();
 
@@ -280,7 +281,7 @@ class LocalizationTest extends ActivityPubTestBase {
     ];
     $response = $this->sendInboxRequest($inbox, $payload);
     self::assertEquals(202, $response->getStatusCode());
-    $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
+    $ids = $storage->getQuery()->accessCheck()->condition('uid', $this->authenticatedUserTwo->id())->execute();
     self::assertEquals(2, count($ids));
 
     // Make sure there's only one follower.
@@ -301,7 +302,7 @@ class LocalizationTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
     self::assertEquals(1, count($content->orderedItems));
-    $ids = $storage->getQuery()->condition('uid', $this->authenticatedUserTwo->id())->execute();
+    $ids = $storage->getQuery()->accessCheck()->condition('uid', $this->authenticatedUserTwo->id())->execute();
     self::assertEquals(2, count($ids));
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
@@ -351,68 +352,6 @@ class LocalizationTest extends ActivityPubTestBase {
 
     // Account 2 check.
     $this->assertFollowersAndFollowing($this->authenticatedUserTwo->id(), $this->accountNameTwo, 1, 1, $actor_href, $actor_href, $assert_session, $page);
-  }
-
-  /**
-   * Assert followers and following.
-   *
-   * @param string $id
-   *   Id of the object.
-   * @param string $name
-   *   Name of the object.
-   * @param string $followers
-   *   Expected followers.
-   * @param string $following
-   *   Expected following.
-   * @param string $followers_urls
-   *   Expected follower urls.
-   * @param string $following_urls
-   *   Expected following url.
-   * @param $assert_session
-   *   The assert session.
-   * @param $page
-   *   The current page.
-   */
-  protected function assertFollowersAndFollowing($id, $name, $followers, $following, $followers_urls, $following_urls, $assert_session, $page) {
-    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/followers');
-    $assert_session->statusCodeEquals(200);
-    $content = json_decode($page->getContent());
-    self::assertEquals($followers, $content->totalItems);
-
-    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/followers', ['query' => ['page' => 0]]);
-    $assert_session->statusCodeEquals(200);
-    $content = json_decode($page->getContent());
-    self::assertEquals($followers, $content->totalItems);
-    self::assertEquals($followers, count($content->orderedItems));
-
-    if (is_array($followers_urls)) {
-      foreach ($followers_urls as $u) {
-        self::assertTrue(in_array($u, $content->orderedItems));
-      }
-    }
-    elseif (!empty($followers_urls)) {
-      self::assertTrue(in_array($followers_urls, $content->orderedItems));
-    }
-
-    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/following');
-    $assert_session->statusCodeEquals(200);
-    $content = json_decode($page->getContent());
-    self::assertEquals($following, $content->totalItems);
-
-    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/following', ['query' => ['page' => 0]]);
-    $assert_session->statusCodeEquals(200);
-    $content = json_decode($page->getContent());
-    self::assertEquals($following, $content->totalItems);
-    self::assertEquals($following, count($content->orderedItems));
-
-    if (is_array($following_urls)) {
-      foreach ($following_urls as $u) {
-        self::assertTrue(in_array($u, $content->orderedItems));
-      }
-    }
-    elseif (!empty($following_urls)) {
-      self::assertTrue(in_array($following_urls, $content->orderedItems));
-    }
   }
 
 }

@@ -48,7 +48,7 @@ class OutboxTest extends ActivityPubTestBase {
       'body[0][value]' => 'Hello world!',
       'activitypub_type' => 'map',
     ];
-    $this->drupalPostForm(NULL, $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $assert_session->addressEquals('node/1');
     $this->drupalGet('node/1/edit');
     $assert_session->pageTextContains('This post has been sent to the outbox.');
@@ -75,7 +75,7 @@ class OutboxTest extends ActivityPubTestBase {
       'body[0][value]' => 'Hello world!',
       'activitypub_type' => 'map',
     ];
-    $this->drupalPostForm(NULL, $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $assert_session->addressEquals('node/2');
     $this->drupalGet('node/2/edit');
     $assert_session->pageTextContains('This post has been sent to the outbox.');
@@ -130,7 +130,7 @@ class OutboxTest extends ActivityPubTestBase {
       'activitypub_to' => $object_href,
       'status[value]' => FALSE,
     ];
-    $this->drupalPostForm(NULL, $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
 
@@ -142,7 +142,7 @@ class OutboxTest extends ActivityPubTestBase {
       'activitypub_type' => 'map',
       'activitypub_to' => $object_href,
     ];
-    $this->drupalPostForm(NULL, $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $this->drupalLogout();
 
     /** @var \Drupal\node\NodeInterface $node */
@@ -220,7 +220,7 @@ class OutboxTest extends ActivityPubTestBase {
       'body[0][value]' => 'Hello world!',
       'activitypub_type' => 'map',
     ];
-    $this->drupalPostForm(NULL, $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $this->drupalLogout();
 
     /** @var \Drupal\node\NodeInterface $node */
@@ -251,7 +251,8 @@ class OutboxTest extends ActivityPubTestBase {
     self::assertEquals($node->get('body')->value, $json['object']['content']);
 
     $this->drupalLogin($this->authenticatedUserOne);
-    $this->drupalPostForm('node/' . $node->id() . '/delete', [], 'Delete');
+    $this->drupalGet('node/' . $node->id() . '/delete');
+    $this->submitForm([], 'Delete');
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
 

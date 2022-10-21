@@ -152,7 +152,7 @@ class ActivitypubInteractForm extends FormBase {
    *   The access result.
    */
   public function access(AccountInterface $account, EntityInterface $node = NULL, $interact_type = NULL) {
-    $activitypub_type_query = $this->entityTypeManager->getStorage('activitypub_type')->getQuery();
+    $activitypub_type_query = $this->entityTypeManager->getStorage('activitypub_type')->getQuery()->accessCheck();
     $activitypub_type_query
       ->condition('status', 1)
       ->condition('plugin.configuration.target_entity_type_id', $node->getEntityType()->id())

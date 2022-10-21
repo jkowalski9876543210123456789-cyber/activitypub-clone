@@ -4,7 +4,6 @@ namespace Drupal\Tests\activitypub\Functional;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
-use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
@@ -99,22 +98,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setUp() {
+  protected function setUp(): void {
     parent::setUp();
 
     /** @var \Drupal\user\RoleInterface $role */
     $role = Role::load(RoleInterface::ANONYMOUS_ID);
     $this->grantPermissions($role, ['access user profiles']);
 
-    try {
-      $this->adminUser = $this->createUser([], 'administrator', TRUE);
-    } catch (EntityStorageException $ignored) {}
-    try {
-      $this->authenticatedUserOne = $this->createUser($this->authenticatedUserPermissions, 'fediverseOne');
-    } catch (EntityStorageException $ignored) {}
-    try {
-      $this->authenticatedUserTwo = $this->createUser($this->authenticatedUserPermissions, 'fediverseTwo');
-    } catch (EntityStorageException $ignored) {}
+    $this->adminUser = $this->createUser([], 'administrator', TRUE);
+    $this->authenticatedUserOne = $this->createUser($this->authenticatedUserPermissions, 'fediverseOne');
+    $this->authenticatedUserTwo = $this->createUser($this->authenticatedUserPermissions, 'fediverseTwo');
 
     $this->httpClient = $this->container->get('http_client_factory')
       ->fromOptions(['base_uri' => $this->baseUrl]);
@@ -122,12 +115,12 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
-   * Helper method to activate ActivityPub for authenticated user One.
+   * Helper method to activate ActivityPub for authenticated user One and Two.
    *
    * @param $assert_session
    * @param bool $enable_second_account
    */
-  protected function enableActivityPub($assert_session, $enable_second_account = FALSE) {
+  protected function enableActivityPub($assert_session, bool $enable_second_account = FALSE) {
     $this->drupalLogin($this->authenticatedUserOne);
     $edit = [
       'activitypub_enable' => TRUE,
@@ -135,14 +128,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
 
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
     $assert_session->responseContains('ActivityPub is not enabled for your account.');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings');
 
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
+    $this->submitForm($edit, 'Save');
     $assert_session->responseContains('Please enter your ActivityPub username.');
     $edit = [
       'activitypub_enable' => TRUE,
       'activitypub_name' => $this->accountNameOne,
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
 
     if ($enable_second_account) {
       $this->drupalLogin($this->authenticatedUserTwo);
@@ -150,7 +145,8 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
         'activitypub_enable' => TRUE,
         'activitypub_name' => $this->accountNameTwo,
       ];
-      $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+      $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+      $this->submitForm($edit, 'Save');
     }
   }
 
@@ -162,6 +158,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @param $object
    * @param string $plugin_id
    * @param string $target_entity_type_id
+   * @param string $image_attachment_field
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
@@ -368,7 +365,8 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       'collection' => 'outbox',
       'status' => 0,
     ];
-    $this->drupalPostForm('activitypub/add', $edit, 'Save');
+    $this->drupalGet('activitypub/add');
+    $this->submitForm($edit, 'Save');
     $this->drupalLogout();
 
     if ($run_queue) {
@@ -400,8 +398,63 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $edit = [
       'process_outbox_handler' => 'drush',
     ];
-    $this->drupalPostForm('admin/config/services/activitypub', $edit, 'Save configuration');
+    $this->drupalGet('admin/config/services/activitypub');
+    $this->submitForm($edit, 'Save configuration');
     $this->drupalLogout();;
+  }
+
+  /**
+   * Assert followers and following.
+   *
+   * @param $id
+   * @param $name
+   * @param $followers
+   * @param $following
+   * @param $followers_urls
+   * @param $following_urls
+   * @param $assert_session
+   * @param $page
+   */
+  protected function assertFollowersAndFollowing($id, $name, $followers, $following, $followers_urls, $following_urls, $assert_session, $page) {
+    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/followers');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($followers, $content->totalItems);
+
+    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/followers', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($followers, $content->totalItems);
+    self::assertEquals($followers, count($content->orderedItems));
+
+    if (is_array($followers_urls)) {
+      foreach ($followers_urls as $u) {
+        self::assertTrue(in_array($u, $content->orderedItems));
+      }
+    }
+    elseif (!empty($followers_urls)) {
+      self::assertTrue(in_array($followers_urls, $content->orderedItems));
+    }
+
+    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/following');
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($following, $content->totalItems);
+
+    $this->drupalGet('user/' . $id . '/activitypub/' . $name . '/following', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($following, $content->totalItems);
+    self::assertEquals($following, count($content->orderedItems));
+
+    if (is_array($following_urls)) {
+      foreach ($following_urls as $u) {
+        self::assertTrue(in_array($u, $content->orderedItems));
+      }
+    }
+    elseif (!empty($following_urls)) {
+      self::assertTrue(in_array($following_urls, $content->orderedItems));
+    }
   }
 
 }

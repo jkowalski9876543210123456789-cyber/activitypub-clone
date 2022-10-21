@@ -19,6 +19,7 @@ class FetchableTest extends ActivityPubTestBase {
     'activitypub',
     'webfinger',
     'nodeinfo',
+    'page_cache',
     'user',
   ];
 
@@ -41,16 +42,6 @@ class FetchableTest extends ActivityPubTestBase {
     $page = $this->getSession()->getPage();
 
     $this->enableActivityPub($assert_session);
-    $this->drupalLogout();
-
-    $outbox = Url::fromRoute('activitypub.outbox', [
-      'user' => $this->authenticatedUserOne->id(),
-      'activitypub_actor' => $this->accountNameOne,
-    ],
-    ['absolute' => TRUE]
-    )->toString();
-
-    $this->drupalLogin($this->authenticatedUserOne);
 
     // Create type.
     $this->createType('Create', 'page', 'Note');
@@ -68,6 +59,7 @@ class FetchableTest extends ActivityPubTestBase {
     ];
 
     $this->submitForm($edit, 'Save');
+    $this->drupalLogout();
 
     // Comply with https://www.w3.org/TR/activitypub/#retrieving-objects
     // Tries to obtain the content as some remote sites do,

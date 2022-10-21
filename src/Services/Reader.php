@@ -395,6 +395,7 @@ class Reader extends ReaderBase {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager->getStorage('activitypub_activity');
     $query = $storage->getQuery()
+      ->accessCheck()
       ->condition('uid', $this->currentUser->id())
       ->condition('status', 1)
       ->condition('collection', 'inbox')

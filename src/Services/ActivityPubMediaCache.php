@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Services;
 use DOMDocument;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\image\Entity\ImageStyle;
 
 class ActivityPubMediaCache implements ActivityPubMediaCacheInterface {
@@ -24,6 +25,13 @@ class ActivityPubMediaCache implements ActivityPubMediaCacheInterface {
   protected $configFactory;
 
   /**
+   * The file url generator.
+   *
+   * @var \Drupal\Core\file\FileUrlGeneratorInterface
+   */
+  protected $fileUrlGenerator;
+
+  /**
    * ActivityPubCacheClient constructor
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
@@ -31,9 +39,10 @@ class ActivityPubMediaCache implements ActivityPubMediaCacheInterface {
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
    *   The module handler.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, ModuleHandlerInterface $module_handler) {
+  public function __construct(ConfigFactoryInterface $config_factory, ModuleHandlerInterface $module_handler, FileUrlGeneratorInterface $file_url_generator) {
     $this->configFactory = $config_factory;
     $this->moduleHandler = $module_handler;
+    $this->fileUrlGenerator = $file_url_generator;
   }
 
   /**
@@ -66,17 +75,17 @@ class ActivityPubMediaCache implements ActivityPubMediaCacheInterface {
 
       // Apply image style.
       $image_style = $config->get($type . '_style');
-      $style = ImageStyle::load($image_style);
-      if ($style) {
-        if ($style->supportsUri($filename)) {
-          $filename = $style->buildUrl($filename);
+        $style = ImageStyle::load($image_style);
+        if ($style) {
+          if ($style->supportsUri($filename)) {
+            $filename = $style->buildUrl($filename);
         }
         else {
-          $filename = file_create_url($filename);
+          $filename = $this->fileUrlGenerator->generateAbsoluteString($filename);
         }
       }
       else {
-        $filename = file_create_url($filename);
+        $filename = $this->fileUrlGenerator->generateAbsoluteString($filename);
       }
     }
 

@@ -100,6 +100,7 @@ class ActivityPubActivityListBuilder extends EntityListBuilder {
   public function getEntityIds() {
     // Sort descending default.
     $query = $this->getStorage()->getQuery()
+      ->accessCheck()
       ->condition('uid', $this->currentUser->id())
       ->sort($this->entityType->getKey('id'), 'DESC');
 

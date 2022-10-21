@@ -32,18 +32,22 @@ class ActorTest extends ActivityPubTestBase {
       'activitypub_name' => 'fediverse accountname',
     ];
     $this->drupalLogin($this->authenticatedUserTwo);
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = 'fediverseaccountname_';
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $assert_session->responseContains('The username can only contain letters and numbers.');
 
     $edit['activitypub_name'] = $this->accountNameOne;
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $assert_session->responseContains('This username is already taken.');
     $edit['activitypub_name'] = $this->accountNameTwo;
-    $this->drupalPostForm('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $this->drupalLogout();
 
     $this->drupalGet(Url::fromRoute('activitypub.inbox', [
@@ -68,7 +72,9 @@ class ActorTest extends ActivityPubTestBase {
     $assert_session->statusCodeEquals(404);
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/' . $this->accountNameTwo);
     $assert_session->statusCodeEquals(403);
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/' . $this->accountNameOne, [], 'Confirm');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/delete/' . $this->accountNameOne);
+    $this->submitForm(array(), 'Confirm');
+
     self::assertTrue(!file_exists('private://activitypub/keys/' . $this->accountNameOne . '/public.pem'));
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub');
     $assert_session->responseNotContains('ActivityPub is enabled.');
@@ -107,7 +113,8 @@ class ActorTest extends ActivityPubTestBase {
     $edit = [
       'activitypub_summary' => 'Hi, I am just testing the Drupal integration',
     ];
-    $this->drupalPostForm('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings', $edit, 'Save');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/settings');
+    $this->submitForm($edit, 'Save');
     $this->drupalLogout();
     $this->drupalGet(Url::fromRoute('activitypub.user.self', [
       'user' => $this->authenticatedUserOne->id(),
@@ -139,9 +146,11 @@ class ActorTest extends ActivityPubTestBase {
    * @param \Drupal\Tests\WebAssert $assert_session
    *   WebAssert object for asserting the presence of elements with.
    * @param bool $blocked
-   *   If route is wether blocked or not.
+   *   If route is whether blocked or not.
+   *
+   * @throws \Behat\Mink\Exception\ExpectationException
    */
-  protected function checkRouteAccess(WebAssert $assert_session, $blocked = FALSE) {
+  protected function checkRouteAccess(WebAssert $assert_session, bool $blocked = FALSE) {
     $actor_stream_href = Url::fromRoute('activitypub.user.self', [
       'user' => $this->authenticatedUserOne->id(),
       'activitypub_actor' => $this->accountNameOne,
@@ -165,7 +174,7 @@ class ActorTest extends ActivityPubTestBase {
         $status = 400;
       }
 
-      $assert_session->statusCodeEquals($status, 'route ' . $route_name . ' equals ' . $status);
+      $assert_session->statusCodeEquals($status);
     }
   }
 
@@ -174,43 +183,22 @@ class ActorTest extends ActivityPubTestBase {
    */
   public function testFollowBlock() {
     $assert_session = $this->assertSession();
-    $page = $this->getSession()->getPage();
+
+    $block_settings = [
+      'label' => 'activitypub follow block',
+      //'settings[label_display]' => TRUE,
+      'region' => 'header',
+      //'visibility' => ['[request_path][pages]' => '/user/*'],
+      'visibility' => ['request_path' => ['pages' => '/user/*']],
+    ];
+    $this->drupalPlaceBlock('activitypub_follow', $block_settings);
 
     $this->enableActivityPub($assert_session);
     $assert_session->responseContains('ActivityPub is enabled.');
 
-    $edit = [
-      'activitypub_enable' => TRUE,
-      'activitypub_name' => 'fediverse accountname',
-    ];
-    $this->drupalLogin($this->adminUser);
-
-    $assert_session = $this->assertSession();
-
-    $default_theme = $this
-      ->config('system.theme')
-      ->get('default');
-    $this
-      ->drupalGet('admin/structure/block/add/activitypub_follow/' . $default_theme);
-    // Add follow block.
-    $this
-      ->submitForm([
-        'id' => strtolower($this
-          ->randomMachineName(8)),
-        'settings[label]' => 'activitypub follow block',
-        'settings[label_display]' => TRUE,
-        'region' => 'header',
-        'visibility[request_path][pages]' => '/user/*',
-      ], t('Save block'));
-
-    $assert_session
-      ->pageTextContains('The block configuration has been saved.');
-
     // Confirm that the user has the activity pub follow block.
-    $this
-      ->drupalGet('user/' . $this->authenticatedUserOne->id());
-    $assert_session
-      ->responseContains('<h2>activitypub follow block</h2>');
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id());
+    $assert_session->responseContains('<h2>activitypub follow block</h2>');
 
     // Do not let the third party service redirect to login as we want the
     // templated url by RFC6570.
@@ -220,10 +208,7 @@ class ActorTest extends ActivityPubTestBase {
       ->getClient()
       ->followRedirects(FALSE);
 
-    $this
-      ->submitForm([
-        'handle' => 'test@mastodon.social',
-      ], t('Proceed to follow'));
+    $this->submitForm(['handle' => 'test@mastodon.social'], t('Proceed to follow'));
 
     // The first url which redirects the follow form.
     $current_url = urldecode($this->getUrl());

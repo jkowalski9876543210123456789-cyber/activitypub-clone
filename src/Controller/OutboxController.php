@@ -114,6 +114,7 @@ class OutboxController extends BaseController {
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
     $ids = $storage->getQuery()
+      ->accessCheck()
       ->condition('uid', $user->id())
       ->condition('status', 1)
       ->condition('direct', 0)
@@ -139,7 +140,7 @@ class OutboxController extends BaseController {
     }
 
     $data['orderedItems'] = $items;
-    $data['totalItems'] = (int)$pager->getTotalItems();
+    $data['totalItems'] = (int) $pager->getTotalItems();
 
     return $data;
   }

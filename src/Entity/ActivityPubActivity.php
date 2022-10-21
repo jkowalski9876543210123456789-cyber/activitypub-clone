@@ -198,7 +198,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function getTo() {
     $to = [];
-    foreach (explode("\n", $this->getToRaw()) as $t) {
+    foreach (explode("\n", $this->getToRaw() ?: '') as $t) {
       $t = trim($t);
       if (!empty($t)) {
         $to[] = $t;
