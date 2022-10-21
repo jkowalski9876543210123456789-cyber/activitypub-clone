@@ -146,6 +146,13 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         $json_rd->addLink($link);
       }
 
+      $interaction_link = $event->getRequest()->getSchemeAndHttpHost().$event->getRequest()->getBasePath() . '/authorize_interaction?uri={uri}';
+      $link = new JsonRdLink();
+      $link->setRel("http://ostatus.org/schema/1.0/subscribe")
+        ->setType('template')
+        ->setHref($interaction_link);
+      $json_rd->addLink($link);
+
     }
   }
 

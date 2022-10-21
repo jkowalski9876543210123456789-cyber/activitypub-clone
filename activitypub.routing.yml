@@ -199,3 +199,11 @@ activitypub.actor.delete:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
+
+activitypub.authorize_interaction:
+  path: '/activitypub/authorize_interaction'
+  defaults:
+    _title: 'Authorize interaction'
+    _form: 'Drupal\activitypub\Form\AuthorizeInteractionForm'
+  requirements:
+    _custom_access: '\Drupal\activitypub\Form\AuthorizeInteractionForm::enabledActorCheck'

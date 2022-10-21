@@ -186,6 +186,25 @@ function activitypub_reader_do_post_action($action, $id, $items) {
 }
 
 /**
+ * Implements hook_theme().
+ */
+function activitypub_theme($existing, $type, $theme, $path)
+{
+  return [
+    'activitypub_remote_activity' => [
+      'variables' => [
+        'activity' => NULL,
+      ],
+    ],
+    'activitypub_remote_person' => [
+      'variables' => [
+        'person' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
  * Implements hook_node_view().
  *
  * Adds a HTTP header and a <link> tag which give the activitypub link
