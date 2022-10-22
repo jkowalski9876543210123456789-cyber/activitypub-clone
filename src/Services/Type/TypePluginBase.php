@@ -114,8 +114,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->entityFieldManager = $entity_field_manager;
     $this->configFactory = $config_factory;
     $this->logger = $logger;
-    $this->pathValidator = $path_validator;
     $this->fileUrlGenerator = $file_url_generator;
+    $this->pathValidator = $path_validator;    
   }
 
   /**
@@ -134,8 +134,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('entity_field.manager'),
       $container->get('config.factory'),
       $container->get('logger.channel.activitypub'),
-      $container->get('path.validator'),
-      $container->get('file_url_generator')
+      $container->get('file_url_generator'),
+      $container->get('path.validator')      
     );
   }
 
