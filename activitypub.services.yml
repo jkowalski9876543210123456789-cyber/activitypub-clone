@@ -10,7 +10,7 @@ services:
     lazy: true
   activitypub.media_cache:
     class: Drupal\activitypub\Services\ActivityPubMediaCache
-    arguments: ['@config.factory', '@module_handler']
+    arguments: ['@config.factory', '@module_handler', '@file_url_generator']
   activitypub.utility:
     class: Drupal\activitypub\Services\ActivityPubUtility
     arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@file_system', '@logger.channel.activitypub', '@file_url_generator']
