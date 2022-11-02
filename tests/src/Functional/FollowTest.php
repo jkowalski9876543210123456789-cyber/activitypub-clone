@@ -14,6 +14,13 @@ class FollowTest extends ActivityPubTestBase {
 
   /**
    * Test follow functionality.
+   */
+  public function testFollow() {
+    $this->testFollowHelper();
+  }
+
+  /**
+   * Test follow helper.
    *
    * @throws \Behat\Mink\Exception\ExpectationException
    * @throws \Behat\Mink\Exception\ResponseTextException
@@ -21,7 +28,7 @@ class FollowTest extends ActivityPubTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function testFollow() {
+  protected function testFollowHelper() {
     $assert_session = $this->assertSession();
     $page = $this->getSession()->getPage();
     $this->setTypeStatus('follow');

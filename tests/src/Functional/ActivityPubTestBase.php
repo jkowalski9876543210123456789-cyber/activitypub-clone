@@ -5,6 +5,7 @@ namespace Drupal\Tests\activitypub\Functional;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Url;
+use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
@@ -111,7 +112,18 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
 
     $this->httpClient = $this->container->get('http_client_factory')
       ->fromOptions(['base_uri' => $this->baseUrl]);
+  }
 
+  /**
+   * Setup language.
+   *
+   * @param $language
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function setupLanguage($language) {
+    ConfigurableLanguage::createFromLangcode($language)->save();
+    \Drupal::configFactory()->getEditable('system.site')->set('default_langcode', $language)->save();
   }
 
   /**

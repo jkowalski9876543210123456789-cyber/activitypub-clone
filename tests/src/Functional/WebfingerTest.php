@@ -17,6 +17,15 @@ class WebfingerTest extends ActivityPubTestBase {
    * @throws \Behat\Mink\Exception\ExpectationException
    */
   public function testWebfingerResponse() {
+    $this->testWebfingerResponseHelper();
+  }
+
+  /**
+   * Test webfinger response helper.
+   *
+   * @throws \Behat\Mink\Exception\ExpectationException
+   */
+  protected function testWebfingerResponseHelper() {
     $assert_session = $this->assertSession();
     $page = $this->getSession()->getPage();
 
