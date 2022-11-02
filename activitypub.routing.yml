@@ -78,27 +78,63 @@ activitypub.user.settings:
   options:
     _admin_route: TRUE
 
-activitypub.user.self:
-  path: '/user/{user}/activitypub/{activitypub_actor}'
+activitypub.entity.self:
+  path: '/actor/{entity_type}/{entity}/activitypub/{activitypub_actor}'
   defaults:
     _controller: '\Drupal\activitypub\Controller\UserController::self'
     _title: 'Self'
   methods: [GET]
   requirements:
-    _entity_access: 'user.view'
+    _entity_access: 'entity.view'
     _custom_access: '\Drupal\activitypub\Controller\UserController::actorUserCheck'
   options:
     parameters:
       activitypub_actor:
         type: 'activitypub_actor'
+      entity:
+        type: entity:{entity_type}
 
-activitypub.user.self.json:
-  path: '/user/{user}'
+activitypub.entity.self.json:
+  path: '/actor/{entity_type}/{entity}'
   defaults:
     _controller: '\Drupal\activitypub\Controller\UserController::selfJson'
   requirements:
-    _entity_access: 'user.view'
+    _entity_access: 'entity.view'
     _format: 'json'
+  options:
+    parameters:
+      entity:
+        type: entity:{entity_type}
+
+activitypub.user.self:
+  path: '/user/{entity}/activitypub/{activitypub_actor}'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\UserController::self'
+    _title: 'Self'
+    entity_type: 'user'
+  methods: [GET]
+  requirements:
+    _entity_access: 'entity.view'
+    _custom_access: '\Drupal\activitypub\Controller\UserController::actorUserCheck'
+  options:
+    parameters:
+      activitypub_actor:
+        type: 'activitypub_actor'
+      entity:
+        type: entity:user
+
+activitypub.user.self.json:
+  path: '/user/{entity}'
+  defaults:
+    _controller: '\Drupal\activitypub\Controller\UserController::selfJson'
+    entity_type: 'user'
+  requirements:
+    _entity_access: 'entity.view'
+    _format: 'json'
+  options:
+    parameters:
+      entity:
+        type: entity:user
 
 activitypub.node.json:
   path: '/node/{node}'

@@ -10,6 +10,7 @@ use Drupal\Core\Language\Language;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\user\UserInterface;
 use Drupal\views\Views;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -57,57 +58,60 @@ class UserController extends BaseController {
   /**
    * Self routing callback.
    *
-   * @param \Drupal\user\UserInterface $user
+   * @param \Drupal\Core\Entity\EntityInterface $entity
    * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
    *
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
-  public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
+  public function self($entity_type = NULL, EntityInterface $entity, ActivityPubActorInterface $activitypub_actor) {
     $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
+    $data = [];
     $metadata = new CacheableMetadata();
-    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
-    $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $following = Url::fromRoute('activitypub.following', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $followers = Url::fromRoute('activitypub.followers', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $metadata->addCacheableDependency($canonical);
-    $metadata->addCacheableDependency($inbox);
-    $metadata->addCacheableDependency($outbox);
-    $metadata->addCacheableDependency($following);
-    $metadata->addCacheableDependency($followers);
-    $metadata->addCacheTags(['user:' . $user->id()]);
+    if ($entity_type == 'user') {
+      $user = $entity;
+      $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
+      $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $following = Url::fromRoute('activitypub.following', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $followers = Url::fromRoute('activitypub.followers', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $metadata->addCacheableDependency($canonical);
+      $metadata->addCacheableDependency($inbox);
+      $metadata->addCacheableDependency($outbox);
+      $metadata->addCacheableDependency($following);
+      $metadata->addCacheableDependency($followers);
+      $metadata->addCacheTags(['user:' . $user->id()]);
 
-    $data = [
-      'type' => 'Person',
-      '@context' => [ActivityPubActivityInterface::CONTEXT_URL, ActivityPubActivityInterface::SECURITY_URL],
-      'name' => $activitypub_actor->getName(),
-      'preferredUsername' => $activitypub_actor->getName(),
-      'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
-      'url' => $canonical->getGeneratedUrl(),
-      'inbox' => $inbox->getGeneratedUrl(),
-      'outbox' => $outbox->getGeneratedUrl(),
-      'following' => $following->getGeneratedUrl(),
-      'followers' => $followers->getGeneratedUrl(),
-      'publicKey' => [
-        'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
-        'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
-        'publicKeyPem' => $this->activityPubUtility->getPublicKey($activitypub_actor->getName()),
-      ],
-    ];
-
-    if ($image_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
-      $image = [
-        'type' => 'Image',
+      $data = [
+        'type' => 'Person',
+        '@context' => [ActivityPubActivityInterface::CONTEXT_URL, ActivityPubActivityInterface::SECURITY_URL],
         'name' => $activitypub_actor->getName(),
-        'url' => $image_url,
+        'preferredUsername' => $activitypub_actor->getName(),
+        'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
+        'url' => $canonical->getGeneratedUrl(),
+        'inbox' => $inbox->getGeneratedUrl(),
+        'outbox' => $outbox->getGeneratedUrl(),
+        'following' => $following->getGeneratedUrl(),
+        'followers' => $followers->getGeneratedUrl(),
+        'publicKey' => [
+          'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
+          'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
+          'publicKeyPem' => $this->activityPubUtility->getPublicKey($activitypub_actor->getName()),
+        ],
       ];
-      $data['icon'] = (object) $image;
-    }
 
-    if ($summary = $activitypub_actor->getSummary()) {
-      $data['summary'] = $summary;
-    }
+      if ($image_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
+        $image = [
+          'type' => 'Image',
+          'name' => $activitypub_actor->getName(),
+          'url' => $image_url,
+        ];
+        $data['icon'] = (object) $image;
+      }
 
+      if ($summary = $activitypub_actor->getSummary()) {
+        $data['summary'] = $summary;
+      }
+    }
     $response = new CacheableJsonResponse($data);
     $response->addCacheableDependency($metadata);
     $response->headers->set('Content-Type', 'application/activity+json');
@@ -115,21 +119,21 @@ class UserController extends BaseController {
   }
 
   /**
-   * User self routing callback with activity+json accept header.
+   * Actor self routing callback with activity+json accept header.
    *
-   * @param \Drupal\user\UserInterface $user
+   * @param \Drupal\Core\Entity\EntityInterface $entity
    *
    * @return \Drupal\Core\Cache\CacheableJsonResponse|\Symfony\Component\HttpFoundation\JsonResponse
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function selfJson(UserInterface $user) {
+  public function selfJson(EntityInterface $entity) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_actor');
-    $actor = $storage->loadActorByEntityIdAndType($user->id(), 'person');
+    $actor = $storage->loadActorByEntityIdAndType($entity->id(), 'person');
     if ($actor) {
-      return $this->self($user, $actor);
+      return $this->self('user', $user, $actor);
     }
     else {
       return new JsonResponse(NULL, 404);
