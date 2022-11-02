@@ -10,6 +10,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\user\UserInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class BaseController extends ControllerBase {
@@ -63,18 +64,18 @@ class BaseController extends ControllerBase {
   }
 
   /**
-   * Check that the actor points to the user.
+   * Check that the actor points to the entity.
    *
-   * @param \Drupal\user\UserInterface $user
+   * @param \Drupal\Core\Entity\EntityInterface $entity
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
    *
    * @return \Drupal\Core\Access\AccessResultInterface
    *   The access result.
    */
-  public function actorUserCheck(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
+  public function actorUserCheck($entity_type, EntityInterface $entity, ActivityPubActorInterface $activitypub_actor) {
 
-    if ($user->id() == $activitypub_actor->getTargetEntityId()) {
+    if ($entity->id() == $activitypub_actor->getTargetEntityId()) {
       return AccessResult::allowed();
     }
 

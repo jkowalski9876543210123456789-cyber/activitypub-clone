@@ -279,7 +279,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     $outbox_selected = [];
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $outboxEntities */
     if ($entity->id()) {
-      $outboxEntities = $this->activityStorage->loadByProperties(['entity_type_id' => $entity->getEntityTypeId(), 'entity_id' => $entity->id(), 'collection' => 'outbox']);
+      $outboxEntities = $this->activityStorage->loadByProperties(['entity_type_id' => $entity->getEntityTypeId(), 'entity_id' => $entity->id(), 'collection' => 'outbox', 'type' => 'Person']);
       foreach ($outboxEntities as $outboxEntity) {
         $outbox_selected[$outboxEntity->getConfigID()] = $outboxEntity->getConfigID();
       }
