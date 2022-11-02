@@ -1,0 +1,25 @@
+# Schema for the views plugins of the ActivityPub module.
+
+views.argument_default.activitypub_entity:
+  type: mapping
+  label: 'Query parameter'
+  mapping:
+    entity_type_id:
+      type: string
+      label: 'Entity type id'
+
+views.filter.activitypub_type_select:
+  type: views.filter.many_to_one
+  label: 'Activity type select'
+
+views.filter.activitypub_collection_select:
+  type: views.filter.many_to_one
+  label: 'Activity collection select'
+
+views.filter.activitypub_entity_type_id_select:
+  type: views.filter.many_to_one
+  label: 'Activity entity type select'
+
+views.field.activity_bulk_form:
+  type: views_field_bulk_form
+  label: 'Webmention bulk form'

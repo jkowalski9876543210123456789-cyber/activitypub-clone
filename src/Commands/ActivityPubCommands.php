@@ -2,6 +2,8 @@
 
 namespace Drupal\activitypub\Commands;
 
+use Drupal\activitypub\Plugin\activitypub\type\Core;
+use Drupal\Component\Utility\UrlHelper;
 use Drush\Commands\DrushCommands;
 
 /**
@@ -152,5 +154,72 @@ class ActivityPubCommands extends DrushCommands {
     // Get a WebFinger instance
     $webfinger = $actor->webfinger();
     print_r($webfinger->toArray());
+  }
+
+  /**
+   * Updates entity id and entity type id on activities in the Inbox collection
+   * where the object is pointing to an internal node. Typical types are  Like,
+   * Announce,
+   *
+   * @param int $save
+   * @param string $types
+   *
+   * @command activitypub:update-references
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException|\Drupal\Core\Entity\EntityStorageException
+   */
+  public function updateReferences(int $save = 0, string $types = 'Like,Announce') {
+
+    // Make sure the host is not set to default.
+    if (\Drupal::request()->getHost() == 'default') {
+      $this->writeln("Please provide the -l or --uri parameter to set the host.");
+      return;
+    }
+
+    $counter = $saved = 0;
+    if (!$save) {
+      $this->logger()->notice('Note: not updating the activities, just analyzing');
+    }
+
+    $conditions = [
+      'collection' => 'inbox',
+      'status' => 1,
+      'type' => explode(',', $types),
+    ];
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+    foreach ($storage->getActivities($conditions) as $activity) {
+      $counter++;
+      if ($object = $activity->getObject()) {
+        $this->logger()->notice('Checking ' . $object);
+        $route_parameters = Core::getRouteParameters($object);
+        if (!empty($route_parameters)) {
+          $saved++;
+          if ($save) {
+            foreach ($route_parameters as $entity_type_id => $entity_id) {
+              $activity->set('entity_id', $entity_id);
+              $activity->set('entity_type_id', $entity_type_id);
+              $activity->save();
+            }
+          }
+        }
+      }
+    }
+
+    $this->logger()->notice("Checked $counter, updated $saved");
+  }
+
+  /**
+   * @command activitypub:test-command
+   */
+  public function testGettingRouteParameters($url, $host) {
+    $local_url = UrlHelper::externalIsLocal($url, $host);
+    $this->logger()->notice('local: ' . (int) $local_url);
+    $user_input = str_replace($host . base_path(), '', $url);
+    $this->logger()->notice('url: ' . $url);
+    $this->logger()->notice('User input: ' . $user_input);
+    $a = \Drupal::service('path.validator')->getUrlIfValidWithoutAccessCheck($user_input);
+    $this->logger()->notice('Has url object: ' . ($a ? 'yes : ' . print_r($a->getRouteParameters(), 1) : 'no'));
   }
 }

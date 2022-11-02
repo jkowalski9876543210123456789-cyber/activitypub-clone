@@ -171,11 +171,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   /**
    * {@inheritdoc}
    */
-  public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {
-    if (method_exists($entity, 'isPublished') && !$entity->isPublished()) {
-      $doSave = FALSE;
-    }
-  }
+  public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {}
 
   /**
    * {@inheritdoc}

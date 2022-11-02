@@ -2,8 +2,8 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\activitypub\ActivityPubAccessTrait;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
-use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -11,6 +11,8 @@ use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 
 class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
+
+  use ActivityPubAccessTrait;
 
   /**
    * {@inheritdoc}
@@ -31,24 +33,6 @@ class ConfirmActivityPubActorDeleteForm extends ConfirmFormBase {
    */
   public function getFormId() {
     return 'activitypub_actor_delete_form';
-  }
-
-  /**
-   * Check that the actor points to the user.
-   *
-   * @param \Drupal\user\UserInterface $user
-   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
-   *
-   * @return \Drupal\Core\Access\AccessResultInterface
-   *   The access result.
-   */
-  public function actorUserCheck(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
-
-    if ($user->id() == $activitypub_actor->getTargetEntityId()) {
-      return AccessResult::allowed();
-    }
-
-    return AccessResult::forbidden();
   }
 
   /**

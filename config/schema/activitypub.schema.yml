@@ -104,3 +104,7 @@ activitypub.settings:
     cache_attachment_style:
       type: string
       label: 'Cache attachment image style'
+
+# schema for activitypub_activity_delete_action
+action.configuration.activitypub_activity_delete_action:
+  type: action_configuration_default

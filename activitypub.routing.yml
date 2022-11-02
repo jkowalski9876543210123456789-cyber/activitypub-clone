@@ -207,3 +207,10 @@ activitypub.authorize_interaction:
     _form: 'Drupal\activitypub\Form\AuthorizeInteractionForm'
   requirements:
     _custom_access: '\Drupal\activitypub\Form\AuthorizeInteractionForm::enabledActorCheck'
+
+activitypub.activity.multiple_delete_confirm:
+  path: '/admin/content/activity/delete'
+  defaults:
+    _form: '\Drupal\activitypub\Form\ActivityPubActivityDeleteMultiple'
+  requirements:
+    _custom_access: '\Drupal\activitypub\Form\ActivityPubActivityDeleteMultiple::enabledActorCheck'

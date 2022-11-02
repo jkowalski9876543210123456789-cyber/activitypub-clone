@@ -103,7 +103,6 @@ class FollowForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    $handle = $form_state->getValue('handle');
     $local_actor = $form_state->getValue('local-actor');
     $endpoint = $form_state->getValue('endpoint');
     $redirect = str_replace('{uri}', $local_actor, $endpoint);

@@ -102,6 +102,10 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubSettingsFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity, $type) {
 
+    if (!\Drupal::hasService('stream_wrapper.private')) {
+      $this->messenger->addWarning($this->t('Warning: the private folder has not been configured.'));
+    }
+
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
     $actor = $this->actorStorage->loadActorByEntityIdAndType($entity->id(), $type);
 
@@ -248,9 +252,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       $actor = $this->actorStorage->create($values);
       $actor->save();
 
-      if ($actor) {
-        $this->activityPubUtility->generateKeys($actor->getName());
-      }
+      $this->activityPubUtility->generateKeys($actor->getName());
 
     }
     elseif ($form_state->getValue('activitypub_actor')) {

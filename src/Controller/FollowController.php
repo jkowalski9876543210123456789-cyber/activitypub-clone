@@ -12,19 +12,6 @@ use Symfony\Component\HttpFoundation\Request;
 class FollowController extends BaseController {
 
   /**
-   * Check that the actor points to the user.
-   *
-   * @param \Drupal\user\UserInterface $user
-   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
-   *
-   * @return \Drupal\Core\Access\AccessResultInterface
-   *   The access result.
-   */
-  public function actorFollowUserCheck(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
-    return parent::actorUserCheck($user, $activitypub_actor);
-  }
-
-  /**
    * Followers routing callback.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request

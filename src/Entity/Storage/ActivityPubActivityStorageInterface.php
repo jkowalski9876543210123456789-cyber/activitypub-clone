@@ -50,4 +50,13 @@ interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterf
    */
   public function changeReadStatus($status, $id, $items = []);
 
+  /**
+   * Get options for a views filter.
+   *
+   * @param $field
+   *
+   * @return array $options
+   */
+  public function getFieldOptions($field);
+
 }

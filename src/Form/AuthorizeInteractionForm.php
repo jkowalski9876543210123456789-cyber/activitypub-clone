@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Form;
 
+use Drupal\activitypub\ActivityPubAccessTrait;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -9,13 +10,14 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Drupal\Core\Access\AccessResult;
 use Drupal\activitypub\Services\ResolveServiceInterface;
 
 /**
  * Provides the AuthorizeInteractionForm form.
  */
 class AuthorizeInteractionForm extends FormBase {
+
+  use ActivityPubAccessTrait;
 
   /**
    * The activitypub.utility service.
@@ -187,24 +189,6 @@ class AuthorizeInteractionForm extends FormBase {
 
     $this->messenger()->addStatus($this->t('The activity has been created.'));
     $form_state->setRedirect('<front>');
-  }
-
-  /**
-   * Check that the actor has enabled activitypub.
-   *
-   * @return \Drupal\Core\Access\AccessResultInterface
-   *   The access result.
-   */
-  public function enabledActorCheck() {
-    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
-    $actor_storage = $this->entityTypeManager->getStorage('activitypub_actor');
-    $actor = $actor_storage->loadActorByEntityIdAndType($this->currentUser()->id(), 'person');
-
-    if ($actor) {
-      return AccessResult::allowed();
-    }
-
-    return AccessResult::forbidden();
   }
 
 }

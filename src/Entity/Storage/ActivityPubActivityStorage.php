@@ -94,4 +94,17 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     $query->execute();
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getFieldOptions($field) {
+    return $this->database->select('activitypub_activity', 'aa')
+      ->fields('aa', [$field])
+      ->isNotNull($field)
+      ->distinct()
+      ->orderBy($field)
+      ->execute()
+      ->fetchAllKeyed(0, 0);
+  }
+
 }

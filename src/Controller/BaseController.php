@@ -2,17 +2,16 @@
 
 namespace Drupal\activitypub\Controller;
 
-use Drupal\activitypub\Entity\ActivityPubActorInterface;
-use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
+use Drupal\activitypub\ActivityPubAccessTrait;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
-use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Path\PathMatcherInterface;
-use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class BaseController extends ControllerBase {
+
+  use ActivityPubAccessTrait;
 
   /**
    * The ActivityPub Utility service.
@@ -60,25 +59,6 @@ class BaseController extends ControllerBase {
       $container->get('activitypub.utility'),
       $container->get('pager.manager')
     );
-  }
-
-  /**
-   * Check that the actor points to the user.
-   *
-   * @param \Drupal\user\UserInterface $user
-   *
-   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $activitypub_actor
-   *
-   * @return \Drupal\Core\Access\AccessResultInterface
-   *   The access result.
-   */
-  public function actorUserCheck(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
-
-    if ($user->id() == $activitypub_actor->getTargetEntityId()) {
-      return AccessResult::allowed();
-    }
-
-    return AccessResult::forbidden();
   }
 
 }
