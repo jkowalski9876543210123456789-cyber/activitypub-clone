@@ -19,6 +19,7 @@ class ActivityPubActorStorage extends SqlContentEntityStorage implements Activit
       $operator = is_array($value) ? 'IN' : '=';
       if (strpos($key, '!') !== FALSE) {
         $operator = is_array($value) ? 'NOT IN' : '<>';
+        $key = str_replace('!', '', $key);
       }
       $query->condition($key, $value, $operator);
     }

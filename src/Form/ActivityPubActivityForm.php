@@ -217,6 +217,11 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $form['status']['#default_value'] = FALSE;
       $form['object']['#title'] = $this->t('User URL');
       $form['#title'] = $this->t('Follow user');
+
+      if (!empty($_GET['follow'])) {
+        $form['object']['#default_value'] = $_GET['follow'];
+      }
+
       foreach (Element::children($form) as $child) {
         if (!in_array($child, ['object'])) {
           $form[$child]['#access'] = FALSE;

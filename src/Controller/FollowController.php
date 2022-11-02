@@ -152,13 +152,9 @@ class FollowController extends BaseController {
       $conditions['actor'] = $url;
       $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
     }
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $query = $storage->getQuery()->accessCheck()->pager(20);
-    foreach ($conditions as $field => $value) {
-      $query->condition($field, $value);
-    }
-    $ids = $query->execute();
-    $activities = $storage->loadMultiple($ids);
+    $activities = $storage->getActivities($conditions, [['id', 'DESC']], 20);
     foreach ($activities as $activity) {
       $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $activity->getActor() : $activity->getObject();
     }

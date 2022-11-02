@@ -113,17 +113,14 @@ class OutboxController extends BaseController {
     $items = [];
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $ids = $storage->getQuery()
-      ->accessCheck()
-      ->condition('uid', $user->id())
-      ->condition('status', 1)
-      ->condition('direct', 0)
-      ->condition('collection', 'outbox')
-      ->pager(20)
-      ->condition('type', $this->activityPubUtility->getOutboxIgnoreTypes(), 'NOT IN')
-      ->sort('id', 'DESC')
-      ->execute();
-    $activities = $storage->loadMultiple($ids);
+    $conditions = [
+      'uid' => $user->id(),
+      'status' => 1,
+      'direct' => 0,
+      'collection' => 'outbox',
+      '!type' => $this->activityPubUtility->getOutboxIgnoreTypes(),
+    ];
+    $activities = $storage->getActivities($conditions, [['id', 'DESC']], 20);
     foreach ($activities as $activity) {
       $items[] = $activity->buildActivity();
     }

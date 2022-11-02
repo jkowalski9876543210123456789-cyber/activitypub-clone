@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Entity\Storage;
 
+use Drupal\Core\Database\Query\PagerSelectExtender;
 use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
 
 /**
@@ -12,8 +13,8 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
   /**
    * {@inheritdoc}
    */
-  public function getActivities($conditions = []) {
-    $query = $this->getBaseQuery($conditions);
+  public function getActivities($conditions = [], $sort = [], int $limit = 0) {
+    $query = $this->getBaseQuery($conditions, $sort, $limit);
     $ids = $query->execute()->fetchAllKeyed(0, 0);
     return $this->loadMultiple($ids);
   }
@@ -31,26 +32,44 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
    */
   public function getActivityCount($conditions = []) {
     $query = $this->getBaseQuery($conditions);
-    return (int)$query->countQuery()->execute()->fetchField();
+    return (int) $query->countQuery()->execute()->fetchField();
   }
 
   /**
    * Return a select query.
    *
    * @param array $conditions
+   * @param array $sort
+   * @param int $limit
    *
    * @return \Drupal\Core\Database\Query\SelectInterface
    */
-  protected function getBaseQuery($conditions = []) {
-    $query = $this->database->select($this->getBaseTable(), 't');
+  protected function getBaseQuery(array $conditions = [], array $sort = [], int $limit = 0) {
+
+    if ($limit) {
+      $query = $this->database->select($this->getBaseTable(), 't')
+        ->extend(PagerSelectExtender::class)->limit($limit);
+    }
+    else {
+      $query = $this->database->select($this->getBaseTable(), 't');
+    }
+
     $query->fields('t', ['id', 'actor', 'object']);
     foreach ($conditions as $key => $value) {
       $operator = is_array($value) ? 'IN' : '=';
       if (strpos($key, '!') !== FALSE) {
         $operator = is_array($value) ? 'NOT IN' : '<>';
+        $key = str_replace('!', '', $key);
       }
       $query->condition($key, $value, $operator);
     }
+
+    if (!empty($sort)) {
+      foreach ($sort as $s) {
+        $query->orderBy($s[0], $s[1]);
+      }
+    }
+
     return $query;
   }
 

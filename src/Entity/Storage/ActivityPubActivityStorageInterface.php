@@ -13,10 +13,12 @@ interface ActivityPubActivityStorageInterface extends ContentEntityStorageInterf
    * Get activities.
    *
    * @param array $conditions
+   * @param array $sort
+   * @param int $limit
    *
    * @return \Drupal\activitypub\Entity\ActivityPubActivityInterface[]
    */
-  public function getActivities($conditions = []);
+  public function getActivities($conditions = [], array $sort = [], int $limit = 0);
 
   /**
    * Get activity records.

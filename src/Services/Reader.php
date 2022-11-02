@@ -125,7 +125,6 @@ class Reader extends ReaderBase {
       return [];
     }
 
-
     $conditions = [
       'uid' => $this->currentUser->id(),
       'status' => 1,
@@ -151,17 +150,17 @@ class Reader extends ReaderBase {
         (object) [
           'uid' => 'home',
           'unread' => $unread_home,
-          'name' => $this->t('Home')
+          'name' => $this->t('Home'),
         ],
         (object) [
           'uid' => 'direct',
           'unread' => $unread_direct,
-          'name' => $this->t('Direct messages')
+          'name' => $this->t('Direct messages'),
         ],
         (object) [
           'uid' => 'local',
           'unread' => 0,
-          'name' => $this->t('Local timeline')
+          'name' => $this->t('Local timeline'),
         ],
       ],
     ];
@@ -174,7 +173,7 @@ class Reader extends ReaderBase {
     switch ($op) {
 
       case 'add':
-        $build = $this->addSourcesButton($this->t('Back to follow collection'), 'activitypub');
+        $build = $this->addSourcesButton($this->t('Back to Fediverse'), 'activitypub');
         $activity = $this->entityTypeManager->getStorage('activitypub_activity')->create();
         $form = $this->entityFormBuilder->getForm($activity);
         $form['#action'] .= '?destination=/reader/sources/activitypub';
@@ -182,7 +181,7 @@ class Reader extends ReaderBase {
         break;
 
       case 'delete':
-        $build = $this->addSourcesButton($this->t('Back to follow collection'), 'activitypub');
+        $build = $this->addSourcesButton($this->t('Back to Fediverse'), 'activitypub');
         $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($_GET['id']);
         if (!$activity->isPublished()) {
           $form = $this->entityFormBuilder->getForm($activity, 'delete');
@@ -206,36 +205,30 @@ class Reader extends ReaderBase {
         $build['delete']['#prefix'] = $this->addSourcesConfirmDeleteText($activity->getObject());
         break;
 
-      default:
-        $build = $this->addSourcesButton($this->t('+ Follow'), 'activitypub', 'add');
+      case 'followers':
+        $build = $this->addSourcesButton($this->t('Back to Fediverse'), 'activitypub');
+        $followers_properties = [
+          'collection' => 'inbox',
+          'type' => 'Follow',
+        ];
+        $build['table'] = $this->buildUserTable($followers_properties, $this->t('No followers available.'), FALSE);
+        break;
 
-        $rows = [];
+      default:
+        $build = [];
+        $build['follow'] = $this->addSourcesButton($this->t('+ Follow'), 'activitypub', 'add');
+        $build['followers'] = $this->addSourcesButton($this->t('+ View followers'), 'activitypub', 'followers');
+
         $following_properties = [
           'collection' => 'outbox',
           'type' => 'Follow',
         ];
-        $following = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($following_properties);
-        foreach ($following as $follow) {
-          $row = [];
-          $row[] = ['data' => ['#markup' => $follow->getObject() . (!$follow->isPublished() ? '<br /><div class="smaller-text">' . $this->t('Waiting for confirmation') . '</div>' : '')]];
-          $row[] = Link::fromTextAndUrl($this->t('Unfollow'), Url::fromRoute('reader.sources', [
-            'module' => 'activitypub',
-            'op' => 'delete',
-          ], ['query' => ['id' => $follow->id()]]))->toString();
-          $rows[] = $row;
-        }
-
-        $build['table'] = [
-          '#type' => 'table',
-          '#rows' => $rows,
-          '#empty' => $this->t('No followers available'),
-          '#attributes' => ['class' => ['reader-content-table']],
-        ];
+        $build['table'] = $this->buildUserTable($following_properties, $this->t('You are not following anyone.'));
 
         break;
     }
 
-    $build['#title'] = $this->t('Manage Fediverse Followers');
+    $build['#title'] = $this->t('Manage Fediverse');
     return $build;
   }
 
@@ -252,7 +245,7 @@ class Reader extends ReaderBase {
 
     return [
       ['action' => 'mark-read', 'title' => $this->t('Mark read')],
-      ['action' => 'status', 'title' => $status_title]
+      ['action' => 'status', 'title' => $status_title],
     ];
   }
 
@@ -317,6 +310,60 @@ class Reader extends ReaderBase {
     }
 
     return $this->getResponse($id, $search);
+  }
+
+  /**
+   * Build user table.
+   *
+   * @param $query_properties
+   * @param $empty_message
+   * @param bool $follow
+   *
+   * @return array
+   */
+  protected function buildUserTable($query_properties, $empty_message, bool $follow = TRUE) {
+    $rows = [];
+    $activities = [];
+    try {
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $activities = $storage->getActivities($query_properties, [['id', 'DESC']], 20);
+    }
+    catch (\Exception $ignored) {}
+    foreach ($activities as $activity) {
+      $row = [];
+
+      if ($follow) {
+        $row[] = ['data' => ['#markup' => $activity->getObject() . (!$activity->isPublished() ? '<br /><div class="smaller-text">' . $this->t('Waiting for confirmation') . '</div>' : '')]];
+        $row[] = Link::fromTextAndUrl($this->t('Unfollow'), Url::fromRoute('reader.sources', [
+          'module' => 'activitypub',
+          'op' => 'delete',
+        ], ['query' => ['id' => $activity->id()]]))->toString();
+      }
+      else {
+        $row[] = Link::fromTextAndUrl($activity->getActor(), Url::fromUri($activity->getActor(), ['attributes' => ['target' => '_blank']]))->toString();
+        $row[] = Link::fromTextAndUrl($this->t('Follow'), Url::fromRoute('reader.sources', [
+          'module' => 'activitypub',
+          'op' => 'add',
+        ], ['query' => ['follow' => $activity->getActor(), 'destination' => Url::fromRoute('reader.sources', ['module' => 'activitypub', 'op' => 'followers'])->toString()]]))->toString();
+        $row[] = \Drupal::service('date.formatter')->format($activity->getCreatedTime());
+      }
+      $rows[] = $row;
+    }
+
+    $build = [];
+    $build['table'] = [
+      '#type' => 'table',
+      '#rows' => $rows,
+      '#empty' => $empty_message,
+      '#attributes' => ['class' => ['reader-content-table']],
+    ];
+
+    $build['pager'] = [
+      '#type' => 'pager',
+    ];
+
+    return $build;
   }
 
   /**
@@ -394,36 +441,34 @@ class Reader extends ReaderBase {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
     $storage = $this->entityTypeManager->getStorage('activitypub_activity');
-    $query = $storage->getQuery()
-      ->accessCheck()
-      ->condition('uid', $this->currentUser->id())
-      ->condition('status', 1)
-      ->condition('collection', 'inbox')
-      ->condition('type', $this->activityPubUtility->getTimelineTypes(), 'IN')
-      ->pager($limit)
-      ->sort('id', 'DESC');
+    $conditions = [
+      'uid' => $this->currentUser->id(),
+      'status' => 1,
+      'collection' => 'inbox',
+      'type' => $this->activityPubUtility->getTimelineTypes(),
+    ];
     if (isset($_SESSION['activitypub_status']) && empty($search)) {
-      $query->condition('is_read', 0);
+      $conditions['is_read'] = 0;
     }
 
     switch ($id) {
       case 'home':
-        $query->condition('direct', 0);
+        $conditions['direct'] = 0;
         $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
         if (!empty($following)) {
-          $query->condition('actor', $following, 'IN');
+          $conditions['actor'] = $following;
         }
         break;
       case 'direct':
-        $query->condition('direct', 1);
+        $conditions['direct'] = 1;
         break;
       default:
-        $query->condition('direct', 0);
+        $conditions['direct'] = 0;
         break;
     }
 
-    $ids = $query->execute();
-    $activities = $storage->loadMultiple($ids);
+    $activities = $storage->getActivities($conditions, [['id', 'DESC']], $limit);
+
     foreach ($activities as $activity) {
       if ($item = $this->buildMicrosubItem($activity, $server, $id)) {
         $items[] = $item;
