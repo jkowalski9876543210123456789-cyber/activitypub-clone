@@ -7,6 +7,7 @@ use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\Component\Utility\UrlHelper;
 
 /**
  * The ActivityPub core types.
@@ -170,6 +171,44 @@ class DynamicTypes extends TypePluginBase {
     }
 
     return $return;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {
+    // Like and announce will populate reference to local content
+    if (in_array($activity->getType(), ["Like", "Announce"])) {
+      $route_parameters = route_parameters_from_absolute_url($activity->getObject());
+      foreach ($route_parameters as $entity_type_id => $entity_id) {
+        $activity->set('entity_id', $entity_id);
+        $activity->set('entity_type_id', $entity_type_id);
+      }
+    }
+  }
+
+  /**
+   * Gets entity route parameters from an url.
+   *
+   * @param $url string
+   *   The string url to obtain a content entity.
+   *
+   * @return array
+   *   Returns a route parameters, type id key pointing to entity id.
+   */
+  protected function route_parameters_from_absolute_url($url) {
+    $host = \Drupal::request()->getSchemeAndHttpHost();
+    $local_url = UrlHelper::externalIsLocal($url, $host);
+    if ($local_url) {
+      $user_input = substr($url, strlen($host));
+      $url_object = $this->pathValidator->getUrlIfValidWithoutAccessCheck($user_input);
+      $route_name = $url_object->getRouteName();
+      $route_parameters = $url_object->getRouteParameters();
+      if($route_name == "entity.node.canonical"){
+        return $route_parameters;
+      }
+    }
+    return [];
   }
 
 }
