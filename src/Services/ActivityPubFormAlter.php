@@ -250,10 +250,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->actorStorage->create($values);
-      $actor->save();
-
-      $this->activityPubUtility->generateKeys($actor->getName());
-
+      if ($this->activityPubUtility->generateKeys($actor->getName())) {
+        $actor->save();
+      }
+      else {
+        $this->messenger->addError($this->t('Error while creating keys: This may be caused by a problem with file or directory permissions. Check the logs or ask an administrator.'));
+      }
     }
     elseif ($form_state->getValue('activitypub_actor')) {
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
