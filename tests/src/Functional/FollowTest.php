@@ -63,6 +63,8 @@ class FollowTest extends ActivityPubTestBase {
     self::assertEquals($payload['id'], $activity->getExternalId());
     self::assertEquals($actor_href, $activity->getActor());
     self::assertEquals($object_href, $activity->getObject());
+    self::assertEquals($this->authenticatedUserTwo->id(), $activity->getTargetEntityId());
+    self::assertEquals($this->authenticatedUserTwo->getEntityTypeId(), $activity->getTargetEntityTypeId());
 
     $activity = $storage->load(2);
     self::assertEquals(FALSE, $activity->isPublished());

@@ -132,6 +132,7 @@ class Reader extends ReaderBase {
       'is_read' => 0,
       'direct' => 0,
       'type' => ['Create', 'Like', 'Announce'],
+      'entity_id' => 'isNull',
     ];
 
     $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
@@ -140,9 +141,16 @@ class Reader extends ReaderBase {
     }
 
     $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
+
     $conditions['direct'] = 1;
     unset($conditions['actor']);
+    unset($conditions['entity_id']);
     $unread_direct = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
+
+    $conditions['direct'] = 0;
+    $conditions['type'] = ['Like', 'Announce', 'Follow'];
+    $conditions['entity_id'] = 'isNotNull';
+    $unread_notifications = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
     return [
       'label' => $this->t('Fediverse'),
@@ -151,6 +159,11 @@ class Reader extends ReaderBase {
           'uid' => 'home',
           'unread' => $unread_home,
           'name' => $this->t('Home'),
+        ],
+        (object) [
+          'uid' => 'notifications',
+          'unread' => $unread_notifications,
+          'name' => $this->t('Notifications'),
         ],
         (object) [
           'uid' => 'direct',
@@ -454,6 +467,7 @@ class Reader extends ReaderBase {
     switch ($id) {
       case 'home':
         $conditions['direct'] = 0;
+        $conditions['entity_id'] = 'isNull';
         $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
         if (!empty($following)) {
           $conditions['actor'] = $following;
@@ -462,8 +476,14 @@ class Reader extends ReaderBase {
       case 'direct':
         $conditions['direct'] = 1;
         break;
+      case 'notifications':
+        $conditions['direct'] = 0;
+        $conditions['type'] = ['Like', 'Announce', 'Follow'];
+        $conditions['entity_id'] = 'isNotNull';
+        break;
       default:
         $conditions['direct'] = 0;
+        $conditions['entity_id'] = 'isNull';
         break;
     }
 
@@ -506,7 +526,7 @@ class Reader extends ReaderBase {
 
     $item = [];
     $item['_id'] = $activity->id();
-    $item['_is_read'] = !($id == 'home' || $id == 'direct') || $activity->isRead();
+    $item['_is_read'] = !($id == 'home' || $id == 'direct' || $id == 'notifications') || $activity->isRead();
     $item['type'] = 'entry';
     if ($activity->isDirectMessage()) {
       $item['url'] = !empty($payload['object']['id']) ? $payload['object']['id'] : str_replace('/activity', '', $activity->getExternalId());
@@ -522,6 +542,9 @@ class Reader extends ReaderBase {
     }
     elseif ($activity->getType() == 'Announce') {
       $item['repost-of'] = [$activity->getObject()];
+    }
+    elseif ($activity->getType() == 'Follow') {
+      $item['content'] = (object) ['html' => 'This person is now following you!'];
     }
     elseif ($activity->getType() == 'Create') {
       if (!empty($payload['object']) && is_array($payload['object'])) {
@@ -588,14 +611,15 @@ class Reader extends ReaderBase {
 
     // Author information.
     $name = $photo = '';
-    $target_actor = $server->actor($activity->getActor());
-    if ($target_actor) {
+    try {
+      $target_actor = $server->actor($activity->getActor());
       $name = $target_actor->get('name');
       $icon = $target_actor->get('icon');
       if (!empty($icon)) {
         $photo = $this->activityPubMediaCache->applyImageCache($icon->get('url'));
       }
     }
+    catch (\Exception $ignored) {}
 
     $item['author'] = (object) ['url' => $activity->getActor(), 'name' => $name, 'photo' => $photo];
 

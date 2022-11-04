@@ -193,15 +193,15 @@ class ActivityPubCommands extends DrushCommands {
       $counter++;
       if ($object = $activity->getObject()) {
         $this->logger()->notice('Checking ' . $object);
-        $route_parameters = Core::getRouteParameters($object);
-        if (!empty($route_parameters)) {
+        $entity = Core::getEntityFromUrl($object);
+        if ($entity) {
           $saved++;
+          $this->logger()->notice('Updating ' . $activity->id() . ' (' . $activity->getType() . ' - ' . $activity->getActor() . '): id/type: ' . $entity->id() . '/' . $entity->getEntityTypeId());
+
           if ($save) {
-            foreach ($route_parameters as $entity_type_id => $entity_id) {
-              $activity->set('entity_id', $entity_id);
-              $activity->set('entity_type_id', $entity_type_id);
-              $activity->save();
-            }
+            $activity->set('entity_id', $entity->id());
+            $activity->set('entity_type_id', $entity->getEntityTypeId());
+            $activity->save();
           }
         }
       }
@@ -211,15 +211,20 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
-   * @command activitypub:test-command
+   * @command activitypub:test-getting-entity-from-url
    */
-  public function testGettingRouteParameters($url, $host) {
+  public function testGettingEntityFromUrl($url, $host) {
     $local_url = UrlHelper::externalIsLocal($url, $host);
     $this->logger()->notice('local: ' . (int) $local_url);
     $user_input = str_replace($host . base_path(), '', $url);
     $this->logger()->notice('url: ' . $url);
     $this->logger()->notice('User input: ' . $user_input);
-    $a = \Drupal::service('path.validator')->getUrlIfValidWithoutAccessCheck($user_input);
-    $this->logger()->notice('Has url object: ' . ($a ? 'yes : ' . print_r($a->getRouteParameters(), 1) : 'no'));
+    $url_object = \Drupal::service('path.validator')->getUrlIfValidWithoutAccessCheck($user_input);
+    if ($url_object) {
+      $this->logger()->notice('Object: ' . $url_object->getRouteName() . ' - ' . print_r($url_object->getRouteParameters(), 1));
+    }
+    else {
+      $this->logger()->notice('not match');
+    }
   }
 }

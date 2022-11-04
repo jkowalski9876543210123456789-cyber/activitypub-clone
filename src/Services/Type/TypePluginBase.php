@@ -7,6 +7,7 @@ use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
@@ -400,6 +401,50 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     ];
 
     return $form;
+  }
+
+  /**
+   * Gets an entity from an url.
+   *
+   * @param $url string
+   *   The string url to obtain an entity.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface $entity|NULL
+   *   Returns an entity or NULL.
+   */
+  public static function getEntityFromUrl(string $url) {
+    $host = \Drupal::request()->getSchemeAndHttpHost();
+    try {
+      if (UrlHelper::externalIsLocal($url, $host)) {
+        $path = str_replace($host . base_path(), '', $url);
+        /** @var \Drupal\Core\Path\PathValidatorInterface $validator */
+        $validator = \Drupal::service('path.validator');
+        $url_object = $validator->getUrlIfValidWithoutAccessCheck($path);
+        if ($url_object && in_array($url_object->getRouteName(), ["entity.node.canonical", "activitypub.user.self"])) {
+          $entity_type_id = $entity_id = NULL;
+          switch ($url_object->getRouteName()) {
+            case 'entity.node.canonical':
+              $entity_type_id = 'node';
+              $entity_id = $url_object->getRouteParameters()['node'];
+              break;
+            case 'activitypub.user.self':
+              $entity_type_id = 'user';
+              $entity_id = $url_object->getRouteParameters()['user'];
+              break;
+          }
+
+          if ($entity_type_id && $entity_id) {
+            $entity = \Drupal::entityTypeManager()->getStorage($entity_type_id)->load($entity_id);
+            if ($entity) {
+              return $entity;
+            }
+          }
+        }
+      }
+    }
+    catch (\Exception $ignored) {}
+
+    return NULL;
   }
 
 }

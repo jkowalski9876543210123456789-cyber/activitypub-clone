@@ -95,7 +95,7 @@ You have to create an entity reference field on your comment type which points
 to an activity. The activity will be saved, the author and body will be saved
 on the comment entity. The reference field does not render anything, so you can
 hide it on the  display of the comment. The entity reference field will only be
-editable by the the owner of the activity or a user who can manage comments.
+editable by the owner of the activity or a user who can manage comments.
 
 To enable this feature, go to /admin/config/services/activitypub.
 

@@ -199,7 +199,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       $form['comment_create'] = [
         '#type' => 'fieldset',
         '#title' => $this->t('Create a comment'),
-        '#description' => $this->t('Create a comment when an Activity arrives in the inbox of a user which has an inReplyTo property pointing to a node.<br /><br />This makes a few assumptions: the comment type is "comment", the comment body field is "comment_body", the node comment field is "comment" and there\'s an entity reference field on the comment type which maps to the Activity.<br />You can create this entity reference field using the activitypub_activity storage fields this module ships with. The other settings are usually the default when enabling the comment module.'),
+        '#description' => $this->t('Create a comment when an Activity arrives in the inbox of a user which has an inReplyTo property pointing to a node.<br /><br />This makes a few assumptions: the comment type is "comment", the comment body field is "comment_body", the node comment field is "comment" and there\'s an entity reference field on the comment type which maps to the Activity.<br />You can create this entity reference field using the activitypub_activity storage field this module ships with. The other settings are usually the default when enabling the comment module.'),
       ];
 
       $form['comment_create']['comment_create_enable'] = [

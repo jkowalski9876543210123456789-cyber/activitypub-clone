@@ -10,7 +10,7 @@ use Drupal\user\EntityOwnerTrait;
 
 /**
  * Defines the activitypub actor entity class.
- *ActivityPubActorStorageSchema
+ *
  * @ContentEntityType(
  *   id = "activitypub_actor",
  *   label = @Translation("ActivityPub actor"),

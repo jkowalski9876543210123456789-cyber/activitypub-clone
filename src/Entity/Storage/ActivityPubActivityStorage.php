@@ -55,13 +55,21 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     }
 
     $query->fields('t', ['id', 'actor', 'object']);
-    foreach ($conditions as $key => $value) {
+    foreach ($conditions as $field => $value) {
       $operator = is_array($value) ? 'IN' : '=';
-      if (strpos($key, '!') !== FALSE) {
+      if (strpos($field, '!') !== FALSE) {
         $operator = is_array($value) ? 'NOT IN' : '<>';
-        $key = str_replace('!', '', $key);
+        $field = str_replace('!', '', $field);
       }
-      $query->condition($key, $value, $operator);
+      if ($value === 'isNull') {
+        $query->isNull($field);
+      }
+      elseif ($value === 'isNotNull') {
+        $query->isNotNull($field);
+      }
+      else {
+        $query->condition($field, $value, $operator);
+      }
     }
 
     if (!empty($sort)) {
@@ -80,11 +88,20 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     $is_read_condition = $status ? 0 : 1;
     $query = $this->database->update('activitypub_activity')
       ->fields(['is_read' => $status])
-      ->condition('type', ['Create', 'Like', 'Announce'], 'IN')
       ->condition('is_read', $is_read_condition);
 
     if ($id != 'direct') {
       $query->condition('direct', 0);
+    }
+
+    if ($id == 'home') {
+      $query->condition('type', ['Create', 'Like', 'Announce'], 'IN');
+      $query->isNull('entity_id');
+    }
+
+    if ($id == 'notifications') {
+      $query->condition('type', ['Like', 'Announce', 'Follow'], 'IN');
+      $query->isNotNull('entity_id');
     }
 
     if (!empty($items)) {
