@@ -30,11 +30,11 @@ class InboxController extends BaseController {
       try {
         if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $actor)) {
 
-          // The signature check is used to set the status of the activity. There
-          // is a big chance some might fail depending how the request is signed
-          // and which rfc version is used. In case the verification fails, we
-          // allow posts to be followed in case the actor is a followee of the
-          // current user.
+          // The signature check is used to set the status of the activity.
+          // There is a big chance some might fail depending how the request is
+          // signed and which rfc version is used. In case the verification
+          // fails, we allow posts to be followed in case the actor is a
+          // followee of the current user.
           try {
             $published = $this->activityPubUtility->verifySignature($request, $actor);
             if ($published) {

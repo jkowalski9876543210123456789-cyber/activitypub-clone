@@ -4,12 +4,13 @@ namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityPublishedInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
  * Provides an interface defining an activitypub activity entity type.
  */
-interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface {
+interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface, EntityPublishedInterface {
 
   const FOLLOWERS = 'followers';
   const FOLLOWING = 'following';
@@ -36,13 +37,6 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    *   Creation timestamp of the activity.
    */
   public function getCreatedTime();
-
-  /**
-   * Returns whether the activity is published or not.
-   *
-   * @return boolean
-   */
-  public function isPublished();
 
   /**
    * Returns whether the activity is processed or not.

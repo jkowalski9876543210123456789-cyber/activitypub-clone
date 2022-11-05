@@ -9,6 +9,7 @@ use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
+use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
 abstract class ActivityPubTestBase extends BrowserTestBase {
@@ -269,6 +270,31 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Get a payload.
+   *
+   * @param string $actor
+   *
+   * @return array
+   */
+  protected function getPayload(string $actor = ACTIVITYPUB_TEST_USER) {
+    return [
+      'type' => 'Create',
+      '@context' => 'https://www.w3.org/ns/activitystreams',
+      'id' => 'https://example.com/first-post/1',
+      'actor' => $actor,
+      'to' => ['https://www.w3.org/ns/activitystreams#Public'],
+      'object' => [
+        'type' => 'Note',
+        'id' => 'https://example.com/first-post/1',
+        'to' => ['https://www.w3.org/ns/activitystreams#Public'],
+        'attributedTo' => $actor,
+        'published' => '2020-03-12T09:27:03Z',
+        'content' => 'My first message',
+      ],
+    ];
+  }
+
+  /**
    * Send inbox request.
    *
    * @param $url
@@ -285,12 +311,11 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     try {
       $response = $this->httpClient->post($url, ['json' => $payload, 'headers' => $headers]);
     }
-    catch (RequestException $e) {
+    catch (RequestException | GuzzleException $e) {
       $response = $e->getResponse();
     }
 
     return $response;
-
   }
 
   /**

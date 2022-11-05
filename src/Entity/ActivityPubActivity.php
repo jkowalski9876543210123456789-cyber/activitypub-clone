@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Entity;
 
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityPublishedTrait;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -44,7 +45,8 @@ use Drupal\user\EntityOwnerTrait;
  *     "id" = "id",
  *     "label" = "id",
  *     "uuid" = "uuid",
- *     "owner" = "uid"
+ *     "owner" = "uid",
+ *     "published" = "status"
  *   },
  *   links = {
  *     "canonical" = "/activitypub/{activitypub_activity}",
@@ -59,6 +61,7 @@ use Drupal\user\EntityOwnerTrait;
 class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivityInterface {
 
   use EntityOwnerTrait;
+  use EntityPublishedTrait;
 
   /**
    * The object plugin manager.
@@ -93,13 +96,6 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function getCreatedTime() {
     return $this->get('created')->value;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function isPublished() {
-    return (bool) $this->get('status')->value;
   }
 
   /**

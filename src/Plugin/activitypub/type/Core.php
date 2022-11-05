@@ -5,9 +5,7 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
-use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\EntityInterface;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * The ActivityPub core plugin.
@@ -40,6 +38,13 @@ class Core extends TypePluginBase {
    */
   public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {
 
+    // Check update.
+    if ($activity->getType() == 'Update') {
+      $this->updateExistingActivity($activity);
+      $doSave = FALSE;
+      return;
+    }
+
     // Check if we have an existing activity. Properties to match on: Type,
     // actor and external id.
     $conditions = [
@@ -58,6 +63,40 @@ class Core extends TypePluginBase {
       if ($entity = $this->getEntityFromUrl($activity->getObject())) {
         $activity->set('entity_id', $entity->id());
         $activity->set('entity_type_id', $entity->getEntityTypeId());
+      }
+    }
+  }
+
+  /**
+   * Update existing activity.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function updateExistingActivity(ActivityPubActivityInterface $activity) {
+
+    $conditions = [
+      'type' => 'Create',
+      'actor' => $activity->getActor(),
+      'object' => $activity->getObject(),
+      //'uid' => $activity->getOwnerId(),
+      'external_id' => $activity->getExternalId(),
+      'collection' => ActivityPubActivityInterface::INBOX,
+    ];
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorage $storage */
+    $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+    $activities = $storage->getActivities($conditions);
+    if (count($activities) === 1) {
+      $activity_to_update = array_shift($activities);
+      $activity_to_update->set('payload', $activity->getPayLoad());
+      try {
+        $activity_to_update->save();
+      }
+      catch (\Exception $e) {
+        $this->logger->error('Error updating existing activity: @message', ['@message' => $e->getMessage()]);
       }
     }
   }
