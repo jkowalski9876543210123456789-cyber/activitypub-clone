@@ -281,7 +281,7 @@ class FollowTest extends ActivityPubTestBase {
     // Follow an external user as user 1, then undo it. We cheat a little by
     // simply saving an activity already, this test is really to figure out
     // that the 'undo' call works.
-    $actor_random = ACTIVITYPUB_FOLLOW_TEST_USER;
+    $actor_random = ACTIVITYPUB_TEST_USER;
     $activity_values = [
       'collection' => ActivityPubActivityInterface::OUTBOX,
       'config_id' => 'follow',

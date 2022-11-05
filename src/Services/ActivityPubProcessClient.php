@@ -214,7 +214,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
             // Ignore 'https://example.com/user/random' target which is used in
             // the follow test, we don't care about it that the call is going
             // out.
-            if ($target == ACTIVITYPUB_FOLLOW_TEST_USER) {
+            if ($target == ACTIVITYPUB_TEST_USER) {
               continue;
             }
 

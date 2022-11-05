@@ -39,6 +39,19 @@ class Core extends TypePluginBase {
    * {@inheritdoc}
    */
   public function onActivityInboxPreSave(ActivityPubActivityInterface $activity, &$doSave) {
+
+    // Check if we have an existing activity. Properties to match on: Type,
+    // actor and external id.
+    $conditions = [
+      'type' => $activity->getType(),
+      'actor' => $activity->getActor(),
+      'external_id' => $activity->getExternalId(),
+    ];
+    if ($this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions) > 0) {
+      $doSave = FALSE;
+      return;
+    }
+
     // Types like Announce, Like, Follow will populate reference to local
     // content or users. There might be others, but we can add those later.
     if (in_array($activity->getType(), ["Like", "Announce", "Follow"])) {
