@@ -63,7 +63,7 @@ function activitypub_update_8002() {
  * Installs the "Read" field for activity.
  */
 function activitypub_update_8003() {
-  $field =  BaseFieldDefinition::create('integer')->setLabel('Read');
+  $field =  BaseFieldDefinition::create('boolean')->setLabel('Read');
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_manager->installFieldStorageDefinition('is_read', 'activitypub_activity', 'activitypub', $field);
 }
@@ -130,4 +130,15 @@ function activitypub_update_8010() {
   $keys['published'] = 'status';
   $entity_type->set('entity_keys', $keys);
   $definition_update_manager->updateEntityType($entity_type);
+}
+
+/**
+ * Reinstall is_read field.
+ */
+function activitypub_update_8011() {
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  $old = $update_manager->getFieldStorageDefinition('is_read', 'activitypub_activity');
+  $update_manager->uninstallFieldStorageDefinition($old);
+  activitypub_update_8003();
+  activitypub_update_8004();
 }

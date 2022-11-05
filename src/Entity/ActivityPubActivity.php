@@ -405,7 +405,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     $fields['to'] = BaseFieldDefinition::create('string_long')
       ->setLabel(t('To'));
 
-    $fields['is_read'] = BaseFieldDefinition::create('integer')
+    $fields['is_read'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Read'))
       ->setDefaultValue(0);
 
