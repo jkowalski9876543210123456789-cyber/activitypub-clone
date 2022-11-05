@@ -211,6 +211,61 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
+   * Deletes activities
+   *
+   * @param int $delete
+   * @param $actor
+   * @param $object
+   * @param $type
+   * @param int $direct
+   *
+   * @command activitypub:delete-activities
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function deleteActivities(int $delete = 0, $actor = NULL, $object = NULL, $type = NULL, int $direct = 0) {
+    $deleted = 0;
+
+    if (!$delete) {
+      $this->logger()->notice('Note: not deleting as delete argument is set to 0. The counter will work though.');
+      sleep(1);
+    }
+
+    if (empty($actor) && empty($object) && empty($type)) {
+      $this->logger()->notice('Please provide an actor, object or type to search on');
+      return;
+    }
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+    $query = $storage->getQuery();
+    if ($actor) {
+      $query->condition('actor', $actor, 'CONTAINS');
+    }
+    if ($object) {
+      $query->condition('object', $object, 'CONTAINS');
+    }
+    if ($type) {
+      $query->condition('type', $type);
+    }
+    $query->condition('direct', $direct);
+    $ids = $query->execute();
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    foreach ($storage->loadMultiple($ids) as $activity) {
+      $deleted++;
+      $this->logger()->notice('Checking activity ' . $activity->id() . ': ' . $activity->getActor() . ' - ' . $activity->getType());
+      if ($delete) {
+        $activity->delete();
+      }
+    }
+
+    $this->logger()->notice('Deleted: ' . $deleted);
+  }
+
+  /**
    * @command activitypub:test-getting-entity-from-url
    */
   public function testGettingEntityFromUrl($url, $host) {
