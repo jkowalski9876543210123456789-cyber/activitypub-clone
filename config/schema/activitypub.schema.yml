@@ -80,6 +80,9 @@ activitypub.settings:
     avatar_user_field:
       type: string
       label: 'Avatar user field'
+    avatar_default_path:
+      type: string
+      label: 'Default avatar path'
     attachment_content_style:
       type: string
       label: 'Attachment content image style'

@@ -103,7 +103,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $fields = $this->entityFieldManager->getFieldStorageDefinitions('user');
     $field_types = $this->fieldTypePluginManager->getDefinitions();
     foreach ($fields as $key => $field) {
-      if (in_array($field->getType(), ['image'])) {
+      if ($field->getType() == 'image') {
         $user_image_fields[$key] = $field_types[$field->getType()]['label'] . ': ' . $field->getName();
       }
     }
@@ -121,7 +121,15 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#description' => $this->t('This image style will be used for the image attachments on content.'),
       '#default_value' => $config->get('attachment_content_style'),
       '#type' => 'select',
-      '#options' => image_style_options(TRUE),
+      '#options' => image_style_options(),
+    ];
+
+    $form['media']['avatar_default_path'] = [
+      '#type' => 'textfield',
+      '#required' => TRUE,
+      '#title' => $this->t('Default avatar path'),
+      '#description' => $this->t('The default avatar in case the user has not uploaded a picture. The default is "assets/avatar.png"'),
+      '#default_value' => $config->get('avatar_default_path'),
     ];
 
     $form['media']['cache_images'] = [
@@ -229,6 +237,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $this->config('activitypub.settings')
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
+      ->set('avatar_default_path', $form_state->getValue('avatar_default_path'))
       ->set('attachment_content_style', $form_state->getValue('attachment_content_style'))
       ->set('cache_images', $form_state->getValue('cache_images'))
       ->set('cache_avatar_style', $form_state->getValue('cache_avatar_style'))

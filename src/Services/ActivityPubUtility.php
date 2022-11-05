@@ -134,7 +134,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
 
     }
     else {
-      $avatar_path = activitypub_default_avatar_path();
+      $avatar_path = $config->get('avatar_default_path');
       if ($avatar_path == 'assets/avatar.png') {
         $avatar_path = \Drupal::service('extension.list.module')->getPath('activitypub') . '/' . $avatar_path;
       }

@@ -149,11 +149,8 @@ $settings['activitypub_cache_ttl'] = 3600;
 
 ## Default avatar
 
-The default avatar path can be overridden in settings.php via settings:
-
-```
-$settings['activitypub_default_avatar_path'] = '/default/image.png';
-```
+The default avatar path can be configured on the settings screen. The default
+is assets/avatar.png.
 
 ## Inbox and outbox
 

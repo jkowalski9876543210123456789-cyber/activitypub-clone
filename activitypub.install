@@ -109,3 +109,13 @@ function activitypub_update_8008() {
   $restrict_by_dependency = ['module' => 'activitypub'];
   $config_installer->installOptionalConfig(NULL, $restrict_by_dependency);
 }
+
+/**
+ * Installs the activitypub default avatar path.
+ */
+function activitypub_update_8009() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('avatar_default_path', 'assets/avatar.png');
+  $config->save(TRUE);
+}

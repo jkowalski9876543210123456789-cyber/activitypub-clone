@@ -1,5 +1,6 @@
 avatar_user_style: 'thumbnail'
 avatar_user_field: 'user_picture'
+avatar_default_path: 'assets/avatar.png'
 attachment_content_style: ''
 process_outbox_handler: ''
 process_inbox_handler: ''
