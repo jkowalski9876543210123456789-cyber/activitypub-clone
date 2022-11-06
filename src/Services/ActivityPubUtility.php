@@ -122,18 +122,18 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * {@inheritdoc}
    */
-  public function getActivityPubUserAvatar(UserInterface $user) {
+  public function getActivityPubUserImage(UserInterface $user, string $type = 'avatar') {
+    $image_url = NULL;
     $config = $this->configFactory->get('activitypub.settings');
-    $avatar_user_field = $config->get('avatar_user_field');
+    $image_user_field = $config->get($type . '_user_field');
     /** @var \Drupal\file\FileInterface $image */
-    if (!empty($avatar_user_field) && $user->hasField($avatar_user_field) && ($image = $user->get($avatar_user_field)->entity)) {
+    if (!empty($image_user_field) && $user->hasField($image_user_field) && ($image = $user->get($image_user_field)->entity)) {
 
       /** @var \Drupal\image\ImageStyleInterface $image_style */
-      $image_style = $this->imageStyleStorage->load($config->get('avatar_user_style'));
+      $image_style = $this->imageStyleStorage->load($config->get($type . '_user_style'));
       $image_url = $image_style->buildUrl($image->getFileUri());
-
     }
-    else {
+    elseif ($type == 'avatar') {
       $avatar_path = $config->get('avatar_default_path');
       if ($avatar_path == 'assets/avatar.png') {
         $avatar_path = \Drupal::service('extension.list.module')->getPath('activitypub') . '/' . $avatar_path;

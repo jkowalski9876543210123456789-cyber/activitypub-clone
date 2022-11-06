@@ -76,10 +76,16 @@ activitypub.settings:
   mapping:
     avatar_user_style:
       type: string
-      label: 'Avatar user style'
+      label: 'Avatar image style'
     avatar_user_field:
       type: string
       label: 'Avatar user field'
+    header_user_field:
+      type: string
+      label: 'Header user field'
+    header_user_style:
+      type: string
+      label: 'Header image style'
     avatar_default_path:
       type: string
       label: 'Default avatar path'

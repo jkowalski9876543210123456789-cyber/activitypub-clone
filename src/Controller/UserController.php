@@ -95,13 +95,22 @@ class UserController extends BaseController {
       ],
     ];
 
-    if ($image_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
+    if ($image_url = $this->activityPubUtility->getActivityPubUserImage($user)) {
       $image = [
         'type' => 'Image',
         'name' => $activitypub_actor->getName(),
         'url' => $image_url,
       ];
       $data['icon'] = (object) $image;
+    }
+
+    if ($image_url = $this->activityPubUtility->getActivityPubUserImage($user, 'header')) {
+      $image = [
+        'type' => 'Image',
+        'name' => $activitypub_actor->getName(),
+        'url' => $image_url,
+      ];
+      $data['image'] = (object) $image;
     }
 
     if ($summary = $activitypub_actor->getSummary()) {

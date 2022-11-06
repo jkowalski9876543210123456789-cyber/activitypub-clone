@@ -139,7 +139,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         ->setHref($self_href);
       $json_rd->addLink($link);
 
-      if ($image_style_url = $this->activityPubUtility->getActivityPubUserAvatar($user)) {
+      if ($image_style_url = $this->activityPubUtility->getActivityPubUserImage($user)) {
         $link = new JsonRdLink();
         $link->setRel('http://webfinger.net/rel/avatar')
           ->setHref($image_style_url);

@@ -28,13 +28,16 @@ interface ActivityPubUtilityInterface {
   public function getActivityPubID(ActivityPubActorInterface $actor);
 
   /**
-   * Returns the user avatar, if any.
+   * Returns an image from the user, if any.
    *
    * @param \Drupal\user\UserInterface $user
+   *   The user.
+   * @param string $type
+   *   The image type. Either avatar or header.
    *
-   * @return string
+   * @return string|NULL
    */
-  public function getActivityPubUserAvatar(UserInterface $user);
+  public function getActivityPubUserImage(UserInterface $user, string $type = 'avatar');
 
   /**
    * Get the ActivityPubServer.

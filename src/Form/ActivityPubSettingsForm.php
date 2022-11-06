@@ -117,6 +117,27 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#options' => $user_image_fields,
     ];
 
+    $form['media']['header_user_field'] = [
+      '#title' => $this->t('Header field'),
+      '#description' => $this->t('Select the field on the user which contains the header image.'),
+      '#default_value' => $config->get('header_user_field'),
+      '#type' => 'select',
+      '#options' => $user_image_fields,
+    ];
+
+    $form['media']['header_user_style'] = [
+      '#title' => $this->t('Header image style'),
+      '#description' => $this->t('This image style will be used for the header for local and remote users.'),
+      '#default_value' => $config->get('header_user_style'),
+      '#type' => 'select',
+      '#options' => image_style_options(FALSE),
+      '#states' => [
+        'visible' => [
+          ':input[name="header_user_field"]' => ['!value' => ''],
+        ]
+      ],
+    ];
+
     $form['media']['attachment_content_style'] = [
       '#title' => $this->t('Attachment content image style'),
       '#description' => $this->t('This image style will be used for the image attachments on content.'),
@@ -253,6 +274,8 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $this->config('activitypub.settings')
       ->set('avatar_user_style', $form_state->getValue('avatar_user_style'))
       ->set('avatar_user_field', $form_state->getValue('avatar_user_field'))
+      ->set('header_user_field', $form_state->getValue('header_user_field'))
+      ->set('header_user_style', $form_state->getValue('header_user_style'))
       ->set('avatar_default_path', $form_state->getValue('avatar_default_path'))
       ->set('attachment_content_style', $form_state->getValue('attachment_content_style'))
       ->set('cache_images', $form_state->getValue('cache_images'))
