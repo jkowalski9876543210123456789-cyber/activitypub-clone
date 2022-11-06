@@ -127,15 +127,6 @@ function activitypub_cache_ttl() {
 }
 
 /**
- * Returns the default avatar path.
- *
- * @return string
- */
-function activitypub_default_avatar_path() {
-  return Settings::get('activitypub_default_avatar_path', 'assets/avatar.png');
-}
-
-/**
  * Implements hook_reader_channels().
  */
 function activitypub_reader_channels() {
