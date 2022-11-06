@@ -9,3 +9,4 @@ comment_create_status: true
 cache_images: false
 cache_avatar_style: ''
 cache_attachment_style: ''
+log_unsaved_inbox_activity: false

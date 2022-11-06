@@ -78,7 +78,7 @@ class InboxController extends BaseController {
           if ($doSave) {
             $activity->save();
           }
-          elseif (Settings::get('activitypub_log_unsaved_inbox_activity', FALSE)) {
+          elseif ($this->config('activitypub.settings')->get('log_unsaved_inbox_activity')) {
             $this->getLogger('activitypub')->notice('Not saved - Payload: @payload', ['@payload' => print_r($payload, 1)]);
           }
 

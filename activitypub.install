@@ -142,3 +142,13 @@ function activitypub_update_8011() {
   activitypub_update_8003();
   activitypub_update_8004();
 }
+
+/**
+ * Installs the activitypub log_unsaved_inbox_activity setting.
+ */
+function activitypub_update_8012() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('log_unsaved_inbox_activity', FALSE);
+  $config->save(TRUE);
+}

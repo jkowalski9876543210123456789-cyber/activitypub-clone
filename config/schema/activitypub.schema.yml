@@ -107,6 +107,9 @@ activitypub.settings:
     cache_attachment_style:
       type: string
       label: 'Cache attachment image style'
+    log_unsaved_inbox_activity:
+      type: boolean
+      label: 'Log unsaved inbox activity'
 
 # schema for activitypub_activity_delete_action
 action.configuration.activitypub_activity_delete_action:

@@ -87,8 +87,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $config = $this->config('activitypub.settings');
 
     $form['media'] = [
-      '#type' => 'fieldset',
+      '#type' => 'details',
       '#title' => $this->t('Media'),
+      '#open' => TRUE
     ];
 
     $form['media']['avatar_user_style'] = [
@@ -169,8 +170,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     ];
 
     $form['outbox'] = [
-      '#type' => 'fieldset',
+      '#type' => 'details',
       '#title' => $this->t('Outbox'),
+      '#open' => TRUE
     ];
 
     $form['outbox']['process_outbox_handler'] = [
@@ -186,8 +188,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     ];
 
     $form['inbox'] = [
-      '#type' => 'fieldset',
+      '#type' => 'details',
       '#title' => $this->t('Inbox'),
+      '#open' => TRUE
     ];
 
     $form['inbox']['process_inbox_handler'] = [
@@ -205,9 +208,10 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     // Check if comment module is enabled.
     if ($this->moduleHandler->moduleExists('comment')) {
       $form['comment_create'] = [
-        '#type' => 'fieldset',
+        '#type' => 'details',
         '#title' => $this->t('Create a comment'),
         '#description' => $this->t('Create a comment when an Activity arrives in the inbox of a user which has an inReplyTo property pointing to a node.<br /><br />This makes a few assumptions: the comment type is "comment", the comment body field is "comment_body", the node comment field is "comment" and there\'s an entity reference field on the comment type which maps to the Activity.<br />You can create this entity reference field using the activitypub_activity storage field this module ships with. The other settings are usually the default when enabling the comment module.'),
+        '#open' => TRUE
       ];
 
       $form['comment_create']['comment_create_enable'] = [
@@ -227,6 +231,18 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ];
     }
 
+    $form['development'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Development'),
+      '#open' => TRUE
+    ];
+    $form['development']['log_unsaved_inbox_activity'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Log unsaved activities in watchdog'),
+      '#description' => $this->t('Some activities are not saved in, e.g. Update. This option allows you to store them in watchdog for debugging purposes'),
+      '#default_value' => $config->get('log_unsaved_inbox_activity'),
+    ];
+
     return parent::buildForm($form, $form_state);
   }
 
@@ -244,8 +260,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('cache_attachment_style', $form_state->getValue('cache_attachment_style'))
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
-      ->set('comment_create_enable', $form_state->getValue('comment_create_enable', FALSE))
-      ->set('comment_create_status', $form_state->getValue('comment_create_status', TRUE))
+      ->set('comment_create_enable', $form_state->getValue('comment_create_enable'))
+      ->set('comment_create_status', $form_state->getValue('comment_create_status'))
+      ->set('log_unsaved_inbox_activity', $form_state->getValue('log_unsaved_inbox_activity'))
       ->save();
     Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);
