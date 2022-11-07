@@ -90,8 +90,8 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
       ->fields(['is_read' => $status])
       ->condition('is_read', $is_read_condition);
 
-    if ($id != 'direct') {
-      $query->condition('direct', 0);
+    if ($id == 'direct') {
+      $query->condition('direct', 1);
     }
 
     if ($id == 'home') {
