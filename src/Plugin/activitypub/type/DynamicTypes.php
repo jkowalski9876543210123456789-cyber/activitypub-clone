@@ -140,10 +140,8 @@ class DynamicTypes extends TypePluginBase {
       }
     }
 
-    $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
-    /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
-    $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
-    $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
+    $to = $cc = $mention = [];
+    $this->buildAudience($to, $cc, $mention, $activity);
     $object['to'] = $to;
     $object['cc'] = $cc;
 
@@ -157,6 +155,10 @@ class DynamicTypes extends TypePluginBase {
         'cc' => $cc,
         'object' => $object
       ];
+
+      if (!empty($mention)) {
+        $return['object']['tag'] = [(object) $mention];
+      }
     }
     else {
       $return = [

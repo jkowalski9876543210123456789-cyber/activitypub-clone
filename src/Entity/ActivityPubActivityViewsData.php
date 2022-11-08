@@ -22,9 +22,10 @@ class ActivityPubActivityViewsData extends EntityViewsData {
       ),
     );
 
-    // Change filter for type, collection and entity_type_id.
+    // Change filter for type, collection, visibility and entity_type_id.
     $data['activitypub_activity']['type']['filter']['id'] = 'activitypub_type_select';
     $data['activitypub_activity']['collection']['filter']['id'] = 'activitypub_collection_select';
+    $data['activitypub_activity']['visibility']['filter']['id'] = 'activitypub_visibility_select';
     $data['activitypub_activity']['entity_type_id']['filter']['id'] = 'activitypub_entity_type_id_select';
 
     // Provides an integration for each entity type except activitypub activity.

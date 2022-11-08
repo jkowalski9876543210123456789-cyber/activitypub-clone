@@ -211,7 +211,7 @@ class StaticTypes extends TypePluginBase {
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
 
-      if (!$activity->isDirectMessage()) {
+      if (!$activity->isPrivate()) {
         $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
         $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
       }
@@ -233,10 +233,6 @@ class StaticTypes extends TypePluginBase {
         'id' => $id,
         'object' => ['id' => $object_id],
       ];
-
-      if ($activity->isDirectMessage()) {
-        $attributes['_drupal_internal_direct'] = TRUE;
-      }
 
       $return = $attributes;
     }

@@ -3,12 +3,17 @@
 namespace Drupal\activitypub\Form;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\activitypub\Services\ActivityPubUtilityInterface;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * ActivityPub Activity form.
@@ -16,6 +21,42 @@ use Drupal\Core\Url;
  * @property \Drupal\activitypub\Entity\ActivityPubActivityInterface $entity
  */
 class ActivityPubActivityForm extends ContentEntityForm {
+
+  /**
+   * The ActivityPub utility service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
+   */
+  protected $activityPubUtitility;
+
+  /**
+   * Constructs a ActivityPubActivityForm object.
+   *
+   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
+   *   The entity repository service.
+   * @param \Drupal\Core\Entity\EntityTypeBundleInfoInterface $entity_type_bundle_info
+   *   The entity type bundle service.
+   * @param \Drupal\Component\Datetime\TimeInterface $time
+   *   The time service.
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
+   *   The utility service.
+   */
+  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, ActivityPubUtilityInterface $activitypub_utility) {
+    parent::__construct($entity_repository, $entity_type_bundle_info, $time);
+    $this->activityPubUtitility = $activitypub_utility;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static(
+      $container->get('entity.repository'),
+      $container->get('entity_type.bundle.info'),
+      $container->get('datetime.time'),
+      $container->get('activitypub.utility')
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -56,6 +97,13 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#type' => 'textfield',
       '#title' => $this->t('External ID'),
       '#default_value' => $this->entity->getExternalId(),
+    ];
+
+    $form['visibility'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Post privacy'),
+      '#options' => $this->activityPubUtitility->getVisibilityOptions(),
+      '#default_value' => $this->entity->getVisibility(),
     ];
 
     $config_options = ['' => $this->t('- None -')];
@@ -118,12 +166,6 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#type' => 'checkbox',
       '#title' => $this->t('Read'),
       '#default_value' => $this->entity->isRead(),
-    ];
-
-    $form['direct'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Direct message'),
-      '#default_value' => $this->entity->isDirectMessage(),
     ];
 
     if ($this->entity->isNew()) {

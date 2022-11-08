@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Services\Type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubTypeInterface;
+use Drupal\activitypub\Event\ActivityAudienceEvent;
 use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Component\Utility\NestedArray;
@@ -23,6 +24,7 @@ use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * A base class for ActivityPub types that implements most of the boilerplate.
@@ -93,9 +95,16 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $fileUrlGenerator;
 
   /**
+   * The event dispatcher.
+   *
+   * @var \Symfony\Contracts\EventDispatcher\EventDispatcherInterface
+   */
+  protected $eventDispatcher;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator, EventDispatcherInterface $event_dispatcher) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
@@ -107,6 +116,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->configFactory = $config_factory;
     $this->logger = $logger;
     $this->fileUrlGenerator = $file_url_generator;
+    $this->eventDispatcher = $event_dispatcher;
   }
 
   /**
@@ -125,7 +135,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('entity_field.manager'),
       $container->get('config.factory'),
       $container->get('logger.channel.activitypub'),
-      $container->get('file_url_generator')
+      $container->get('file_url_generator'),
+      $container->get('event_dispatcher')
     );
   }
 
@@ -445,6 +456,70 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     catch (\Exception $ignored) {}
 
     return NULL;
+  }
+
+  /**
+   * Build audience for an activity.
+   *
+   * @param $to
+   * @param $cc
+   * @param $mention
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  protected function buildAudience(&$to, &$cc, &$mention, ActivityPubActivityInterface $activity) {
+    if ($activity->isUnlisted()) {
+      return;
+    }
+
+    $to = $activity->getTo();
+
+    if ($activity->isPublic()) {
+      array_unshift($to, ActivityPubActivityInterface::PUBLIC_URL);
+    }
+
+    if ($activity->isPublic() || $activity->isFollowers()) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+      $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
+      $followers_url = $this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]));
+      if ($activity->isPublic()) {
+        $cc = [$followers_url];
+      }
+      else {
+        $to = [$followers_url];
+      }
+    }
+
+    if ($activity->isPrivate()) {
+      if (!empty($to[0])) {
+        $href = $to[0];
+        $parsed = parse_url($href);
+        if (!empty($parsed['host']) && !empty($parsed['path'])) {
+          // A bit naive, but let's fix this later.
+          $ex = explode('/', $parsed['path']);
+          $username = array_pop($ex);
+          $name = '@' . $username . '@' . $parsed['host'];
+        }
+        else {
+          $name = $href;
+        }
+        $mention = [
+          'type' => 'Mention',
+          'href' => $href,
+          'name' => $name,
+        ];
+      }
+    }
+
+    $audience = ['to' => $to, 'cc' => $cc, 'mention' => $mention];
+    $event = new ActivityAudienceEvent($activity, $audience);
+    $this->eventDispatcher->dispatch($event, ActivityAudienceEvent::ALTER_AUDIENCE);
+    $audience = $event->getAudience();
+    $to = $audience['to'];
+    $cc = $audience['cc'];
+    $mention = $audience['mention'];
   }
 
 }

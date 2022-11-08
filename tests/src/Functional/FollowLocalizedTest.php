@@ -2,8 +2,6 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
-use Drupal\language\Entity\ConfigurableLanguage;
-
 /**
  * Tests Follow functionality with language.
  *

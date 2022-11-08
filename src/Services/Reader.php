@@ -130,8 +130,8 @@ class Reader extends ReaderBase {
       'status' => 1,
       'collection' => 'inbox',
       'is_read' => 0,
-      'direct' => 0,
-      'type' => ['Create', 'Like', 'Announce'],
+      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
+      'type' => $this->activityPubUtility->getTimelineTypes(),
       'entity_id' => 'isNull',
     ];
 
@@ -142,13 +142,13 @@ class Reader extends ReaderBase {
 
     $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
-    $conditions['direct'] = 1;
+    $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PRIVATE;
     unset($conditions['actor']);
     unset($conditions['entity_id']);
     $unread_direct = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
-    $conditions['direct'] = 0;
-    $conditions['type'] = ['Like', 'Announce', 'Follow'];
+    $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PUBLIC;
+    $conditions['type'] = $this->activityPubUtility->getNotificationTypes();
     $conditions['entity_id'] = 'isNotNull';
     $unread_notifications = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
@@ -458,6 +458,7 @@ class Reader extends ReaderBase {
       'uid' => $this->currentUser->id(),
       'status' => 1,
       'collection' => 'inbox',
+      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
       'type' => $this->activityPubUtility->getTimelineTypes(),
     ];
     if (isset($_SESSION['activitypub_status']) && empty($search)) {
@@ -466,7 +467,6 @@ class Reader extends ReaderBase {
 
     switch ($id) {
       case 'home':
-        $conditions['direct'] = 0;
         $conditions['entity_id'] = 'isNull';
         $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
         if (!empty($following)) {
@@ -474,15 +474,13 @@ class Reader extends ReaderBase {
         }
         break;
       case 'direct':
-        $conditions['direct'] = 1;
+        $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PRIVATE;
         break;
       case 'notifications':
-        $conditions['direct'] = 0;
-        $conditions['type'] = ['Like', 'Announce', 'Follow'];
+        $conditions['type'] = $this->activityPubUtility->getNotificationTypes();
         $conditions['entity_id'] = 'isNotNull';
         break;
       default:
-        $conditions['direct'] = 0;
         $conditions['entity_id'] = 'isNull';
         break;
     }
@@ -528,7 +526,7 @@ class Reader extends ReaderBase {
     $item['_id'] = $activity->id();
     $item['_is_read'] = !($id == 'home' || $id == 'direct' || $id == 'notifications') || $activity->isRead();
     $item['type'] = 'entry';
-    if ($activity->isDirectMessage()) {
+    if ($activity->isPrivate()) {
       $item['url'] = !empty($payload['object']['id']) ? $payload['object']['id'] : str_replace('/activity', '', $activity->getExternalId());
     }
     else {

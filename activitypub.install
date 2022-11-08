@@ -152,3 +152,59 @@ function activitypub_update_8012() {
   $config->set('log_unsaved_inbox_activity', FALSE);
   $config->save(TRUE);
 }
+
+/**
+ * Deletes the 'direct' field and installs the 'Visibility' field for activity.
+ */
+function activitypub_update_8013() {
+  $database = \Drupal::database();
+  $transaction = $database->startTransaction();
+
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $bundle_of = 'activitypub_activity';
+
+  $storage = $entity_type_manager->getStorage($bundle_of);
+  $bundle_definition = $entity_type_manager->getDefinition($bundle_of);
+  // Sometimes the primary key isn't 'id'. e.g. 'eid' or 'item_id'.
+  $id_key = $bundle_definition->getKey('id');
+  // If there is no data table defined then use the base table.
+  $table_name = $storage->getDataTable() ?: $storage->getBaseTable();
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Store the existing values.
+  $direct_values = $database->select($table_name)
+    ->fields($table_name, [$id_key, 'direct'])
+    ->condition('direct', 1)
+    ->execute()
+    ->fetchAllKeyed();
+
+  // Clear out the values.
+  $database->update($table_name)
+    ->fields(['direct' => NULL])
+    ->execute();
+
+  // Uninstall the field.
+  $field_storage_definition = $definition_manager->getFieldStorageDefinition('direct', $bundle_of);
+  $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
+
+  // Install new field.
+  $field =  BaseFieldDefinition::create('integer')
+    ->setLabel(t('Post privacy'))
+    ->setDefaultValue(1);
+  $definition_manager->installFieldStorageDefinition('visibility', 'activitypub_activity', 'activitypub', $field);
+
+  foreach ($direct_values as $id => $value) {
+    $database->update($table_name)
+      ->fields(['visibility' => 4])
+      ->condition($id_key, $id)
+      ->execute();
+  }
+
+  $database->update($table_name)
+    ->fields(['visibility' => 1])
+    ->condition($id_key, array_keys($direct_values), 'NOT IN')
+    ->execute();
+
+  // Commit transaction.
+  unset($transaction);
+}

@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Entity\Storage;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Database\Query\PagerSelectExtender;
 use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
 
@@ -91,7 +92,7 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
       ->condition('is_read', $is_read_condition);
 
     if ($id == 'direct') {
-      $query->condition('direct', 1);
+      $query->condition('visibility', ActivityPubActivityInterface::VISIBILITY_PRIVATE);
     }
 
     if ($id == 'home') {

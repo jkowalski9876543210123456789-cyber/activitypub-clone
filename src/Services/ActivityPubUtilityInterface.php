@@ -65,6 +65,13 @@ interface ActivityPubUtilityInterface {
   public function onEntityDelete(EntityInterface $entity);
 
   /**
+   * Get the visibility options.
+   *
+   * @return array
+   */
+  public function getVisibilityOptions();
+
+  /**
    * Returns a collection of types to ignore for the outbox.
    *
    * @return array
@@ -77,6 +84,13 @@ interface ActivityPubUtilityInterface {
    * @return array
    */
   public function getTimelineTypes();
+
+  /**
+   * Returns a collection of types to include for notification timelines.
+   *
+   * @return array
+   */
+  public function getNotificationTypes();
 
   /**
    * Generate keys in a path.

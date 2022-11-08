@@ -111,8 +111,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           $this->debug($build);
 
-          // cc, these are always followers at the moment, unless it's a Direct
-          // message.
+          // cc, can only contain followers.
           if (!empty($build['cc'][0])) {
 
             // Get followers.
@@ -185,14 +184,9 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         continue;
       }
 
-      $direct = FALSE;
       $inboxes = [];
       $build = $data['build'];
       $build['@context'] = ActivityPubActivityInterface::CONTEXT_URL;
-      if (isset($build['_drupal_internal_direct'])) {
-        $direct = TRUE;
-        unset($build['_drupal_internal_direct']);
-      }
       $targets = $data['targets'];
 
       $remove_queue_item = TRUE;
@@ -204,8 +198,8 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
       $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($data['activity']);
       if (!empty($activity)) {
         try {
-          $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
 
+          $actor = $actorStorage->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
           $this->debug($build);
 
           // Get inboxes.
@@ -218,13 +212,19 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
               continue;
             }
 
-            $target_actor = $server->actor($target);
+            $target_actor = NULL;
+            try {
+              $target_actor = $server->actor($target);
+            }
+            catch (\Exception $ignored) {}
             if ($target_actor) {
-              $inbox = (string) $target_actor->get('inbox');
-              if (!$direct && ($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
+              $inbox = $target_actor->get('inbox');
+              if ($activity->canUseSharedInbox() && ($endpoints = $target_actor->get('endpoints')) && !empty($endpoints['sharedInbox'])) {
                 $inbox = $endpoints['sharedInbox'];
               }
-              $inboxes[$inbox] = $inbox;
+              if (is_string($inbox)) {
+                $inboxes[$inbox] = $inbox;
+              }
             }
           }
 
@@ -271,7 +271,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         }
         catch (\Exception $e) {
           $this->debug($e->getMessage());
-          $this->logger->error('Outbox general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+          $this->logger->error('Outbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
         }
       }
 

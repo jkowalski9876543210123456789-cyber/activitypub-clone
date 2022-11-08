@@ -70,8 +70,7 @@ entity which will process this node in the 'ActivityPub outbox' fieldset.
 **Important**
 
 1. The 'Outbox' fieldset has a textarea to enter canonical URLs users in case
-they do not follow you. Any post will be sent automatically in 'cc' to all your
-followers too, unless it's a type which is using the Direct message plugin.
+they do not follow you.
 2. Make sure a Reply, Like or Announce URL point to the id of the post. You can
 get this id from the application/activity+json representation of a post.
 Examples:
@@ -117,8 +116,6 @@ ActivityPub types (activities, objects, etc) are managed by plugins. This
 module ships with four types of plugins:
 
 - Public message: map content types and properties
-- Direct message: map content types and properties like public message, but
-  send as a direct message to a user.
 - Context: can fetch context for Reply, Like and Announce.
 - Static types: manages the 'Accept', 'Follow' and 'Undo' activity type and
   handles the comment creation queue.
@@ -155,7 +152,8 @@ is assets/avatar.png.
 ## Inbox and outbox
 
 Every user has an inbox and outbox where activities from remote users are
-stored and outgoing posts to your followers.
+stored and outgoing posts to your followers, unless it's an unlisted or private
+post.
 
 'Accept', 'Undo' and handled by the 'Static types' plugin. All other activity
 types will be stored, but do not have any impact.
@@ -175,11 +173,11 @@ status will also be set to published.
 In the meantime, we're trying to make sure all variations of signing are
 implemented. Help is always welcome :)
 
-## Sending posts to followers
+## Sending posts to the Fediverse
 
-On nodes a fieldset will be available to send it to followers. Activities in
-the outbox are stored in a queue and send either by cron or drush. Configure
-this at /admin/config/services/activitypub
+On nodes a fieldset will be available to send it to the the Fediverse.
+Activities in the outbox are stored in a queue and send either by cron or
+drush. Configure this at /admin/config/services/activitypub
 
 This happens in two steps:
 
@@ -312,8 +310,8 @@ function hook_indieweb_micropub_node_saved(NodeInterface $node, $values, $payloa
 
 ### Can I send DM's
 
-You can: use the 'Direct message' plugin. This will make 'cc' empty and not
-pass the public url in the 'to' property.
+You can: set the post privacy (visibility) to Private.
+Also, when configuring a content type, set the default status to unpublished!
 
 This is alpha, so be careful, and simply don't send important information via
 direct messages!

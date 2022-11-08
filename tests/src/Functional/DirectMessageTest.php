@@ -33,7 +33,7 @@ class DirectMessageTest extends ActivityPubTestBase {
     $object_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
     // Create type.
-    $this->createType('Create', 'page', 'Note', 'activitypub_direct_message_types');
+    $this->createType('Create', 'page', 'Note');
 
     // Send to outbox.
     $this->drupalLogin($this->authenticatedUserOne);
@@ -43,6 +43,7 @@ class DirectMessageTest extends ActivityPubTestBase {
       'body[0][value]' => 'Hello, this is a direct message to you!',
       'activitypub_type' => 'map',
       'activitypub_to' => $object_href,
+      'activitypub_visibility' => ActivityPubActivityInterface::VISIBILITY_PRIVATE,
       'status[value]' => FALSE,
     ];
     $this->submitForm($edit, 'Save');
@@ -62,10 +63,10 @@ class DirectMessageTest extends ActivityPubTestBase {
     self::assertEquals([$object_href], $build['object']['to']);
     self::assertEquals([], $build['cc']);
     self::assertEquals([], $build['object']['cc']);
-    self::assertEquals(TRUE, $activity->isDirectMessage());
+    self::assertEquals(TRUE, $activity->isPrivate());
     $activity = $storage->load(2);
     $json = json_decode($activity->getPayLoad(), TRUE);
-    self::assertEquals(TRUE, $activity->isDirectMessage());
+    self::assertEquals(TRUE, $activity->isPrivate());
     self::assertEquals([$object_href], $json['to']);
     self::assertEquals([$object_href], $json['object']['to']);
     self::assertEquals([], $json['cc']);

@@ -12,16 +12,25 @@ use Drupal\user\EntityOwnerInterface;
  */
 interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface, EntityPublishedInterface {
 
+  // Collections constants.
+  // Note, context isn't an 'official' collection from the spec. It's used to
+  // gather context information about an activity.
   const FOLLOWERS = 'followers';
   const FOLLOWING = 'following';
   const INBOX = 'inbox';
   const OUTBOX = 'outbox';
-  // This isn't an 'official' collection from the spec. It's used to gather
-  // context information about an activity.
   const CONTEXT = 'context';
+
+  // Activity URL constants.
   const CONTEXT_URL = 'https://www.w3.org/ns/activitystreams';
   const SECURITY_URL = 'https://w3id.org/security/v1';
   const PUBLIC_URL = 'https://www.w3.org/ns/activitystreams#Public';
+
+  // Visibility constants.
+  const VISIBILITY_PUBLIC = 1;
+  const VISIBILITY_FOLLOWERS = 2;
+  const VISIBILITY_UNLISTED = 3;
+  const VISIBILITY_PRIVATE = 4;
 
   /**
    * Returns the object plugin manager.
@@ -130,6 +139,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getTo();
 
   /**
+   * Get visibility.
+   *
+   * @return integer
+   */
+  public function getVisibility();
+
+  /**
    * Returns whether the item was read or not.
    *
    * @return bool
@@ -137,11 +153,85 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function isRead();
 
   /**
-   * Returns whether the item is Direct message or not.
+   * Returns whether the item is public or not.
    *
    * @return bool
    */
-  public function isDirectMessage();
+  public function isPublic();
+
+  /**
+   * Returns whether the item is for followers only or not.
+   *
+   * @return bool
+   */
+  public function isFollowers();
+
+  /**
+   * Returns whether the item is unlisted or not.
+   *
+   * @return bool
+   */
+  public function isUnlisted();
+
+  /**
+   * Returns whether the item is private or not.
+   *
+   * @return bool
+   */
+  public function isPrivate();
+
+  /**
+   * Whether this activity can be sent to a shared inbox.
+   *
+   * @return bool
+   */
+  public function canUseSharedInbox();
+
+  /**
+   * Set to audience.
+   *
+   * @param $to
+   *
+   * @return $this
+   */
+  public function setTo($to);
+
+  /**
+   * Set the visibility
+   *
+   * @param int $visibility
+   *
+   * @return $this
+   */
+  public function setVisibility(int $visibility);
+
+  /**
+   * Set the activity visibility to public.
+   *
+   * @return $this
+   */
+  public function setPublic();
+
+  /**
+   * Set the activity visibility to followers only.
+   *
+   * @return $this
+   */
+  public function setFollowers();
+
+  /**
+   * Set the activity visibility to unlisted.
+   *
+   * @return $this
+   */
+  public function setUnlisted();
+
+  /**
+   * Set the activity visibility to private.
+   *
+   * @return $this
+   */
+  public function setPrivate();
 
   /**
    * Get the raw to value.

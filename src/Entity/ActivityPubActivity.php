@@ -206,6 +206,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getVisibility() {
+    return $this->get('visibility')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function isRead() {
     return (bool) $this->get('is_read')->value;
   }
@@ -213,8 +220,84 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function isDirectMessage() {
-    return (bool) $this->get('direct')->value;
+  public function isPublic() {
+    return $this->get('visibility')->value == self::VISIBILITY_PUBLIC;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isFollowers() {
+    return $this->get('visibility')->value == self::VISIBILITY_FOLLOWERS;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isUnlisted() {
+    return $this->get('visibility')->value == self::VISIBILITY_UNLISTED;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isPrivate() {
+    return $this->get('visibility')->value == self::VISIBILITY_PRIVATE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function canUseSharedInbox() {
+   return $this->isPublic() || $this->isFollowers();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setTo($to) {
+    $this->set('to', $to);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setVisibility(int $visibility) {
+    $this->set('visibility', $visibility);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setPublic() {
+    $this->set('visibility', self::VISIBILITY_PUBLIC);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setFollowers() {
+    $this->set('visibility', self::VISIBILITY_FOLLOWERS);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setUnlisted() {
+    $this->set('visibility', self::VISIBILITY_UNLISTED);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setPrivate() {
+    $this->set('visibility', self::VISIBILITY_PRIVATE);
+    return $this;
   }
 
   /**
@@ -409,9 +492,9 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       ->setLabel(t('Read'))
       ->setDefaultValue(0);
 
-    $fields['direct'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Direct'))
-      ->setDefaultValue(0);
+    $fields['visibility'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Post privacy'))
+      ->setDefaultValue(1);
 
     return $fields;
   }

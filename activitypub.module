@@ -9,12 +9,12 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
-use Drupal\Core\Url;                                                             
+use Drupal\Core\Url;
 
-define('ACTIVITYPUB_OUTBOX_QUEUE', 'activitypub_outbox');
-define('ACTIVITYPUB_OUTBOX_SEND_QUEUE', 'activitypub_outbox_send');
-define('ACTIVITYPUB_INBOX_QUEUE', 'activitypub_inbox');
-define('ACTIVITYPUB_TEST_USER', 'https://example.com/user/random');
+const ACTIVITYPUB_OUTBOX_QUEUE = 'activitypub_outbox';
+const ACTIVITYPUB_OUTBOX_SEND_QUEUE = 'activitypub_outbox_send';
+const ACTIVITYPUB_INBOX_QUEUE = 'activitypub_inbox';
+const ACTIVITYPUB_TEST_USER = 'https://example.com/user/random';
 
 /**
  * Implements hook_entity_delete().

@@ -217,7 +217,7 @@ class ActivityPubCommands extends DrushCommands {
    * @param $actor
    * @param $object
    * @param $type
-   * @param int $direct
+   * @param $visibility
    *
    * @command activitypub:delete-activities
    *
@@ -225,7 +225,7 @@ class ActivityPubCommands extends DrushCommands {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function deleteActivities(int $delete = 0, $actor = NULL, $object = NULL, $type = NULL, int $direct = 0) {
+  public function deleteActivities(int $delete = 0, $actor = NULL, $object = NULL, $type = NULL, $visibility = NULL) {
     $deleted = 0;
 
     if (!$delete) {
@@ -250,7 +250,9 @@ class ActivityPubCommands extends DrushCommands {
     if ($type) {
       $query->condition('type', $type);
     }
-    $query->condition('direct', $direct);
+    if ($visibility) {
+      $query->condition('visibility', $visibility);
+    }
     $ids = $query->execute();
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */

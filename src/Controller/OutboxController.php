@@ -69,7 +69,7 @@ class OutboxController extends BaseController {
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $user->id(), 'status' => 1, 'direct' => 0, 'collection' => 'outbox', '!type' => $this->activityPubUtility->getOutboxIgnoreTypes()];
+    $conditions = ['uid' => $user->id(), 'status' => 1, 'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC, 'collection' => 'outbox', '!type' => $this->activityPubUtility->getOutboxIgnoreTypes()];
     $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
     $metadata->addCacheableDependency($id);
     $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
@@ -116,7 +116,7 @@ class OutboxController extends BaseController {
     $conditions = [
       'uid' => $user->id(),
       'status' => 1,
-      'direct' => 0,
+      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
       'collection' => 'outbox',
       '!type' => $this->activityPubUtility->getOutboxIgnoreTypes(),
     ];

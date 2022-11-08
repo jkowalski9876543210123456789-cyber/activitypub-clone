@@ -132,7 +132,7 @@ class ResolveService implements ResolveServiceInterface {
         }
       }
       catch (RequestException $e) {
-        $variables = Error::decodeException($exception);
+        $variables = Error::decodeException($e);
         $this->logger->error('%type: @message in %function (line %line of %file).', $variables);
         return $default;
       }

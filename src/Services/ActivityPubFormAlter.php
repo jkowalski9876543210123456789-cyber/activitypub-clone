@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Services;
 
+use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityInterface;
@@ -123,7 +124,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#markup' => '<p>' . $this->t('ActivityPub is enabled.') . '</p>',
       ];
       $form['activitypub']['name'] = [
-        '#markup' => '<p>' . t('Your Fediverse identifier for this site is @name. Try entering @name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
+        '#markup' => '<p>' . $this->t('Your Fediverse identifier for this site is @name. Try entering @name in Mastodon or Pixelfed search.', ['@name' => $this->activityPubUtility->getActivityPubName($actor)]) . '</p>',
       ];
       $form['activitypub']['activitypub_actor'] = [
         '#type' => 'value',
@@ -144,7 +145,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       $form['activitypub']['activitypub_name'] = [
         '#type' => 'textfield',
-        '#title' => t('Name'),
+        '#title' => $this->t('Name'),
         '#description' => $this->t('It must only contain letters and numbers.'),
         '#states' => [
           'visible' => [':input[name="activitypub_enable"]' => ['checked' => TRUE]]
@@ -156,13 +157,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
     $form['activitypub']['activitypub_summary'] = [
       '#type' => 'textarea',
-      '#title' => t('Bio'),
+      '#title' => $this->t('Bio'),
       '#description' => $this->t('Add a summary for this profile.'),
     ];
 
     $form['activitypub']['activitypub_blocked_domains'] = [
       '#type' => 'textarea',
-      '#title' => t('Blocked domains'),
+      '#title' => $this->t('Blocked domains'),
       '#description' => $this->t('Block domains from sending messages to your Inbox. Enter domains line per line. Wildcards are supported.'),
     ];
 
@@ -307,7 +308,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
     $form['activitypub_wrapper'] = [
       '#type' => 'details',
-      '#title' => t('ActivityPub outbox'),
+      '#title' => $this->t('ActivityPub outbox'),
       '#group' => 'advanced',
     ];
 
@@ -317,6 +318,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#type' => 'select',
         '#title' => $this->t('Type'),
         '#options' => $options,
+      ];
+
+      $form['activitypub_wrapper']['activitypub_visibility'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Post privacy'),
+        '#options' => $this->activityPubUtility->getVisibilityOptions(),
       ];
 
       $form['activitypub_wrapper']['activitypub_to'] = [
@@ -365,7 +372,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         'entity_id' => $entity->id(),
         'processed' => FALSE,
         'status' => TRUE,
-        'direct' => FALSE,
+        'visibility' => $form_state->getValue('activitypub_visibility')
       ];
 
       if ($to = $form_state->getValue('activitypub_to')) {
@@ -374,6 +381,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
       $activity = $this->activityStorage->create($values);
+
       $doSave = TRUE;
       $activity->preOutboxSave($entity, $activityPubType, $doSave);
       if ($doSave) {

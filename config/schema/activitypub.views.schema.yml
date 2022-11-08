@@ -16,6 +16,10 @@ views.filter.activitypub_collection_select:
   type: views.filter.many_to_one
   label: 'Activity collection select'
 
+views.filter.activitypub_visibility_select:
+  type: views.filter.many_to_one
+  label: 'Activity visibility select'
+
 views.filter.activitypub_entity_type_id_select:
   type: views.filter.many_to_one
   label: 'Activity entity type select'

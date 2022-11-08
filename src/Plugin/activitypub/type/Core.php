@@ -31,6 +31,11 @@ class Core extends TypePluginBase {
     if (method_exists($entity, 'isPublished') && !$entity->isPublished()) {
       $doSave = FALSE;
     }
+
+    // Private activities can be saved.
+    if ($activity->isPrivate()) {
+      $doSave = TRUE;
+    }
   }
 
   /**
@@ -65,6 +70,13 @@ class Core extends TypePluginBase {
         $activity->set('entity_type_id', $entity->getEntityTypeId());
       }
     }
+
+    // Private activity.
+    $payload = @json_decode($activity->getPayLoad(), TRUE);
+    if ($activity->getType() == 'Create' && empty($payload['cc']) && !in_array(ActivityPubActivityInterface::PUBLIC_URL, $payload['to'])) {
+      $activity->setPrivate();
+    }
+
   }
 
   /**
@@ -81,7 +93,6 @@ class Core extends TypePluginBase {
       'type' => 'Create',
       'actor' => $activity->getActor(),
       'object' => $activity->getObject(),
-      //'uid' => $activity->getOwnerId(),
       'external_id' => $activity->getExternalId(),
       'collection' => ActivityPubActivityInterface::INBOX,
     ];

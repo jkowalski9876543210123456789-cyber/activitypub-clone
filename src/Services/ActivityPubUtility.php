@@ -5,19 +5,27 @@ namespace Drupal\activitypub\Services;
 use ActivityPhp\Server;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
+use Drupal\activitypub\Event\VisibilityOptionsEvent;
+use Drupal\activitypub\Plugin\views\filter\ActivityVisibilitySelect;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\layout_builder\Event\PrepareLayoutEvent;
+use Drupal\layout_builder\LayoutBuilderEvents;
 use Drupal\user\UserInterface;
 use phpseclib3\Crypt\RSA;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ActivityPubUtility implements ActivityPubUtilityInterface {
+
+  Use StringTranslationTrait;
 
   /**
    * The image style storage.
@@ -76,6 +84,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   protected $fileUrlGenerator;
 
   /**
+   * The event dispatcher.
+   *
+   * @var \Symfony\Contracts\EventDispatcher\EventDispatcherInterface
+   */
+  protected $eventDispatcher;
+
+  /**
    * ActivityPubUtility constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -90,11 +105,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    *   The logger
    * @param \Drupal\Core\File\FileUrlGeneratorInterface $file_url_generator
    *   The file url generator.
+   * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $event_dispatcher
+   *   The event dispatcher service.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, FileSystemInterface $file_system, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RequestStack $request_stack, ConfigFactoryInterface $config_factory, FileSystemInterface $file_system, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator, EventDispatcherInterface $event_dispatcher) {
     $this->imageStyleStorage = $entity_type_manager->getStorage('image_style');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
@@ -103,6 +120,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $this->fileSystem = $file_system;
     $this->logger = $logger;
     $this->fileUrlGenerator = $file_url_generator;
+    $this->eventDispatcher = $event_dispatcher;
   }
 
   /**
@@ -174,7 +192,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   public function alterNodeInfo(array &$data) {
     $data['protocols'] = ['activitypub'];
     $data['usage']['users']['total'] = $this->actorStorage->getActorCount(['status' => 1]);
-    $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1, 'direct' => 0]);
+    $data['usage']['localPosts'] = $this->activityStorage->getActivityCount(['collection' => ['outbox', 'liked'], 'status' => 1, 'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC]);
   }
 
   /**
@@ -213,6 +231,22 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
   /**
    * {@inheritdoc}
    */
+  public function getVisibilityOptions() {
+    $options = [
+      ActivityPubActivityInterface::VISIBILITY_PUBLIC => $this->t('Public'),
+      ActivityPubActivityInterface::VISIBILITY_FOLLOWERS => $this->t('Followers'),
+      ActivityPubActivityInterface::VISIBILITY_UNLISTED => $this->t('Unlisted'),
+      ActivityPubActivityInterface::VISIBILITY_PRIVATE => $this->t('Private'),
+    ];
+
+    $event = new VisibilityOptionsEvent($options);
+    $this->eventDispatcher->dispatch($event, VisibilityOptionsEvent::ADD_OPTIONS);
+    return $event->getVisibilityOptions();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getOutboxIgnoreTypes() {
     return ['Follow', 'Undo', 'Delete'];
   }
@@ -222,6 +256,13 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    */
   public function getTimelineTypes() {
     return ['Create', 'Like', 'Announce'];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getNotificationTypes() {
+    return ['Like', 'Announce', 'Follow'];
   }
 
   /**
