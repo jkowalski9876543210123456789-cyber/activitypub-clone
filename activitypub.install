@@ -208,3 +208,14 @@ function activitypub_update_8013() {
   // Commit transaction.
   unset($transaction);
 }
+
+/**
+ * Installs the "reply" field for activity.
+ */
+function activitypub_update_8014() {
+  $field = BaseFieldDefinition::create('string')
+    ->setLabel(t('Reply'))
+    ->setSetting('max_length', 128);
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('reply', 'activitypub_activity', 'activitypub', $field);
+}

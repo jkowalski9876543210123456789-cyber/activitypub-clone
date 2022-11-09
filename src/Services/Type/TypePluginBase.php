@@ -438,6 +438,10 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
               $entity_type_id = 'node';
               $entity_id = $url_object->getRouteParameters()['node'];
               break;
+            case 'entity.comment.canonical':
+              $entity_type_id = 'comment';
+              $entity_id = $url_object->getRouteParameters()['comment'];
+              break;
             case 'activitypub.user.self':
               $entity_type_id = 'user';
               $entity_id = $url_object->getRouteParameters()['user'];

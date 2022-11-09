@@ -97,6 +97,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function getObject();
 
   /**
+   * Returns the reply.
+   *
+   * @return string
+   */
+  public function getReply();
+
+  /**
    * Returns the Activity actor.
    *
    * @return string

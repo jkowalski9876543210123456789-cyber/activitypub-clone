@@ -77,8 +77,10 @@ class CommentTest extends ActivityPubTestBase {
     $edit = ['existing_storage_name' => 'activitypub_activity', 'existing_storage_label' => 'Activity reference'];
     $this->drupalGet('admin/structure/comment/manage/comment/fields/add-field');
     $this->submitForm($edit, 'Save and continue');
+    $this->submitForm([], 'Save settings');
     $this->drupalGet('admin/structure/comment/manage/comment/display');
     $this->submitForm(['fields[activitypub_activity][region]' => 'hidden'], 'Save');
+    drupal_flush_all_caches();
 
     $node_content = 'But who will read it?';
     $node_values = [
@@ -103,8 +105,9 @@ class CommentTest extends ActivityPubTestBase {
         'type' => 'Note',
         'to' => ['https://www.w3.org/ns/activitystreams#Public'],
         'attributedTo' => $actor_href,
+        'id' => $actor_href . '/reply/1',
         'published' => '2020-03-12T09:27:03Z',
-        'content' => 'I just found it!',
+        'content' => 'I just fond it!',
         'inReplyTo' => $node->toUrl('canonical', ['absolute' => TRUE])->toString()
       ],
     ];
@@ -119,24 +122,64 @@ class CommentTest extends ActivityPubTestBase {
     self::assertEquals("Create", $activity->getType());
     self::assertEquals($payload['id'], $activity->getExternalId());
     self::assertEquals($actor_href, $activity->getActor());
-    self::assertEquals($payload['object']['inReplyTo'], $activity->getObject());
+    self::assertEquals($payload['object']['id'], $activity->getObject());
+    self::assertEquals($payload['object']['inReplyTo'], $activity->getReply());
 
     $count = \Drupal::queue(ACTIVITYPUB_INBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
 
     $this->runInboxQueue();
+
+    self::assertEquals($node->id(), $activity->getTargetEntityId());
+    self::assertEquals($node->getEntityTypeId(), $activity->getTargetEntityTypeId());
     $this->drupalGet('node/1');
     $assert_session->responseContains($node_content);
+    $assert_session->responseContains('I just fond it!');
     $assert_session->responseNotContains('Activity reference');
 
-    // This fails on the test bot, most likely due to the subdirectory.
     /** @var \Drupal\comment\CommentStorageInterface $commentStorage */
-    //$commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
+    $commentStorage = \Drupal::entityTypeManager()->getStorage('comment');
     /** @var \Drupal\comment\CommentInterface $comment */
-    //$comment = $commentStorage->load(1);
-    //self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
-    //self::assertTrue($comment->isPublished());
-    //$assert_session->responseContains($payload['object']['content']);
+    $comment = $commentStorage->load(1);
+    self::assertEquals($payload['object']['content'], $comment->get('comment_body')->value);
+    self::assertTrue($comment->isPublished());
+    self::assertEquals($activity->id(), $comment->get('activitypub_activity')->target_id);
+    $assert_session->responseContains($payload['object']['content']);
+
+    // Create another comment, which we'll keep eventually.
+    $payload['id'] = $actor_href . '/reply/2';
+    $payload['object']['id'] = $actor_href . '/reply/2';
+    $payload['object']['content'] = 'I just found it!';
+    $this->sendInboxRequest($inbox, $payload);
+    $this->runInboxQueue();
+    $activity2 = $activityStorage->load(2);
+    $comment2 = $commentStorage->load(2);
+    self::assertEquals($payload['object']['id'], $activity2->getObject());
+    self::assertEquals($payload['object']['content'], $comment2->get('comment_body')->value);
+    self::assertEquals($activity2->id(), $comment2->get('activitypub_activity')->target_id);
+    $this->drupalGet('node/1');
+    $assert_session->responseContains('I just fond it!');
+    $assert_session->responseContains('I just found it!');
+
+    // Send delete request for first comment.
+    $delete_payload = [
+      'id' => 'delete1',
+      'type' => 'Delete',
+      'actor' => $actor_href,
+      'object' => [
+        'id' => $actor_href . '/reply/1'
+      ],
+    ];
+    $this->sendInboxRequest($inbox, $delete_payload);
+    $activityStorage->resetCache([1, 2]);
+    $activity = $activityStorage->load(1);
+    self::assertNull($activity);
+    $commentStorage->resetCache([1, 2]);
+    $comment = $comment->load(1);
+    self::assertNull($comment);
+    $this->drupalGet('node/1');
+    $assert_session->responseNotContains('I just fond it!');
+    $assert_session->responseContains('I just found it!');
   }
 
 }

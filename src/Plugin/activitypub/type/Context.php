@@ -39,27 +39,23 @@ class Context extends TypePluginBase {
       // Is the context config entity enabled or not.
       /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
       $activityPubType = $this->entityTypeManager->getStorage('activitypub_type')->load('context');
-      if ($activityPubType && $activityPubType->isEnabled()) {
-        $payload = @json_decode($activity->getPayLoad(), TRUE);
-        if ((isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) || (in_array($activity->getType(), ['Like', 'Announce']))) {
+      if ($activityPubType && $activityPubType->isEnabled() && ($activity->getReply() || in_array($activity->getType(), ['Like', 'Announce']))) {
+        $values = [
+          'uid' => $activity->getOwnerId(),
+          'collection' => ActivityPubActivityInterface::CONTEXT,
+          'config_id' => 'context',
+          'type' => '',
+          'actor' => 'Internal Drupal',
+          'object' => $activity->getObject(),
+          'external_id' => $activity->id(),
+          'status' => 0,
+          'payload' => $activity->getPayLoad(),
+        ];
 
-          $values = [
-            'uid' => $activity->getOwnerId(),
-            'collection' => ActivityPubActivityInterface::CONTEXT,
-            'config_id' => 'context',
-            'type' => '',
-            'actor' => $activity->getObject(),
-            'object' => $activity->getActor(),
-            'external_id' => $activity->id(),
-            'status' => 0,
-            'payload' => $activity->getPayLoad(),
-          ];
-
-          /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $contextActivity */
-          $contextActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
-          $contextActivity->save();
-          $this->activityPubProcessClient->createQueueItem($contextActivity);
-        }
+        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $contextActivity */
+        $contextActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+        $contextActivity->save();
+        $this->activityPubProcessClient->createQueueItem($contextActivity);
       }
     }
   }
@@ -74,9 +70,8 @@ class Context extends TypePluginBase {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $loadActivity */
       $loadActivity = $this->entityTypeManager->getStorage('activitypub_activity')->load($activity->getExternalId());
 
-      $payload = @json_decode($loadActivity->getPayLoad(), TRUE);
-      if (isset($payload['object']) && isset($payload['object']['inReplyTo']) && !empty($payload['object']['inReplyTo'])) {
-        $url = $payload['object']['inReplyTo'];
+      if ($loadActivity->getReply()) {
+        $url = $loadActivity->getReply();
       }
       elseif (in_array($loadActivity->getType(), ['Like', 'Announce'])) {
         $url = $loadActivity->getObject();

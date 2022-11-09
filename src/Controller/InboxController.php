@@ -70,6 +70,10 @@ class InboxController extends BaseController {
             'status' => $published,
           ];
 
+          if (is_array($payload['object']) && !empty($payload['object']['inReplyTo'])) {
+            $values['reply'] = $payload['object']['inReplyTo'];
+          }
+
           /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
           $activity = $storage->create($values);
           $doSave = TRUE;
@@ -158,9 +162,6 @@ class InboxController extends BaseController {
         else {
           $object = $payload['object']['object'];
         }
-      }
-      elseif (is_array($payload['object']) && isset($payload['object']['inReplyTo'])) {
-        $object = $payload['object']['inReplyTo'];
       }
       elseif (is_array($payload['object']) && isset($payload['object']['id'])) {
         $object = $payload['object']['id'];

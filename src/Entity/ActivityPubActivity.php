@@ -143,6 +143,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function getReply() {
+    return $this->get('reply')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getConfigID() {
     return $this->get('config_id')->value;
   }
@@ -359,11 +366,8 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX && !$this->isProcessed()) {
       $canBeQueued = TRUE;
     }
-    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isProcessed()) {
-      $json = @json_decode($this->getPayLoad(), TRUE);
-      if ((isset($json['object']) && !empty($json['object']['inReplyTo'])) || in_array($this->getType(), ['Like', 'Announce'])) {
-        $canBeQueued = TRUE;
-      }
+    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isProcessed() && ($this->getReply() || in_array($this->getType(), ['Like', 'Announce']))) {
+      $canBeQueued = TRUE;
     }
 
     return $canBeQueued;
@@ -454,6 +458,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
 
     $fields['object'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Object'))
+      ->setSetting('max_length', 128);
+
+    $fields['reply'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Reply'))
       ->setSetting('max_length', 128);
 
     $fields['config_id'] = BaseFieldDefinition::create('string')
