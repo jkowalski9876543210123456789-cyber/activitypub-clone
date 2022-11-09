@@ -93,6 +93,12 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->getObject(),
     ];
 
+    $form['reply'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Reply'),
+      '#default_value' => $this->entity->getReply(),
+    ];
+
     $form['external_id'] = [
       '#type' => 'textfield',
       '#title' => $this->t('External ID'),
