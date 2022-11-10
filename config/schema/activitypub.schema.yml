@@ -111,6 +111,21 @@ activitypub.settings:
     log_unsaved_inbox_activity:
       type: boolean
       label: 'Log unsaved inbox activity'
+    log_general_inbox_error:
+      type: boolean
+      label: 'Log general inbox error'
+    log_error_signature:
+      type: boolean
+      label: 'Log error signature'
+    log_ignore_error_signature:
+      type: boolean
+      label: 'Ignore error signature'
+    log_success_signature:
+      type: boolean
+      label: 'Log success signature'
+    log_followee_check:
+      type: boolean
+      label: 'Log followee check'
 
 # schema for activitypub_activity_delete_action
 action.configuration.activitypub_activity_delete_action:

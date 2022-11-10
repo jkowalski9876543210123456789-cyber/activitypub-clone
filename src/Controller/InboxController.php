@@ -29,6 +29,10 @@ class InboxController extends BaseController {
       try {
         if (!$this->domainIsBlocked($activitypub_actor->getBlockedDomains(), $actor)) {
 
+          $log_error_signature = $this->config('activitypub.settings')->get('log_error_signature');
+          $log_success_signature = $this->config('activitypub.settings')->get('log_success_signature');
+          $log_followee_check = $this->config('activitypub.settings')->get('log_followee_check');
+
           // The signature check is used to set the status of the activity.
           // There is a big chance some might fail depending how the request is
           // signed and which rfc version is used. In case the verification
@@ -37,21 +41,27 @@ class InboxController extends BaseController {
           try {
             $published = $this->activityPubUtility->verifySignature($request, $actor);
             if ($published) {
-              $this->getLogger('activitypub')->notice('Signature verified for id @id', ['@id' => $id]);
+              if ($log_success_signature) {
+                $this->getLogger('activitypub')->notice('Signature verified for id @id', ['@id' => $id]);
+              }
             }
             elseif (isset($payload['type']) && in_array($payload['type'], $this->activityPubUtility->getTimelineTypes())) {
               $published = $this->isFollowee($actor, $activitypub_actor->getOwnerId());
-              if ($published) {
-                $this->getLogger('activitypub')->notice('Post published: @actor follows @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
-              }
-              else {
-                $this->getLogger('activitypub')->notice('Post left unpublished: @actor does not follow @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+              if ($log_followee_check) {
+                if ($published) {
+                  $this->getLogger('activitypub')->notice('Post published: @actor follows @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+                }
+                else {
+                  $this->getLogger('activitypub')->notice('Post left unpublished: @actor does not follow @followee', ['@actor' => $activitypub_actor->getName(), '@followee' => $payload['actor']]);
+                }
               }
             }
           }
           catch (\Exception $e) {
             $published = FALSE;
-            $this->getLogger('activitypub')->error('Inbox signature/followee exception: @message', ['@message' => $e->getMessage()]);
+            if ($log_error_signature) {
+              $this->getLogger('activitypub')->error('Inbox signature/followee exception: @message', ['@message' => $e->getMessage()]);
+            }
           }
 
           // Get the object.
@@ -92,7 +102,9 @@ class InboxController extends BaseController {
         }
       }
       catch (\Exception $e) {
-        $this->getLogger('activitypub')->error('Inbox general error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
+        if ($this->config('activitypub.settings')->get('log_general_inbox_error')) {
+          $this->getLogger('activitypub')->error('Inbox general error: @message - @content', ['@message' => $e->getMessage(), '@content' => (string) $request->getContent()]);
+        }
       }
     }
 
@@ -106,6 +118,7 @@ class InboxController extends BaseController {
    * @param $uid
    *
    * @return bool
+   *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */

@@ -101,6 +101,7 @@ class OutboxTest extends ActivityPubTestBase {
    */
   public function testTo() {
     $assert_session = $this->assertSession();
+    $this->config('activitypub.settings')->set('log_success_signature', TRUE)->save();
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');

@@ -415,14 +415,16 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     catch (\Exception $e) {
       $store = TRUE;
       $message = $e->getMessage();
-      foreach ($this->ignoreSignatureExceptionMessages() as $m) {
-        if (strpos($message, $m) !== FALSE) {
-          $store = FALSE;
-          break;
+      if ($this->configFactory->get('activitypub.settings')->get('log_ignore_error_signature')) {
+        foreach ($this->ignoreSignatureExceptionMessages() as $m) {
+          if (strpos($message, $m) !== FALSE) {
+            $store = FALSE;
+            break;
+          }
         }
       }
 
-      if ($store) {
+      if ($store && $this->configFactory->get('activitypub.settings')->get('log_error_signature')) {
         $this->logger->error('Signature verifying exception: @message', ['@message' => $message]);
       }
     }
@@ -439,6 +441,8 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     return [
       // Client error: `GET example.com` resulted in a `410 Gone` response: {"error":"Gone"}
       '410 Gone',
+      // Client error: `GET example.com` resulted in a `404 Not Found` response:
+      '404 Not Found'
     ];
   }
 

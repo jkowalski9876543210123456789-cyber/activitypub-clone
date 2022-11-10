@@ -255,13 +255,43 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $form['development'] = [
       '#type' => 'details',
       '#title' => $this->t('Development'),
-      '#open' => TRUE
+      '#description' => $this->t('Various options for debugging purposes.'),
     ];
     $form['development']['log_unsaved_inbox_activity'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Log unsaved activities in watchdog'),
-      '#description' => $this->t('Some activities are not saved in, e.g. Update. This option allows you to store them in watchdog for debugging purposes'),
+      '#description' => $this->t('Some activities are not saved in, e.g. Update and Delete. This option allows you to store them in watchdog.'),
       '#default_value' => $config->get('log_unsaved_inbox_activity'),
+    ];
+    $form['development']['log_general_inbox_error'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Log general inbox error requests'),
+      '#default_value' => $config->get('log_general_inbox_error'),
+      '#description' => $this->t('Logs the error when something completely goes wrong in the inbox request.')
+    ];
+    $form['development']['log_error_signature'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Log error signature verification'),
+      '#default_value' => $config->get('log_error_signature'),
+      '#description' => $this->t('Logs the error when the signature can not be verified for incoming requests.')
+    ];
+    $form['development']['log_ignore_error_signature'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Ignore logging some of signature verification errors'),
+      '#default_value' => $config->get('log_ignore_error_signature'),
+      '#description' => $this->t('A lot of errors are due to the actor not existing anymore, which will return either 404 or 410.<br />This is because signature verification is not 100% done yet. This option allows you to ignore those types.')
+    ];
+    $form['development']['log_success_signature'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Log success signature verification'),
+      '#default_value' => $config->get('log_success_signature'),
+      '#description' => $this->t('Logs a success verification for an actor.')
+    ];
+    $form['development']['log_followee_check'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Log followee check'),
+      '#description' => $this->t('When signature verification fails, the code checks whether you are following the actor to set the status and set the activity published.'),
+      '#default_value' => $config->get('log_followee_check'),
     ];
 
     return parent::buildForm($form, $form_state);
@@ -286,6 +316,11 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable'))
       ->set('comment_create_status', $form_state->getValue('comment_create_status'))
       ->set('log_unsaved_inbox_activity', $form_state->getValue('log_unsaved_inbox_activity'))
+      ->set('log_general_inbox_error', $form_state->getValue('log_general_inbox_error'))
+      ->set('log_success_signature', $form_state->getValue('log_success_signature'))
+      ->set('log_followee_check', $form_state->getValue('log_followee_check'))
+      ->set('log_error_signature', $form_state->getValue('log_error_signature'))
+      ->set('log_ignore_error_signature', $form_state->getValue('log_ignore_error_signature'))
       ->save();
     Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);

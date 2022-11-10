@@ -11,4 +11,9 @@ comment_create_status: true
 cache_images: false
 cache_avatar_style: ''
 cache_attachment_style: ''
+log_general_inbox_error: true
 log_unsaved_inbox_activity: false
+log_error_signature: true
+log_ignore_error_signature: true
+log_success_signature: false
+log_followee_check: false
