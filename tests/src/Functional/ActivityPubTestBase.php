@@ -25,9 +25,6 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'page_cache',
     'dblog',
     'block',
-    'link',
-    'field',
-    'field_ui',
     'node',
     'user',
   ];
@@ -58,7 +55,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    *
    * @var string
    */
-  protected $defaultTheme = 'stark';
+  protected $defaultTheme = 'starterkit_theme';
 
   /**
    * A user with all permissions.
@@ -282,25 +279,40 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * Get a payload.
    *
    * @param string $actor
+   * @param int $id
+   * @param string $content
    *
    * @return array
    */
-  protected function getPayload(string $actor = ACTIVITYPUB_TEST_USER) {
+  protected function getPayload(string $actor = ACTIVITYPUB_TEST_USER, int $id = 1, string $content = 'My first message') {
     return [
       'type' => 'Create',
       '@context' => 'https://www.w3.org/ns/activitystreams',
-      'id' => 'https://example.com/first-post/1',
+      'id' => 'https://example.com/first-post/' . $id,
       'actor' => $actor,
       'to' => ['https://www.w3.org/ns/activitystreams#Public'],
       'object' => [
         'type' => 'Note',
-        'id' => 'https://example.com/first-post/1',
+        'id' => 'https://example.com/first-post/' . $id,
         'to' => ['https://www.w3.org/ns/activitystreams#Public'],
         'attributedTo' => $actor,
         'published' => '2020-03-12T09:27:03Z',
-        'content' => 'My first message',
+        'content' => $content,
       ],
     ];
+  }
+
+  /**
+   * Add link field.
+   */
+  protected function drupalAddLinkField($type) {
+    $this->drupalLogin($this->adminUser);
+    $edit = ['new_storage_type' => 'link', 'label' => 'Link field', 'field_name' => 'link'];
+    $this->drupalGet('admin/structure/types/manage/' . $type . '/fields/add-field');
+    $this->submitForm($edit, 'Save and continue');
+    $this->submitForm([], 'Save field settings');
+    $this->submitForm([], 'Save settings');
+    $this->drupalLogout();
   }
 
   /**
@@ -368,7 +380,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     foreach ($records->execute() as $r) {
       $items[] = $r;
       if ($dump) {
-        file_put_contents('queued-items', print_r($r, 1) . "\n\n", FILE_APPEND);
+        activitypub_test_dump_debug(print_r($r, 1), 'queued-items');
       }
     }
     return $items;
@@ -384,7 +396,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
       ->execute()
       ->fetchAll();
     foreach ($messages as $message) {
-      file_put_contents('watchdog-dump', print_r($message, 1). "\n", FILE_APPEND);
+      activitypub_test_dump_debug(print_r($message, 1), 'watchdog');
+    }
+  }
+
+  /**
+   * Dump activities helper.
+   */
+  protected function dumpActivities() {
+    foreach (\Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadMultiple() as $activity) {
+      activitypub_test_dump_debug(print_r($activity->toArray(), 1), 'activities');
     }
   }
 
@@ -397,7 +418,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected function flushBins() {
     $module_handler = \Drupal::moduleHandler();
     $module_handler->invokeAll('cache_flush');
-    foreach (Cache::getBins() as $service_id => $cache_backend) {
+    foreach (Cache::getBins() as $cache_backend) {
       $cache_backend->deleteAll();
     }
   }

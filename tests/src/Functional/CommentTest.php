@@ -17,16 +17,7 @@ class CommentTest extends ActivityPubTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'activitypub_test',
-    'activitypub',
-    'webfinger',
-    'nodeinfo',
-    'block',
     'comment',
-    'field',
-    'node',
-    'text',
-    'user',
     'field_ui',
   ];
 

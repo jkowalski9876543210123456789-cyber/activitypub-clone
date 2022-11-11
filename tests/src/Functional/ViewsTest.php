@@ -17,15 +17,6 @@ class ViewsTest extends ActivityPubTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'activitypub',
-    'activitypub_test',
-    'webfinger',
-    'nodeinfo',
-    'page_cache',
-    'dblog',
-    'block',
-    'node',
-    'user',
     'views',
   ];
 

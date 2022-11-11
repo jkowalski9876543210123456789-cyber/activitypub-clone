@@ -6,10 +6,11 @@
  */
 
 /**
- * Debug dump helper method.
+ * Debug dump helper function.
  *
  * @param $var
+ * @param string $filename
  */
-function activitypub_test_dump_debug($var) {
-  file_put_contents('debugging', $var . "\n", FILE_APPEND);
+function activitypub_test_dump_debug($var, string $filename = 'debugging') {
+  file_put_contents($filename, $var . "\n", FILE_APPEND);
 }

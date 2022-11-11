@@ -12,29 +12,6 @@ use Drupal\Core\Url;
 class FetchableTest extends ActivityPubTestBase {
 
   /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'activitypub_test',
-    'activitypub',
-    'webfinger',
-    'nodeinfo',
-    'page_cache',
-    'user',
-  ];
-
-  /**
-   * The authenticated user permissions.
-   *
-   * @var array
-   */
-  protected $authenticatedUserPermissions = [
-    'allow users to enable activitypub',
-    'bypass node access',
-    'access user profiles',
-  ];
-
-  /**
    * Test that properly json is returned when using complex request headers.
    */
   public function testAcceptJsonWithProfile() {

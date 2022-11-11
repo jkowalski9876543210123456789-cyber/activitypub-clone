@@ -15,15 +15,6 @@ class MediaAttachmentTest extends ActivityPubTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'activitypub_test',
-    'activitypub',
-    'webfinger',
-    'nodeinfo',
-    'block',
-    'field',
-    'node',
-    'text',
-    'user',
     'field_ui',
     'media',
   ];

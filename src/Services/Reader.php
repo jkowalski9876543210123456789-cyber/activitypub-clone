@@ -519,8 +519,8 @@ class Reader extends ReaderBase {
    */
   protected function buildMicrosubItem(ActivityPubActivityInterface $activity, Server $server, string $id) {
 
-    $payload = json_decode($activity->getPayLoad(), TRUE);
-    $context = json_decode($activity->getContext(), TRUE);
+    $payload = json_decode($activity->getPayLoad() ?: '', TRUE);
+    $context = json_decode($activity->getContext() ?: '', TRUE);
 
     $item = [];
     $item['_id'] = $activity->id();

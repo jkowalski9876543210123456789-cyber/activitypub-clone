@@ -8,9 +8,19 @@ use Drupal\Core\Url;
 /**
  * Tests context functionality.
  *
+ * Note: reply context is tested in ReaderTest for instance.
+ *
  * @group activitypub
  */
 class ContextTest extends ActivityPubTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'link',
+    'field_ui',
+  ];
 
   /**
    * {@inheritdoc}
@@ -25,12 +35,7 @@ class ContextTest extends ActivityPubTestBase {
     $mapping = ['field_link' => 'object'];
     $this->createType('Like', 'like', '', $mapping, 'like');
 
-    $this->drupalLogin($this->adminUser);
-    $edit = ['new_storage_type' => 'link', 'label' => 'Link field', 'field_name' => 'link'];
-    $this->drupalGet('admin/structure/types/manage/like/fields/add-field');
-    $this->submitForm($edit, 'Save and continue');
-    $this->submitForm([], 'Save field settings');
-    $this->submitForm([], 'Save settings');
+    $this->drupalAddLinkField('like');
     drupal_flush_all_caches();
   }
 

@@ -74,8 +74,8 @@ class Context extends TypePluginBase {
           $activity->set('context', $body);
         }
       }
-      catch (\Exception $ignored) {
-        $this->logger->warning('Error fetching context for activity @id: @message', ['@id' => $activity->id(), '@message' => $ignored->getMessage()]);
+      catch (\Exception $e) {
+        $this->logger->warning('Error fetching context for activity @id: @message', ['@id' => $activity->id(), '@message' => $e->getMessage()]);
       }
     }
   }
