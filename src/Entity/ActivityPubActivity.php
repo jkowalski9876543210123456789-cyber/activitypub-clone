@@ -337,10 +337,11 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
-  public function doInboxProcess() {
+  public function doInboxProcess($type = NULL) {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
-    $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($this->getConfigID());
+    $id = !isset($type) ? $this->getConfigID() : $type;
+    $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($id);
 
     // No config type found, we can not process anything.
     if (!$activityPubType || !$activityPubType->isEnabled()) {
@@ -366,7 +367,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX && !$this->isProcessed()) {
       $canBeQueued = TRUE;
     }
-    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isProcessed() && ($this->getReply() || in_array($this->getType(), ['Like', 'Announce']))) {
+    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isQueued()  && $this->entityTypeManager()->getStorage('activitypub_type')->load('context')->isEnabled() && ($this->getReply() || in_array($this->getType(), ['Like', 'Announce']))) {
       $canBeQueued = TRUE;
     }
 

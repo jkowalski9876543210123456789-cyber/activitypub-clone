@@ -25,6 +25,9 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'page_cache',
     'dblog',
     'block',
+    'link',
+    'field',
+    'field_ui',
     'node',
     'user',
   ];
@@ -103,6 +106,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected function setUp(): void {
     parent::setUp();
 
+    $this->bundles = node_type_get_names();
     /** @var \Drupal\user\RoleInterface $role */
     $role = Role::load(RoleInterface::ANONYMOUS_ID);
     $this->grantPermissions($role, ['access user profiles']);
@@ -166,28 +170,29 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   /**
    * Create a type config entity.
    *
-   * @param $activity
-   * @param $bundle
-   * @param $object
+   * @param string $activity
+   * @param string $bundle
+   * @param string $object
+   * @param array $mapping
+   * @param string $id
    * @param string $plugin_id
    * @param string $target_entity_type_id
-   * @param string $image_attachment_field
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function createType($activity, $bundle, $object, string $plugin_id = 'activitypub_dynamic_types', string $target_entity_type_id = 'node', string $image_attachment_field = "") {
+  protected function createType(string $activity, string $bundle, string $object, array $mapping = [], string $id = 'map', string $plugin_id = 'activitypub_dynamic_types', string $target_entity_type_id = 'node') {
     if (!isset($this->bundles[$bundle])) {
       $this->bundles[$bundle] = TRUE;
-      $this->drupalCreateContentType(['type' => 'page']);
+      $this->drupalCreateContentType(['type' => $bundle]);
     }
 
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $entity */
     $values = [
       'status' => TRUE,
       'label' => $bundle . ' - ' . $object,
-      'id' => 'map',
+      'id' => $id,
       'plugin' => [
         'id' => $plugin_id,
         'configuration' => [
@@ -208,12 +213,16 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
         ]
       ],
     ];
-    if (isset($image_attachment_field)) {
-      $values['plugin']['configuration']['field_mapping'][] = [
-        'field_name' => $image_attachment_field,
-        'property' => 'attachment'
-      ];
+
+    if (!empty($mapping)) {
+      foreach ($mapping as $field_name => $property) {
+        $values['plugin']['configuration']['field_mapping'][] = [
+          'field_name' => $field_name,
+          'property' => $property,
+        ];
+      }
     }
+
     $entity = \Drupal::entityTypeManager()->getStorage('activitypub_type')->create($values);
     $entity->save();
   }
@@ -366,6 +375,20 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Dump watchdog helper.
+   */
+  protected function dumpWatchdog() {
+    $messages = \Drupal::database()->select('watchdog', 'w')
+      ->fields('w')
+      ->orderBy('wid', 'DESC')
+      ->execute()
+      ->fetchAll();
+    foreach ($messages as $message) {
+      file_put_contents('watchdog-dump', print_r($message, 1). "\n", FILE_APPEND);
+    }
+  }
+
+  /**
    * Flush cache bins.
    *
    * I don't understand why the cache is not cleared in the test because it
@@ -434,6 +457,19 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $this->drupalLogin($this->adminUser);
     $edit = [
       'process_outbox_handler' => 'drush',
+    ];
+    $this->drupalGet('admin/config/services/activitypub');
+    $this->submitForm($edit, 'Save configuration');
+    $this->drupalLogout();;
+  }
+
+  /**
+   * Set the inbox handler.
+   */
+  protected function setInboxHandler() {
+    $this->drupalLogin($this->adminUser);
+    $edit = [
+      'process_inbox_handler' => 'drush',
     ];
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');

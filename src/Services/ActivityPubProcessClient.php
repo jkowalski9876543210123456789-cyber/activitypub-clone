@@ -138,7 +138,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         }
         catch (\Exception $e) {
           $this->debug($e->getMessage());
-          $this->logger->error('Outbox prepare general exception to @inbox for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+          $this->logger->error('Outbox prepare general exception in @file line @line for @id: @message', ['@message' => $e->getMessage(), '@file' => $e->getFile(), '@line' => $e->getLine(), '@id' => $activity->id()]);
         }
       }
 
@@ -271,7 +271,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         }
         catch (\Exception $e) {
           $this->debug($e->getMessage());
-          $this->logger->error('Outbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+          $this->logger->error('Outbox general exception in @file line @line for @id: @message', ['@message' => $e->getMessage(), '@file' => $e->getFile(), '@line' => $e->getLine(), '@id' => $activity->id()]);
         }
       }
 
@@ -319,7 +319,11 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
             continue;
           }
 
-          $activity->doInboxProcess();
+          $type = NULL;
+          if (!empty($data['config_id'])) {
+            $type = $data['config_id'];
+          }
+          $activity->doInboxProcess($type);
 
           if (!$remove_item_from_queue) {
             $remove_queue_item = FALSE;
@@ -328,7 +332,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         }
         catch (\Exception $e) {
           $this->debug($e->getMessage());
-          $this->logger->error('Inbox general exception for @id: @message', ['@message' => $e->getMessage(), '@id' => $activity->id()]);
+          $this->logger->error('Inbox general exception in @file line @line for @id: @message', ['@message' => $e->getMessage(), '@file' => $e->getFile(), '@line' => $e->getLine(), '@id' => $activity->id()]);
         }
       }
 
@@ -359,14 +363,14 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function createQueueItem(ActivityPubActivityInterface $activityPubActivity) {
+  public function createQueueItem(ActivityPubActivityInterface $activityPubActivity, $queue = NULL, $extra_data = []) {
 
-    $data = [
-      'activity' => $activityPubActivity->id(),
-    ];
+    $data = ['activity' => $activityPubActivity->id()] + $extra_data;
 
     try {
-      $queue = $activityPubActivity->getCollection() == 'outbox' ? ACTIVITYPUB_OUTBOX_QUEUE : ACTIVITYPUB_INBOX_QUEUE;
+      if (!isset($queue)) {
+        $queue = $activityPubActivity->getCollection() == 'outbox' ? ACTIVITYPUB_OUTBOX_QUEUE : ACTIVITYPUB_INBOX_QUEUE;
+      }
       \Drupal::queue($queue)->createItem($data);
       $activityPubActivity->set('queued', TRUE)->save();
     }

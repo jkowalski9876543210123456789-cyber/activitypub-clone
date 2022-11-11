@@ -56,6 +56,8 @@ class ActivityController extends ControllerBase {
    *
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function queue(ActivityPubActivityInterface $activitypub_activity) {
@@ -64,8 +66,19 @@ class ActivityController extends ControllerBase {
         ->set('processed', FALSE)
         ->set('queued', TRUE)
         ->save();
-      $this->activityPubProcessClient->createQueueItem($activitypub_activity);
 
+      // TODO move to event dispatcher when refactoring the plugins.
+      $queue = NULL;
+      $extra_data = [];
+      if ($activitypub_activity->getCollection() == ActivityPubActivityInterface::INBOX && ($activitypub_activity->getReply() || in_array($activitypub_activity->getType(), ['Like', 'Announce']))) {
+        $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load('context');
+        if ($activityPubType && $activityPubType->isEnabled()) {
+          $queue = ACTIVITYPUB_INBOX_QUEUE;
+          $extra_data = ['config_id' => 'context'];
+        }
+      }
+
+      $this->activityPubProcessClient->createQueueItem($activitypub_activity, $queue, $extra_data);
       $this->messenger()->addMessage($this->t('Activity @id has been added to the queue.', ['@id' => $activitypub_activity->id()]));
     }
     else {

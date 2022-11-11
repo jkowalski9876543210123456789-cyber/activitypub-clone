@@ -35,27 +35,12 @@ class Context extends TypePluginBase {
    * {@inheritdoc}
    */
   public function onActivityPostSave(ActivityPubActivityInterface $activity, $update = TRUE) {
-    if (in_array($activity->getType(), $this->activityPubUtility->getTimelineTypes()) && !$update) {
+    if (in_array($activity->getType(), $this->activityPubUtility->getTimelineTypes()) && !$update && $activity->getCollection() == ActivityPubActivityInterface::INBOX) {
       // Is the context config entity enabled or not.
       /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
       $activityPubType = $this->entityTypeManager->getStorage('activitypub_type')->load('context');
       if ($activityPubType && $activityPubType->isEnabled() && ($activity->getReply() || in_array($activity->getType(), ['Like', 'Announce']))) {
-        $values = [
-          'uid' => $activity->getOwnerId(),
-          'collection' => ActivityPubActivityInterface::CONTEXT,
-          'config_id' => 'context',
-          'type' => '',
-          'actor' => 'Internal Drupal',
-          'object' => $activity->getObject(),
-          'external_id' => $activity->id(),
-          'status' => 0,
-          'payload' => $activity->getPayLoad(),
-        ];
-
-        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $contextActivity */
-        $contextActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
-        $contextActivity->save();
-        $this->activityPubProcessClient->createQueueItem($contextActivity);
+        $this->activityPubProcessClient->createQueueItem($activity, ACTIVITYPUB_INBOX_QUEUE, ['config_id' => 'context']);
       }
     }
   }
@@ -64,37 +49,33 @@ class Context extends TypePluginBase {
    * {@inheritdoc}
    */
   public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
-    if (!$activity->isProcessed() && $activity->getConfigID() == 'context') {
-      $url = NULL;
+    $url = NULL;
 
-      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $loadActivity */
-      $loadActivity = $this->entityTypeManager->getStorage('activitypub_activity')->load($activity->getExternalId());
+    if ($activity->getReply()) {
+      $url = $activity->getReply();
+    }
+    elseif (in_array($activity->getType(), ['Like', 'Announce'])) {
+      $url = $activity->getObject();
+    }
 
-      if ($loadActivity->getReply()) {
-        $url = $loadActivity->getReply();
-      }
-      elseif (in_array($loadActivity->getType(), ['Like', 'Announce'])) {
-        $url = $loadActivity->getObject();
-      }
+    if (isset($url)) {
+      $client = \Drupal::httpClient();
+      try {
+        $options = [
+          'headers' => [
+            'Accept' => 'application/activity+json',
+          ],
+        ];
+        $response = $client->get($url, $options);
+        $body = $response->getBody()->getContents();
 
-      if (isset($url)) {
-        $client = \Drupal::httpClient();
-        try {
-          $options = [
-            'headers' => [
-              'Accept' => 'application/activity+json',
-            ],
-          ];
-          $response = $client->get($url, $options);
-          $body = $response->getBody()->getContents();
-          $context = @json_decode($body, TRUE);
-          if (isset($context['id']) && $context['id'] == $url) {
-            $loadActivity->set('context', $body)->save();
-          }
+        $context = @json_decode($body, TRUE);
+        if (isset($context['id']) && $context['id'] == $url) {
+          $activity->set('context', $body);
         }
-        catch (\Exception $ignored) {
-          $this->logger->warning('Error fetching context for activity @id: @message', ['@id' => $activity->id(), '@message' => $ignored->getMessage()]);
-        }
+      }
+      catch (\Exception $ignored) {
+        $this->logger->warning('Error fetching context for activity @id: @message', ['@id' => $activity->id(), '@message' => $ignored->getMessage()]);
       }
     }
   }

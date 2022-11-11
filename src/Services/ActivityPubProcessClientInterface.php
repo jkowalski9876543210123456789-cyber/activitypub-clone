@@ -51,8 +51,10 @@ interface ActivityPubProcessClientInterface {
    * Generates a queue item, either inbox or outbox.
    *
    * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activityPubActivity
+   * @param null $queue
+   * @param array $extra_data
    */
-  public function createQueueItem(ActivityPubActivityInterface $activityPubActivity);
+  public function createQueueItem(ActivityPubActivityInterface $activityPubActivity, $queue = NULL, array $extra_data = []);
 
   /**
    * Generates a outbox send queue item.

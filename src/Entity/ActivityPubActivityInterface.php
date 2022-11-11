@@ -13,13 +13,10 @@ use Drupal\user\EntityOwnerInterface;
 interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwnerInterface, EntityPublishedInterface {
 
   // Collections constants.
-  // Note, context isn't an 'official' collection from the spec. It's used to
-  // gather context information about an activity.
   const FOLLOWERS = 'followers';
   const FOLLOWING = 'following';
   const INBOX = 'inbox';
   const OUTBOX = 'outbox';
-  const CONTEXT = 'context';
 
   // Activity URL constants.
   const CONTEXT_URL = 'https://www.w3.org/ns/activitystreams';
@@ -285,8 +282,11 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
 
   /**
    * Do inbox processing.
+   *
+   * @param null $type
+   *   The activity pub type.
    */
-  public function doInboxProcess();
+  public function doInboxProcess($type = NULL);
 
   /**
    * Returns whether the activity can be queued.

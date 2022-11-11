@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * ActivityPub test module.
+ */
+
+/**
+ * Debug dump helper method.
+ *
+ * @param $var
+ */
+function activitypub_test_dump_debug($var) {
+  file_put_contents('debugging', $var . "\n", FILE_APPEND);
+}

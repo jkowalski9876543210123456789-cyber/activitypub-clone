@@ -52,12 +52,7 @@ class MediaAttachmentTest extends ActivityPubTestBase {
     $this->enableActivityPub($assert_session);
     $this->drupalLogout();
 
-    $outbox = Url::fromRoute('activitypub.outbox', [
-      'user' => $this->authenticatedUserOne->id(),
-      'activitypub_actor' => $this->accountNameOne,
-    ],
-        ['absolute' => TRUE]
-    )->toString();
+    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne,], ['absolute' => TRUE])->toString();
 
     $this->drupalLogin($this->authenticatedUserOne);
 
@@ -68,7 +63,8 @@ class MediaAttachmentTest extends ActivityPubTestBase {
     $page->pressButton('Save');
 
     // Create type.
-    $this->createType('Create', 'photo', 'Note', 'activitypub_dynamic_types', 'node', 'field_media_image');
+    $mapping = ['field_media_image' => 'attachment'];
+    $this->createType('Create', 'photo', 'Note', $mapping);
 
     // Add content.
     $this->drupalGet('node/add/photo');

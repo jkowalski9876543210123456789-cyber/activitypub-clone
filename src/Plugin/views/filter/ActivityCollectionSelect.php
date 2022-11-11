@@ -24,7 +24,6 @@ class ActivityCollectionSelect extends ManyToOne {
     $options = [
       ActivityPubActivityInterface::INBOX => $this->t('Inbox'),
       ActivityPubActivityInterface::OUTBOX => $this->t('Outbox'),
-      ActivityPubActivityInterface::CONTEXT => $this->t('Context'),
     ];
     $form['value']['#options'] = $options;
   }
