@@ -106,7 +106,7 @@ class ActivityPubActivityForm extends ContentEntityForm {
     ];
 
     $form['visibility'] = [
-      '#type' => 'checkbox',
+      '#type' => 'select',
       '#title' => $this->t('Post privacy'),
       '#options' => $this->activityPubUtitility->getVisibilityOptions(),
       '#default_value' => $this->entity->getVisibility(),

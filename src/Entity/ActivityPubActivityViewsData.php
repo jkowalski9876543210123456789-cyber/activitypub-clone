@@ -27,6 +27,7 @@ class ActivityPubActivityViewsData extends EntityViewsData {
     $data['activitypub_activity']['collection']['filter']['id'] = 'activitypub_collection_select';
     $data['activitypub_activity']['visibility']['filter']['id'] = 'activitypub_visibility_select';
     $data['activitypub_activity']['entity_type_id']['filter']['id'] = 'activitypub_entity_type_id_select';
+    $data['activitypub_activity']['config_id']['filter']['id'] = 'activitypub_config_id_select';
 
     // Provides an integration for each entity type except activitypub activity.
     foreach ($this->entityTypeManager->getDefinitions() as $entity_type_id => $entity_type) {

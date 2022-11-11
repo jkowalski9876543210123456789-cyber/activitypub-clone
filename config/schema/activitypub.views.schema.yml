@@ -24,6 +24,10 @@ views.filter.activitypub_entity_type_id_select:
   type: views.filter.many_to_one
   label: 'Activity entity type select'
 
+views.filter.activitypub_config_id_select:
+  type: views.filter.many_to_one
+  label: 'Activity config id select'
+
 views.field.activity_bulk_form:
   type: views_field_bulk_form
   label: 'Webmention bulk form'

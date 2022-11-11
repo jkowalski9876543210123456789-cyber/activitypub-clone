@@ -780,6 +780,202 @@ display:
           empty_zero: false
           hide_alter_empty: true
           destination: false
+        external_id:
+          id: external_id
+          table: activitypub_activity
+          field: external_id
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: activitypub_activity
+          entity_field: external_id
+          plugin_id: field
+          label: ''
+          exclude: true
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: string
+          settings:
+            link_to_entity: false
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+        reply:
+          id: reply
+          table: activitypub_activity
+          field: reply
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: activitypub_activity
+          entity_field: reply
+          plugin_id: field
+          label: ''
+          exclude: true
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: string
+          settings:
+            link_to_entity: false
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+        entity_id:
+          id: entity_id
+          table: activitypub_activity
+          field: entity_id
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: activitypub_activity
+          entity_field: entity_id
+          plugin_id: field
+          label: ''
+          exclude: true
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: number_integer
+          settings:
+            thousand_separator: ''
+            prefix_suffix: false
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
       pager:
         type: full
         options:
@@ -831,23 +1027,7 @@ display:
             value: 'No activities found.'
             format: basic_html
           tokenize: false
-      sorts:
-        created:
-          id: created
-          table: activitypub_activity
-          field: created
-          relationship: none
-          group_type: group
-          admin_label: ''
-          entity_type: activitypub_activity
-          entity_field: created
-          plugin_id: date
-          order: DESC
-          expose:
-            label: ''
-            field_identifier: created
-          exposed: false
-          granularity: second
+      sorts: {  }
       arguments:
         uid:
           id: uid
@@ -886,37 +1066,36 @@ display:
           break_phrase: false
           not: false
       filters:
-        actor:
-          id: actor
-          table: activitypub_activity
-          field: actor
+        combine:
+          id: combine
+          table: views
+          field: combine
           relationship: none
           group_type: group
           admin_label: ''
-          entity_type: activitypub_activity
-          entity_field: actor
-          plugin_id: string
+          plugin_id: combine
           operator: contains
           value: ''
           group: 1
           exposed: true
           expose:
-            operator_id: actor_op
-            label: Actor
-            description: ''
+            operator_id: combine_op
+            label: Search
+            description: 'Searches in actor, object, external id, entity id and reply'
             use_operator: false
-            operator: actor_op
+            operator: combine_op
             operator_limit_selection: false
             operator_list: {  }
-            identifier: actor
+            identifier: combine
             required: false
             remember: false
             multiple: false
             remember_roles:
               authenticated: authenticated
               anonymous: '0'
+              content_editor: '0'
               administrator: '0'
-            placeholder: ''
+            placeholder: Search
           is_grouped: false
           group_info:
             label: ''
@@ -929,50 +1108,12 @@ display:
             default_group: All
             default_group_multiple: {  }
             group_items: {  }
-        object:
-          id: object
-          table: activitypub_activity
-          field: object
-          relationship: none
-          group_type: group
-          admin_label: ''
-          entity_type: activitypub_activity
-          entity_field: object
-          plugin_id: string
-          operator: contains
-          value: ''
-          group: 1
-          exposed: true
-          expose:
-            operator_id: object_op
-            label: Object
-            description: ''
-            use_operator: false
-            operator: object_op
-            operator_limit_selection: false
-            operator_list: {  }
-            identifier: object
-            required: false
-            remember: false
-            multiple: false
-            remember_roles:
-              authenticated: authenticated
-              anonymous: '0'
-              editor: '0'
-              administrator: '0'
-            placeholder: ''
-          is_grouped: false
-          group_info:
-            label: ''
-            description: ''
-            identifier: ''
-            optional: true
-            widget: select
-            multiple: false
-            remember: false
-            default_group: All
-            default_group_multiple: {  }
-            group_items: {  }
+          fields:
+            actor: actor
+            object: object
+            external_id: external_id
+            reply: reply
+            entity_id: entity_id
         visibility:
           id: visibility
           table: activitypub_activity
@@ -1237,6 +1378,51 @@ display:
             default_group: All
             default_group_multiple: {  }
             group_items: {  }
+        config_id:
+          id: config_id
+          table: activitypub_activity
+          field: config_id
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: activitypub_activity
+          entity_field: config_id
+          plugin_id: activitypub_config_id_select
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: config_id_op
+            label: 'Config ID'
+            description: ''
+            use_operator: false
+            operator: config_id_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: config_id
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              content_editor: '0'
+              administrator: '0'
+            reduce: false
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          reduce_duplicates: false
       filter_groups:
         operator: AND
         groups:
@@ -1260,7 +1446,7 @@ display:
             processed: processed
             status: status
             operations: operations
-          default: '-1'
+          default: created
           info:
             activity_bulk_form:
               align: ''
@@ -1268,15 +1454,15 @@ display:
               empty_column: false
               responsive: ''
             id:
-              sortable: false
-              default_sort_order: asc
+              sortable: true
+              default_sort_order: desc
               align: ''
               separator: ''
               empty_column: false
               responsive: ''
             created:
-              sortable: false
-              default_sort_order: asc
+              sortable: true
+              default_sort_order: desc
               align: ''
               separator: ''
               empty_column: false
@@ -1296,21 +1482,21 @@ display:
               empty_column: false
               responsive: ''
             type:
-              sortable: false
+              sortable: true
               default_sort_order: asc
               align: ''
               separator: ''
               empty_column: false
               responsive: ''
             actor:
-              sortable: false
+              sortable: true
               default_sort_order: asc
               align: ''
               separator: ''
               empty_column: false
               responsive: ''
             object:
-              sortable: false
+              sortable: true
               default_sort_order: asc
               align: ''
               separator: ''
