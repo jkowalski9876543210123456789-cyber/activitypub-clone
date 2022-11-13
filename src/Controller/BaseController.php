@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\ActivityPubAccessTrait;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\PageCache\ResponsePolicy\KillSwitch;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -35,6 +36,13 @@ class BaseController extends ControllerBase {
   protected $pagerManager;
 
   /**
+   * Kill switch.
+   *
+   * @var \Drupal\Core\PageCache\ResponsePolicy\KillSwitch
+   */
+  protected $killSwitch;
+
+  /**
    * BaseController constructor
    *
    * @param \Drupal\Core\Path\PathMatcherInterface $path_matcher
@@ -44,10 +52,11 @@ class BaseController extends ControllerBase {
    * @param \Drupal\Core\Pager\PagerManagerInterface $pager_manager
    *   The pager manager
    */
-  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, PagerManagerInterface $pager_manager) {
+  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, PagerManagerInterface $pager_manager, KillSwitch $kill_switch) {
     $this->activityPubUtility = $activitypub_utility;
     $this->pathMatcher = $path_matcher;
     $this->pagerManager = $pager_manager;
+    $this->killSwitch = $kill_switch;
   }
 
   /**
@@ -57,7 +66,8 @@ class BaseController extends ControllerBase {
     return new static(
       $container->get('path.matcher'),
       $container->get('activitypub.utility'),
-      $container->get('pager.manager')
+      $container->get('pager.manager'),
+      $container->get('page_cache_kill_switch')
     );
   }
 

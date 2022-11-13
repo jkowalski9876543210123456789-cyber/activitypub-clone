@@ -7,48 +7,54 @@ use Drupal\comment\CommentInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 class EntityController extends BaseController {
 
   /**
    * Node self routing callback with activity+json accept header.
    *
+   * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\node\NodeInterface $node
    *
-   * @return \Drupal\Core\Cache\CacheableJsonResponse|\Symfony\Component\HttpFoundation\JsonResponse
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function node(NodeInterface $node) {
-    return $this->json($node);
+  public function node(Request $request, NodeInterface $node) {
+    return $this->json($request, $node);
   }
 
   /**
    * Comment self routing callback with activity+json accept header.
    *
+   * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\comment\CommentInterface $comment
    *
-   * @return \Drupal\Core\Cache\CacheableJsonResponse|\Symfony\Component\HttpFoundation\JsonResponse
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function comment(CommentInterface $comment) {
-    return $this->json($comment);
+  public function comment(Request $request, CommentInterface $comment) {
+    return $this->json($request, $comment);
   }
 
   /**
-   * Node self routing callback with activity+json accept header.
+   * Entity self routing callback with activity+json accept header.
    *
+   * @param \Symfony\Component\HttpFoundation\Request $request
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *
-   * @return \Drupal\Core\Cache\CacheableJsonResponse|\Symfony\Component\HttpFoundation\JsonResponse
+   * @return array|\Symfony\Component\HttpFoundation\JsonResponse
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function json(EntityInterface $entity) {
+  public function json(Request $request, EntityInterface $entity) {
+    $this->killSwitch->trigger();
+
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $actorStorage */
     $actorStorage = $this->entityTypeManager()->getStorage('activitypub_actor');
     $actor = $actorStorage->loadActorByEntityIdAndType($entity->getOwnerId(), 'person');
@@ -76,6 +82,20 @@ class EntityController extends BaseController {
       return $response;
     }
     else {
+      $accept = $request->getAcceptableContentTypes();
+      if (in_array('text/html', $accept)) {
+        $request->setRequestFormat('html');
+
+        $view_mode = 'full';
+        if ($entity->getEntityTypeId() == 'comment') {
+          $view_mode = 'indieweb_microformat';
+          if (empty($entity->getOwnerId())) {
+            $view_mode = 'full';
+          }
+        }
+
+        return $this->entityTypeManager()->getViewBuilder($entity->getEntityTypeId())->view($entity, $view_mode);
+      }
       return new JsonResponse(NULL, 404);
     }
   }
