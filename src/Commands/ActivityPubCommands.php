@@ -16,6 +16,8 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @param int $create_queue_item
    *   Create send queue item.
+   * @param int $time_limit
+   *   How long in seconds this command may run.
    * @param int $remove_queue_item
    *   Delete item from queue.
    * @param int $debug
@@ -23,7 +25,7 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @command activitypub:prepare-outbox
    */
-  public function prepareOutbox($create_queue_item = 1, $remove_queue_item = 1, $debug = 0) {
+  public function prepareOutbox($create_queue_item = 1, $time_limit = 30, $remove_queue_item = 1, $debug = 0) {
     if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
 
       // Make sure the host is not set to default.
@@ -32,7 +34,7 @@ class ActivityPubCommands extends DrushCommands {
         return;
       }
 
-      \Drupal::service('activitypub.process.client')->prepareOutboxQueue((bool) $create_queue_item, (bool) $remove_queue_item, (bool) $debug);
+      \Drupal::service('activitypub.process.client')->prepareOutboxQueue((bool) $create_queue_item, $time_limit, (bool) $remove_queue_item, (bool) $debug);
     }
   }
 
@@ -41,6 +43,8 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @param int $send
    *   Whether to send to activities to inboxes.
+   * @param int $time_limit
+   *   How long in seconds this command may run.
    * @param int $remove_queue_item
    *   Delete item from queue.
    * @param int $debug
@@ -48,7 +52,7 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @command activitypub:process-outbox
    */
-  public function processOutbox($send = 1, $remove_queue_item = 1, $debug = 0) {
+  public function processOutbox($send = 1, $time_limit = 30, $remove_queue_item = 1, $debug = 0) {
     if (\Drupal::config('activitypub.settings')->get('process_outbox_handler') == 'drush') {
 
       // Make sure the host is not set to default.
@@ -57,13 +61,15 @@ class ActivityPubCommands extends DrushCommands {
         return;
       }
 
-      \Drupal::service('activitypub.process.client')->handleOutboxQueue((bool) $send, (bool) $remove_queue_item, (bool) $debug);
+      \Drupal::service('activitypub.process.client')->handleOutboxQueue((bool) $send, $time_limit, (bool) $remove_queue_item, (bool) $debug);
     }
   }
 
   /**
    * Process inbox.
    *
+   * @param int $time_limit
+   *   How long in seconds this command may run.
    * @param int $remove_queue_item
    *   Delete item from queue.
    * @param int $debug
@@ -71,7 +77,7 @@ class ActivityPubCommands extends DrushCommands {
    *
    * @command activitypub:process-inbox
    */
-  public function processInbox($remove_queue_item = 1, $debug = 0) {
+  public function processInbox($time_limit = 30, $remove_queue_item = 1, $debug = 0) {
     if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'drush') {
 
       // Make sure the host is not set to default.
@@ -80,7 +86,7 @@ class ActivityPubCommands extends DrushCommands {
         return;
       }
 
-      \Drupal::service('activitypub.process.client')->handleInboxQueue((bool) $remove_queue_item, (bool) $debug);
+      \Drupal::service('activitypub.process.client')->handleInboxQueue($time_limit, (bool) $remove_queue_item, (bool) $debug);
     }
   }
 

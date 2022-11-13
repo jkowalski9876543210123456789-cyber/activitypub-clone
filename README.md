@@ -184,16 +184,18 @@ This happens in two steps:
 First preparing: checks all (shared) inboxes and created individual queue items
 for every (shared) inbox.
 
-The drush command is activitypub:prepare-outbox and has 3 parameters
+The drush command is activitypub:prepare-outbox and has 4 parameters
 
 - create: create send queue item (defaults to 1)
+- time_limit: how long the process may run (defaults to 30 seconds)
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
 
 In a second step, the actual outbox requests are send out.
-The drush command is activitypub:process-outbox and has 3 parameters
+The drush command is activitypub:process-outbox and has 4 parameters
 
 - send: send request (defaults to 1)
+- time_limit: how long the process may run (defaults to 30 seconds)
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
 
@@ -201,6 +203,11 @@ The drush command is activitypub:process-outbox and has 3 parameters
 
 A Create activity with inReplyTo will be added to the queue to try and create
 a comment on the entity which is stored in the inReplyTo property.
+The drush command is activitypub:process-inbox and has 3 parameters
+
+- time_limit: how long the process may run (defaults to 30 seconds)
+- delete: remove queue item (defaults to 1)
+- debug: show command line debug messages (defaults to 0)
 
 ## Drush commands
 

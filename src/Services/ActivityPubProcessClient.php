@@ -67,8 +67,8 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function prepareOutboxQueue($created_send_queue_item = TRUE, $remove_item_from_queue = TRUE, $debug = FALSE) {
-    $end = time() + 15;
+  public function prepareOutboxQueue($create_send_queue_item = TRUE, $time_limit = 30, $remove_item_from_queue = TRUE, $debug = FALSE) {
+    $end = time() + $time_limit;
     $release_items = [];
     $this->setDebug($debug);
 
@@ -130,7 +130,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
           }
 
           $this->debug($inboxes);
-          if (!empty($inboxes) && $created_send_queue_item) {
+          if (!empty($inboxes) && $create_send_queue_item) {
             foreach ($inboxes as $targets) {
               $this->createSendQueueItem($activity, $build, $targets);
             }
@@ -167,8 +167,8 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function handleOutboxQueue($send = TRUE, $remove_item_from_queue = TRUE, $debug = FALSE) {
-    $end = time() + 15;
+  public function handleOutboxQueue($send = TRUE, $time_limit = 30, $remove_item_from_queue = TRUE, $debug = FALSE) {
+    $end = time() + $time_limit;
     $release_items = [];
     $this->setDebug($debug);
     $server = $this->activityPubUtility->getServer();
@@ -292,8 +292,8 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function handleInboxQueue($remove_item_from_queue = TRUE, $debug = FALSE) {
-    $end = time() + 15;
+  public function handleInboxQueue($time_limit = 30, $remove_item_from_queue = TRUE, $debug = FALSE) {
+    $end = time() + $time_limit;
     $release_items = [];
     $this->setDebug($debug);
 
