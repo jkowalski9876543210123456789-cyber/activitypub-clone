@@ -91,6 +91,17 @@ class ActivityPubCommands extends DrushCommands {
   }
 
   /**
+   * Removes old activities.
+   *
+   * @command activitypub:remove-old-activities
+   */
+  public function removeOldActivities() {
+    if (\Drupal::config('activitypub.settings')->get('inbox_remove_x_days_handler') == 'drush') {
+      \Drupal::service('activitypub.process.client')->removeOldActivities();
+    }
+  }
+
+  /**
    * Add activity to queue.
    *
    * @param $activityId

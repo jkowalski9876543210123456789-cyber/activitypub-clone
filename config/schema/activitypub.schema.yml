@@ -93,6 +93,15 @@ activitypub.settings:
     process_inbox_handler:
       type: string
       label: 'Process inbox handler'
+    inbox_remove_x_days_handler:
+      type: string
+      label: 'Remove old activities handler'
+    inbox_remove_x_days:
+      type: integer
+      label: 'Remove activities after x days'
+    inbox_remove_x_days_keep_unread:
+      type: boolean
+      label: 'Keep unread items'
     filter_format:
       type: string
       label: 'The filter format used for content and summaries'

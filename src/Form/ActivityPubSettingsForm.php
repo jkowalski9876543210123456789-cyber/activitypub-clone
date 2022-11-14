@@ -244,6 +244,40 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#description' => $this->t('Activities in the Inbox that need to be processed (e.g. Create, with or without a reply) are not processed immediately, but are stored in a queue.<br />The drush command is <strong>activitypub:process-inbox</strong>')
     ];
 
+    $form['inbox']['inbox_remove_x_days_handler'] = [
+      '#title' => $this->t('Remove old activities'),
+      '#type' => 'radios',
+      '#options' => [
+        '' => $this->t('Disabled'),
+        'cron' => $this->t('On cron run'),
+        'drush' => $this->t('With drush'),
+      ],
+      '#default_value' => $config->get('inbox_remove_x_days_handler'),
+      '#description' => $this->t('Removes activities in the Inbox after a fixed period of days. Leave disabled to keep them all.<br />The drush command is <strong>activitypub:remove-old-activities</strong>'),
+    ];
+
+    $form['inbox']['inbox_remove_x_days'] = [
+      '#type' => 'number',
+      '#min' => 0,
+      '#required' => TRUE,
+      '#title' => $this->t('Older than'),
+      '#field_suffix' => $this->t('days'),
+      '#default_value' => $config->get('inbox_remove_x_days'),
+      '#states' => [
+        'invisible' => ['input[name="inbox_remove_x_days_handler"]' => ['value' => FALSE]],
+      ],
+    ];
+
+    $form['inbox']['inbox_remove_x_days_keep_unread'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Only remove read items'),
+      '#description' => $this->t('Keep old activities which are not read yet. Useful in combination using the Reader module.'),
+      '#default_value' => $config->get('inbox_remove_x_days_keep_unread'),
+      '#states' => [
+        'invisible' => ['input[name="inbox_remove_x_days_handler"]' => ['value' => FALSE]],
+      ],
+    ];
+
     // Check if comment module is enabled.
     if ($this->moduleHandler->moduleExists('comment')) {
       $form['comment_create'] = [
@@ -331,6 +365,9 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('cache_attachment_style', $form_state->getValue('cache_attachment_style'))
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
+      ->set('inbox_remove_x_days_handler', $form_state->getValue('inbox_remove_x_days_handler'))
+      ->set('inbox_remove_x_days', $form_state->getValue('inbox_remove_x_days'))
+      ->set('inbox_remove_x_days_keep_unread', $form_state->getValue('inbox_remove_x_days_keep_unread'))
       ->set('filter_format', $form_state->getValue('filter_format'))
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable'))
       ->set('comment_create_status', $form_state->getValue('comment_create_status'))

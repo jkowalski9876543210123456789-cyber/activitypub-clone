@@ -24,7 +24,7 @@ services:
     parent: default_plugin_manager
   activitypub.process.client:
     class: Drupal\activitypub\Services\ActivityPubProcessClient
-    arguments: ['@entity_type.manager', '@activitypub.utility', '@http_client', '@logger.channel.activitypub']
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@http_client', '@config.factory', '@logger.channel.activitypub']
   activitypub.http_middleware.format_setter:
     class: Drupal\activitypub\StackMiddleware\FormatSetter
     tags:

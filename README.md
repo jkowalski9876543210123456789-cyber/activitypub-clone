@@ -209,6 +209,12 @@ The drush command is activitypub:process-inbox and has 3 parameters
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
 
+## Auto deleting old activities
+
+You can remove old activities after a certain period. The configuration of the
+days is admin/config/services/activitypub.
+The drush command is activitypub:remove-old-activities
+
 ## Drush commands
 
 - activitypub:prepare-outbox: create queue items per (shared) inbox for activities.

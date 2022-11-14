@@ -238,3 +238,33 @@ function activitypub_update_8016() {
   $config->set('filter_format', 'activitypub');
   $config->save(TRUE);
 }
+
+/**
+ * Installs the activitypub inbox_remove_x_days setting.
+ */
+function activitypub_update_8017() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('inbox_remove_x_days', 0);
+  $config->save(TRUE);
+}
+
+/**
+ * Installs the activitypub inbox_remove_x_days_keep_unread setting.
+ */
+function activitypub_update_8018() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('inbox_remove_x_days_keep_unread', FALSE);
+  $config->save(TRUE);
+}
+
+/**
+ * Installs the activitypub inbox_remove_x_days_handler setting.
+ */
+function activitypub_update_8019() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('inbox_remove_x_days_handler', '');
+  $config->save(TRUE);
+}

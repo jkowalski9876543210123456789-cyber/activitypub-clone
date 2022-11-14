@@ -62,6 +62,10 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
         $operator = is_array($value) ? 'NOT IN' : '<>';
         $field = str_replace('!', '', $field);
       }
+      if (strpos($field, '<') !== FALSE) {
+        $operator = '<';
+        $field = str_replace('<', '', $field);
+      }
       if ($value === 'isNull') {
         $query->isNull($field);
       }

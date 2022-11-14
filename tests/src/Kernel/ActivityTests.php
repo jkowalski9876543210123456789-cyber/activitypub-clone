@@ -85,4 +85,69 @@ class ActivityTests extends KernelTestBase {
     self::assertEquals('@random@example.com', $build['object']['tag'][0]->name);
   }
 
+  /**
+   * Tests removing old activities.
+   */
+  public function testRemoveOldActivities() {
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+
+    /** @var \Drupal\activitypub\Services\ActivityPubProcessClientInterface $client */
+    $client = \Drupal::service('activitypub.process.client');
+
+    $config = \Drupal::configFactory()->getEditable('activitypub.settings');
+
+    // Create a bunch of activities.
+    // Note: Follow inbox generates an outbox Accept automatically.
+    // We also skip the Follow and outbox.
+    $types = [
+      'Create', 'Like', 'Announce', 'Follow',
+    ];
+
+    foreach ($types as $type) {
+      $amount = 5;
+      $days = 4;
+      while ($amount != 0) {
+        $time = strtotime("today - $days days");
+        foreach ([ActivityPubActivityInterface::INBOX, ActivityPubActivityInterface::OUTBOX] as $collection) {
+
+          // Don't create outbox Follow activities.
+          if ($collection == ActivityPubActivityInterface::OUTBOX && $type == 'Follow') {
+            continue;
+          }
+
+          $values = [
+            'uid' => 1,
+            'type' => $type,
+            'actor' => $this->randomMachineName(20),
+            'collection' => $collection,
+            'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
+          ];
+
+          $activity = $storage->create($values);
+          $activity->set('created', $time);
+          $activity->save();
+        }
+        $amount--;
+        $days += 4;
+      }
+    }
+
+    $count = $storage->getActivityCount();
+    self::assertEquals(40, $count);
+    $client->removeOldActivities();
+    $count = $storage->getActivityCount();
+    self::assertEquals(40, $count);
+    $config->set('inbox_remove_x_days', 17)->save();
+    $client->removeOldActivities();
+    $count = $storage->getActivityCount();
+    self::assertEquals(37, $count);
+    $config->set('inbox_remove_x_days', 11)->save();
+    $client->removeOldActivities();
+    $count = $storage->getActivityCount();
+    self::assertEquals(31, $count);
+
+  }
+
 }

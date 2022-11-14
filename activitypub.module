@@ -76,6 +76,9 @@ function activitypub_cron() {
   if (\Drupal::config('activitypub.settings')->get('process_inbox_handler') == 'cron') {
     \Drupal::service('activitypub.process.client')->handleInboxQueue();
   }
+  if (\Drupal::config('activitypub.settings')->get('inbox_remove_x_days_handler') == 'cron') {
+    \Drupal::service('activitypub.process.client')->removeOldActivities();
+  }
 }
 
 /**

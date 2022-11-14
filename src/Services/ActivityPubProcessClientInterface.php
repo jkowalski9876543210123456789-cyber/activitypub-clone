@@ -76,4 +76,8 @@ interface ActivityPubProcessClientInterface {
    */
   public function createSendQueueItem(ActivityPubActivityInterface $activityPubActivity, $build, $targets);
 
+  /**
+   * Remove old activities.
+   */
+  public function removeOldActivities();
 }

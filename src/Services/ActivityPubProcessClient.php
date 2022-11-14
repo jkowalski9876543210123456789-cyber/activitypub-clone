@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Services;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
@@ -32,6 +33,13 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
   protected $httpClient;
 
   /**
+   * The config factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * A logger instance.
    *
    * @var \Psr\Log\LoggerInterface
@@ -54,13 +62,16 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
    *   The activitypub utility.
    * @param \GuzzleHttp\ClientInterface $http_client
    *   The HTTP client.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, LoggerInterface $logger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, ConfigFactoryInterface $config_factory, LoggerInterface $logger) {
     $this->entityTypeManager = $entity_type_manager;
     $this->activityPubUtility = $activitypub_utility;
     $this->httpClient = $http_client;
+    $this->configFactory = $config_factory;
     $this->logger = $logger;
   }
 
@@ -395,6 +406,33 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
     }
     catch (\Exception $e) {
       $this->logger->notice('Error creating send queue item: @message', ['@message' => $e->getMessage()]);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function removeOldActivities() {
+    $days = $this->configFactory->get('activitypub.settings')->get('inbox_remove_x_days');
+    if ($days > 0) {
+
+      $conditions = [
+        '<created' => strtotime("today - $days days"),
+        'collection' => ActivityPubActivityInterface::INBOX,
+        'type' => $this->activityPubUtility->getTimelineTypes(),
+      ];
+
+      if ($this->configFactory->get('activitypub.settings')->get('inbox_remove_x_days_keep_unread')) {
+        $conditions['is_read'] = 1;
+      }
+
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $activities = $storage->getActivities($conditions);
+      if (!empty($activities)) {
+        $storage->delete($activities);
+        $this->logger->notice('Removed @count old activities', ['@count' => count($activities)]);
+      }
     }
   }
 
