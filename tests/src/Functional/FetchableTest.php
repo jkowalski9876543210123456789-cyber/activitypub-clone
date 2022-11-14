@@ -68,7 +68,7 @@ class FetchableTest extends ActivityPubTestBase {
 
     // Be sure the obtained note through alternate links
     // has proper body.
-    $this->assertEquals($body, $content->content);
+    $this->assertEquals('<p>' . $body . '</p>', $content->content);
 
     $base_url = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
 

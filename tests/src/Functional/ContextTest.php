@@ -151,7 +151,7 @@ class ContextTest extends ActivityPubTestBase {
     self::assertEquals('inbox', $activity4->getCollection());
     $context = @json_decode($activity4->getContext(), TRUE);
     self::assertNotEmpty($context);
-    self::assertEquals($node->get('body')->value, $context['content']);
+    self::assertEquals('<p>' . $node->get('body')->value . '</p>', $context['content']);
   }
 
 }

@@ -6,6 +6,7 @@ avatar_default_path: 'assets/avatar.png'
 attachment_content_style: ''
 process_outbox_handler: ''
 process_inbox_handler: ''
+filter_format: 'activitypub'
 comment_create_enable: false
 comment_create_status: true
 cache_images: false

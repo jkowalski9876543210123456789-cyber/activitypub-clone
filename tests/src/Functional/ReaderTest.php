@@ -40,6 +40,8 @@ class ReaderTest extends ActivityPubTestBase {
   protected function setUp(): void {
     parent::setUp();
 
+    \Drupal::configFactory()->getEditable('reader.settings')->set('filter_format', 'restricted_html')->save();
+
     // Install reader theme.
     /** @var \Drupal\Core\Extension\ThemeInstallerInterface $theme_installer */
     $theme_installer = \Drupal::service('theme_installer');

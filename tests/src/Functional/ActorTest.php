@@ -122,7 +122,7 @@ class ActorTest extends ActivityPubTestBase {
     ])->toString());
     $assert_session->statusCodeEquals(200);
     $content = json_decode($page->getContent());
-    self::assertEquals($edit['activitypub_summary'], $content->summary);
+    self::assertEquals('<p>' . $edit['activitypub_summary'] . '</p>', $content->summary);
 
     // Block user.
     $this->checkRouteAccess($assert_session);

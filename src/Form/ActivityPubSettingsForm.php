@@ -190,6 +190,24 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ),
     ];
 
+    $form['content'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Content'),
+      '#open' => TRUE
+    ];
+
+    $filter_formats = [];
+    foreach (filter_formats() as $key => $format) {
+      $filter_formats[$key] = $format->label();
+    }
+    $form['content']['filter_format'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Text format'),
+      '#options' => $filter_formats,
+      '#description' => $this->t('Select the Text format which will be used to format content and summaries.'),
+      '#default_value' => $config->get('filter_format'),
+    ];
+
     $form['outbox'] = [
       '#type' => 'details',
       '#title' => $this->t('Outbox'),
@@ -313,6 +331,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('cache_attachment_style', $form_state->getValue('cache_attachment_style'))
       ->set('process_outbox_handler', $form_state->getValue('process_outbox_handler'))
       ->set('process_inbox_handler', $form_state->getValue('process_inbox_handler'))
+      ->set('filter_format', $form_state->getValue('filter_format'))
       ->set('comment_create_enable', $form_state->getValue('comment_create_enable'))
       ->set('comment_create_status', $form_state->getValue('comment_create_status'))
       ->set('log_unsaved_inbox_activity', $form_state->getValue('log_unsaved_inbox_activity'))

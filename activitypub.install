@@ -219,3 +219,22 @@ function activitypub_update_8014() {
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_manager->installFieldStorageDefinition('reply', 'activitypub_activity', 'activitypub', $field);
 }
+
+/**
+ * Installs the activitypub filter_format filter.
+ */
+function activitypub_update_8015() {
+  /** @var \Drupal\Core\Config\ConfigInstallerInterface $config_installer */
+  $config_installer = \Drupal::service('config.installer');
+  $config_installer->installOptionalConfig(NULL, []);
+}
+
+/**
+ * Installs the activitypub filter_format setting.
+ */
+function activitypub_update_8016() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('activitypub.settings');
+  $config->set('filter_format', 'activitypub');
+  $config->save(TRUE);
+}

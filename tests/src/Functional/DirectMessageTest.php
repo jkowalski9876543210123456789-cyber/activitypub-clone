@@ -80,7 +80,7 @@ class DirectMessageTest extends ActivityPubTestBase {
     self::assertEquals('Note', $json['object']['type']);
     self::assertEquals($json['id'], $activity->getExternalId());
     self::assertEquals($node->toUrl('canonical', ['absolute' => TRUE])->toString(), $json['object']['id']);
-    self::assertEquals($node->get('body')->value, $json['object']['content']);
+    self::assertEquals('<p>' . $node->get('body')->value . '</p>', $json['object']['content']);
 
     $this->drupalGet('nodeinfo/content');
     $content = json_decode($page->getContent());

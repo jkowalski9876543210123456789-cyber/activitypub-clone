@@ -93,6 +93,9 @@ activitypub.settings:
     process_inbox_handler:
       type: string
       label: 'Process inbox handler'
+    filter_format:
+      type: string
+      label: 'The filter format used for content and summaries'
     comment_create_enable:
       type: boolean
       label: 'Create comments on nodes'

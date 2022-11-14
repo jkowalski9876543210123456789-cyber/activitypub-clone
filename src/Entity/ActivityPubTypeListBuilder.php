@@ -28,7 +28,7 @@ class ActivityPubTypeListBuilder extends ConfigEntityListBuilder {
   public function buildRow(EntityInterface $entity) {
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $entity */
     $row['label'] = $entity->label();
-    $row['description'] = ['data' => ['#markup' => nl2br($entity->getDescription())]];
+    $row['description'] = ['data' => ['#markup' => nl2br($entity->getDescription() ?: '')]];
     $row['status'] = $entity->status() ? $this->t('Enabled') : $this->t('Disabled');
     $row['id'] = $entity->id();
     $row['plugin_id'] = $this->getHumanPluginName($entity->getPlugin()['id']);

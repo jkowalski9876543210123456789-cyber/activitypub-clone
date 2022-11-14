@@ -219,9 +219,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         $return = $this->dateFormatter->format($value[0]['value'], 'custom', 'Y-m-d\TH:i:s\Z');
         break;
       case 'name':
+        $return = trim($value[0]['value']);
+        break;
       case 'content':
       case 'summary':
-        $return = trim($value[0]['value']);
+        $return = trim(check_markup($value[0]['value'], $this->configFactory->get('activitypub.settings')->get('filter_format')));
         break;
       case 'object':
       case 'inReplyTo':

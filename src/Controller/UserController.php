@@ -114,7 +114,7 @@ class UserController extends BaseController {
     }
 
     if ($summary = $activitypub_actor->getSummary()) {
-      $data['summary'] = $summary;
+      $data['summary'] = trim(check_markup($summary, $this->config('activitypub.settings')->get('filter_format')));
     }
 
     $response = new CacheableJsonResponse($data);
