@@ -96,19 +96,16 @@ on the comment entity. The reference field does not render anything, so you can
 hide it on the  display of the comment. The entity reference field will only be
 editable by the owner of the activity or a user who can manage comments.
 
-To enable this feature, go to /admin/config/services/activitypub.
-
-The default comment format will be set to 'restricted_html'. This can be
-changed via settings:
-
-```
-$settings['activitypub_comment_format'] = 'full_html';
-```
+To enable this feature, go to admin/config/services/activitypub/activitypub-type
+and enable the comment plugin that this module ships with. On the configuration
+screen of the plugin, you can set the fields and comment format.
 
 To allow users to manage comments on their own content, you can install the
 "Manage comments on own content".
 
 See https://www.drupal.org/project/manage_comment_own_content
+
+Note: this only works for nodes at the moment.
 
 ## Plugins
 
@@ -253,6 +250,13 @@ activity to 1. To unfollow the user, use the 'Undo' operation on this activity.
 When you delete a post (node, comment) which has been sent to (remote) users, a
 "Delete" activity will be created in the outbox collection to notify the other
 platforms to remove this post.
+
+### What is the 'Move' activity in my Inbox collection?
+
+Mastodon has a feature where accounts can be moved to another instance. At the
+moment, this module does not react on this yet. Manual actions to take:
+
+- refollow the user on the new platform
 
 ### Can I use this together with the IndieWeb module
 

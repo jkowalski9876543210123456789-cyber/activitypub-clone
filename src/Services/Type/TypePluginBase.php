@@ -2,6 +2,7 @@
 
 namespace Drupal\activitypub\Services\Type;
 
+use Drupal\activitypub\Entity\ActivityPubActivity;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubTypeInterface;
 use Drupal\activitypub\Event\ActivityAudienceEvent;
@@ -201,6 +202,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity) {}
 
   /**
+   * {@inheritdoc}
+   */
+  public function onActivityDelete(ActivityPubActivityInterface $activity) {}
+
+  /**
    * Get value for a property.
    *
    * @param $property
@@ -312,10 +318,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
    */
   public function defaultConfiguration() {
     return [
-      'target_entity_type_id' => 'node',
-      'target_bundle' => '',
       'activity' => '',
-      'object' => '',
     ];
   }
 

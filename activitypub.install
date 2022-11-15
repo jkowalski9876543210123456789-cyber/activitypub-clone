@@ -268,3 +268,45 @@ function activitypub_update_8019() {
   $config->set('inbox_remove_x_days_handler', '');
   $config->save(TRUE);
 }
+
+/**
+ * Updates the activitypub inbox reply config entity.
+ */
+function activitypub_update_8020() {
+  /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+  $activityPubType = \Drupal::entityTypeManager()->getStorage('activitypub_type')->load('inbox_reply');
+  if ($activityPubType) {
+    $plugin = [
+      'id' => 'activitypub_comment',
+      'configuration' => [
+        'comment_type' => 'comment',
+        'comment_body_field' => 'comment_body',
+        'activity_reference_field' => 'activitypub_activity',
+        'node_comment_field' => 'comment',
+        'comment_status' => TRUE,
+        'comment_filter_format' => 'restricted_html',
+      ],
+    ];
+    $activityPubType->setPlugin($plugin['id'], $plugin['configuration']);
+    $activityPubType->save();
+  }
+}
+
+/**
+ * Cleans up static type configuration files.
+ */
+function activitypub_update_8021() {
+  $types_to_clean = ['accept', 'delete', 'follow', 'undo'];
+  /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+  foreach ($types_to_clean as $type) {
+    $activityPubType = \Drupal::entityTypeManager()->getStorage('activitypub_type')->load($type);
+    if ($activityPubType) {
+      $plugin = $activityPubType->getPlugin();
+      unset($plugin['configuration']['target_entity_type_id']);
+      unset($plugin['configuration']['target_bundle']);
+      unset($plugin['configuration']['object']);
+      $activityPubType->setPlugin($plugin['id'], $plugin['configuration']);
+      $activityPubType->save();
+    }
+  }
+}

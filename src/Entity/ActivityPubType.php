@@ -96,27 +96,6 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
   protected $plugin;
 
   /**
-   * The entity type id.
-   *
-   * @var string
-   */
-  protected $target_entity_type_id;
-
-  /**
-   * The bundle.
-   *
-   * @var string
-   */
-  protected $target_bundle;
-
-  /**
-   * The type plugin definition.
-   *
-   * @var array
-   */
-  protected $widget;
-
-  /**
    * {@inheritdoc}
    */
   public function getDescription() {
@@ -127,14 +106,14 @@ class ActivityPubType extends ConfigEntityBase implements ActivityPubTypeInterfa
    * {@inheritdoc}
    */
   public function isLocked() {
-    return (bool) $this->locked;
+    return $this->locked;
   }
 
   /**
    * {@inheritdoc}
    */
   public function isEnabled() {
-    return (bool) $this->status;
+    return $this->status;
   }
 
   /**

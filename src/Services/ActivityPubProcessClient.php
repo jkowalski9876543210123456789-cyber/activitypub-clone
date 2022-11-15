@@ -127,7 +127,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
             // Get followers.
             $conditions = ['type' => 'Follow', 'object' => str_replace('/followers', '', $build['cc'][0]), 'status' => 1];
-            /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $followers */
+            /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $followers */
             $followers = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($conditions);
             foreach ($followers as $follower) {
               $targets[] = $follower->getActor();

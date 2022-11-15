@@ -98,6 +98,13 @@ interface TypePluginInterface extends ConfigurableInterface, DependentPluginInte
   public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity);
 
   /**
+   * Act when an activity is deleted.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   */
+  public function onActivityDelete(ActivityPubActivityInterface $activity);
+
+  /**
    * Provides a configuration form for this type.
    *
    * @param array $form

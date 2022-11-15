@@ -52,16 +52,17 @@ class CommentTest extends ActivityPubTestBase {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityMalformedException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function testComment() {
     $assert_session = $this->assertSession();
 
     $this->enableActivityPub($assert_session, TRUE);
+    $this->setTypeStatus('inbox_reply');
     $this->drupalLogout();
     $this->drupalLogin($this->adminUser);
     $edit = [
       'process_inbox_handler' => 'drush',
-      'comment_create_enable' => TRUE,
     ];
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');

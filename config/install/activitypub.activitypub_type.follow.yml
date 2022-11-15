@@ -8,7 +8,4 @@ locked: true
 plugin:
   id: activitypub_static_types
   configuration:
-    target_entity_type_id: ''
-    target_bundle: ''
     activity: Follow
-    object: ''

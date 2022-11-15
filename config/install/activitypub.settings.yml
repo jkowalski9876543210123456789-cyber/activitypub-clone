@@ -10,8 +10,6 @@ inbox_remove_x_days_handler: ''
 inbox_remove_x_days: 0
 inbox_remove_x_days_keep_unread: false
 filter_format: 'activitypub'
-comment_create_enable: false
-comment_create_status: true
 cache_images: false
 cache_avatar_style: ''
 cache_attachment_style: ''

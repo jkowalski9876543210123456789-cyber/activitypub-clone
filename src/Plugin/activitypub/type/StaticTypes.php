@@ -4,12 +4,8 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
-use Drupal\comment\CommentInterface;
-use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
-use Drupal\node\NodeInterface;
 
 /**
  * The ActivityPub static types.
@@ -42,17 +38,6 @@ class StaticTypes extends TypePluginBase {
         /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
         $storage = $this->entityTypeManager->getStorage('activitypub_activity');
         foreach ($storage->getActivities(['object' => $activity->getObject(), '!type' => 'Delete']) as $a) {
-
-          if ($a->getReply() && $this->configFactory->get('activitypub.settings')->get('comment_create_enable')) {
-            $comment_storage = $this->entityTypeManager->getStorage('comment');
-            $comment_type = 'comment';
-            $activity_reference_field = 'activitypub_activity';
-            $cp = ['comment_type' => $comment_type, $activity_reference_field => $a->id()];
-            foreach ($comment_storage->loadByProperties($cp) as $c) {
-              $c->delete();
-            }
-          }
-
           $a->delete();
         }
       }
@@ -157,11 +142,6 @@ class StaticTypes extends TypePluginBase {
       }
     }
 
-    // Create comment.
-    if ($activity->getType() == 'Create' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && $this->configFactory->get('activitypub.settings')->get('comment_create_enable') && !$update && $activity->getReply()) {
-      $activity->set('config_id', 'inbox_reply');
-      $this->activityPubProcessClient->createQueueItem($activity);
-    }
   }
 
   /**
@@ -254,15 +234,6 @@ class StaticTypes extends TypePluginBase {
   /**
    * {@inheritdoc}
    */
-  public function doInboxProcess(ActivityPubActivityInterface $activity, EntityInterface $entity = NULL) {
-    if ($activity->getType() == 'Create' && $this->configFactory->get('activitypub.settings')->get('comment_create_enable') && $activity->getReply()) {
-      $this->handleCommentCreation($activity);
-    }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function onEntityDelete(ActivityPubActivityInterface $activity, EntityInterface $entity) {
 
     $values = [
@@ -281,77 +252,6 @@ class StaticTypes extends TypePluginBase {
     $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
     $outboxActivity->save();
     $this->activityPubProcessClient->createQueueItem($outboxActivity);
-  }
-
-  /**
-   * Handle comment creation.
-   *
-   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
-   */
-  protected function handleCommentCreation(ActivityPubActivityInterface $activity) {
-    $pid = 0;
-    $entity = self::getEntityFromUrl($activity->getReply());
-
-    try {
-      $node = NULL;
-
-      // This can be a reply on a comment. Get the node to attach the comment
-      // there and set pid.
-      if ($entity instanceof CommentInterface) {
-        if ($entity->getCommentedEntityTypeId() == 'node') {
-          $pid = $entity->id();
-          $node = $entity->getCommentedEntity();
-        }
-      }
-      elseif ($entity instanceof NodeInterface) {
-        $node = $entity;
-      }
-
-      // We currently support only comments on nodes.
-      if ($node) {
-
-        $payload = @json_decode($activity->getPayLoad(), TRUE);
-        $object = $payload['object'];
-
-        $comment_type = 'comment';
-        $activity_reference_field = 'activitypub_activity';
-        $node_comment_field_name = 'comment';
-
-        if ($node->hasField($node_comment_field_name) && $node->{$node_comment_field_name}->status == 2) {
-
-            $activity->set('entity_id', $node->id());
-            $activity->set('entity_type_id','node');
-            $subject = Unicode::truncate('Reply by ' . $payload['actor'], 50, FALSE, TRUE);
-
-            $values = [
-              'subject' => $subject,
-              'name' => Unicode::truncate($payload['actor'], 50, FALSE, TRUE),
-              'status' => $this->configFactory->get('activitypub.settings')->get('comment_create_status'),
-              'entity_id' => $node->id(),
-              'entity_type' => 'node',
-              'pid' => $pid,
-              'comment_body' => [
-                'value' => $object['content'],
-                'format' => Settings::get('activitypub_comment_format', 'restricted_html'),
-              ],
-              'comment_type' => $comment_type,
-              'field_name' => $node_comment_field_name,
-              $activity_reference_field => [
-                'target_id' => $activity->id(),
-              ],
-            ];
-
-            /** @var \Drupal\comment\CommentInterface $comment */
-            $comment = $this->entityTypeManager->getStorage('comment')->create($values);
-            $comment->setCreatedTime($activity->getCreatedTime());
-            $comment->save();
-          }
-
-      }
-    }
-    catch (\Exception $e) {
-      $this->logger->notice('Error creating comment: @message', ['@message' => $e->getMessage()]);
-    }
   }
 
 }

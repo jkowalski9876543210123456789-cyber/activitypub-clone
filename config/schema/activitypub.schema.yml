@@ -27,10 +27,24 @@ activitypub.activitypub_type.*:
           type: activitypub.plugin.configuration.[%parent.id]
           label: 'Plugin configuration'
 
+
+# Default schema for unknown type.
+activitypub.plugin.configuration.*:
+  type: activitypub.plugin.default_configuration
+
 # Default config schema that all type plugins can extend.
 activitypub.plugin.default_configuration:
   type: mapping
   label: 'Default type configuration'
+  mapping:
+    activity:
+      type: string
+      label: ActivityPub activity
+
+# Config schema for dynamic type.
+activitypub.plugin.configuration.activitypub_dynamic_types:
+  type: activitypub.plugin.default_configuration
+  label: 'Dynamic types configuration'
   mapping:
     target_entity_type_id:
       type: string
@@ -38,22 +52,9 @@ activitypub.plugin.default_configuration:
     target_bundle:
       type: string
       label: Bundle
-    activity:
-      type: string
-      label: ActivityPub activity
     object:
       type: string
       label: ActivityPub object
-
-# Default schema for unknown type.
-activitypub.plugin.configuration.*:
-  type: activitypub.plugin.default_configuration
-
-# Config schema for dynamic type.
-activitypub.plugin.configuration.activitypub_dynamic_types:
-  type: activitypub.plugin.default_configuration
-  label: 'Dynamic types configuration'
-  mapping:
     field_mapping:
       type: sequence
       sequence:
@@ -63,6 +64,30 @@ activitypub.plugin.configuration.activitypub_dynamic_types:
             type: string
           property:
             type: string
+
+# Config schema for comment type.
+activitypub.plugin.configuration.activitypub_comment:
+  type: activitypub.plugin.default_configuration
+  label: 'Comment configuration'
+  mapping:
+    comment_type:
+      type: string
+      label: Comment type
+    comment_body_field:
+      type: string
+      label: Comment body
+    activity_reference_field:
+      type: string
+      label: Activity reference field name
+    node_comment_field:
+      type: string
+      label: Node comment field name
+    comment_status:
+      type: boolean
+      label: Default comment status
+    comment_filter_format:
+      type: string
+      label: The comment filter format
 
 # schema for activitypub.settings
 activitypub.settings:
@@ -105,12 +130,6 @@ activitypub.settings:
     filter_format:
       type: string
       label: 'The filter format used for content and summaries'
-    comment_create_enable:
-      type: boolean
-      label: 'Create comments on nodes'
-    comment_create_status:
-      type: boolean
-      label: 'Default status of the comment'
     cache_images:
       type: boolean
       label: 'Cache images locally'

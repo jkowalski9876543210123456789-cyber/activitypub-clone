@@ -27,7 +27,11 @@ class ActivityPubTypeAccessControlHandler extends EntityAccessControlHandler {
     }
     // Locked entities cannot be updated or deleted.
     elseif (in_array($operation, ['update', 'delete'])) {
-      if ($entity->isLocked()) {
+      $can_edit = FALSE;
+      if ($operation == 'update' && $entity->id() == 'inbox_reply') {
+        $can_edit = TRUE;
+      }
+      if ($entity->isLocked() && !$can_edit) {
         return AccessResult::forbidden('The config entity is locked.')->addCacheableDependency($entity);
       }
       else {

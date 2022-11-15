@@ -302,4 +302,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    */
   public function canBeUndone();
 
+  /**
+   * Returns whether a type is enabled or not.
+   *
+   * @param $type
+   *
+   * @return bool
+   */
+  public function typeIsEnabled($type);
+
 }

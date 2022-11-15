@@ -22,7 +22,12 @@ class DynamicTypes extends TypePluginBase {
    * {@inheritdoc}
    */
   public function defaultConfiguration() {
-    return ['field_mapping' => []] + parent::defaultConfiguration();
+    return [
+      'target_entity_type_id' => 'node',
+      'target_bundle' => '',
+      'object' => '',
+      'field_mapping' => []
+    ] + parent::defaultConfiguration();
   }
 
   /**

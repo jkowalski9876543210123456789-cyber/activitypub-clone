@@ -278,32 +278,6 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ],
     ];
 
-    // Check if comment module is enabled.
-    if ($this->moduleHandler->moduleExists('comment')) {
-      $form['comment_create'] = [
-        '#type' => 'details',
-        '#title' => $this->t('Create a comment'),
-        '#description' => $this->t('Create a comment when an Activity arrives in the inbox of a user which has an inReplyTo property pointing to a node.<br /><br />This makes a few assumptions: the comment type is "comment", the comment body field is "comment_body", the node comment field is "comment" and there\'s an entity reference field on the comment type which maps to the Activity.<br />You can create this entity reference field using the activitypub_activity storage field this module ships with. The other settings are usually the default when enabling the comment module.'),
-        '#open' => TRUE
-      ];
-
-      $form['comment_create']['comment_create_enable'] = [
-        '#type' => 'checkbox',
-        '#title' => $this->t('Enable'),
-        '#default_value' => $config->get('comment_create_enable'),
-      ];
-
-      $form['comment_create']['comment_create_status'] = [
-        '#type' => 'checkbox',
-        '#title' => $this->t('Published'),
-        '#description' => $this->t('Default status of the comment when created. To allow users to manage comments on their own content, install the <a href="https://www.drupal.org/project/manage_comment_own_content" target="_blank">Manage comments on own content</a> module.'),
-        '#default_value' => $config->get('comment_create_status'),
-        '#states' => [
-          'visible' => ['input[name="comment_create_enable"]' => ['checked' => TRUE]],
-        ],
-      ];
-    }
-
     $form['development'] = [
       '#type' => 'details',
       '#title' => $this->t('Development'),
@@ -369,8 +343,6 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('inbox_remove_x_days', $form_state->getValue('inbox_remove_x_days'))
       ->set('inbox_remove_x_days_keep_unread', $form_state->getValue('inbox_remove_x_days_keep_unread'))
       ->set('filter_format', $form_state->getValue('filter_format'))
-      ->set('comment_create_enable', $form_state->getValue('comment_create_enable'))
-      ->set('comment_create_status', $form_state->getValue('comment_create_status'))
       ->set('log_unsaved_inbox_activity', $form_state->getValue('log_unsaved_inbox_activity'))
       ->set('log_general_inbox_error', $form_state->getValue('log_general_inbox_error'))
       ->set('log_success_signature', $form_state->getValue('log_success_signature'))

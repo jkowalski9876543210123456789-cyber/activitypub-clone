@@ -367,7 +367,7 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     if ($this->getCollection() == ActivityPubActivityInterface::OUTBOX && !$this->isProcessed()) {
       $canBeQueued = TRUE;
     }
-    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isQueued()  && $this->entityTypeManager()->getStorage('activitypub_type')->load('context')->isEnabled() && ($this->getReply() || in_array($this->getType(), ['Like', 'Announce']))) {
+    elseif ($this->getCollection() == ActivityPubActivityInterface::INBOX && !$this->isQueued()  && $this->typeIsEnabled('context') && ($this->getReply() || in_array($this->getType(), ['Like', 'Announce']))) {
       $canBeQueued = TRUE;
     }
 
@@ -383,6 +383,26 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       $canBeUndone = TRUE;
     }
     return $canBeUndone;
+  }
+
+  /**
+   * Returns whether a type is enabled or not.
+   *
+   * @param $type
+   *
+   * @return bool
+   */
+  public function typeIsEnabled($type) {
+    try {
+      /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
+      $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load($type);
+      if ($activityPubType && $activityPubType->isEnabled()) {
+        return TRUE;
+      }
+    }
+    catch (\Exception $ignored) {}
+
+    return FALSE;
   }
 
   /**
@@ -415,6 +435,19 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
       /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
       $object = $this->getTypePluginManager()->createInstance($plugin_id);
       $object->onEntityDelete($this, $entity);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function delete() {
+    parent::delete();
+
+    foreach (array_keys($this->getTypePluginManager()->getDefinitions()) as $plugin_id) {
+      /** @var \Drupal\activitypub\Services\Type\TypePluginInterface $object */
+      $object = $this->getTypePluginManager()->createInstance($plugin_id);
+      $object->onActivityDelete($this);
     }
   }
 
