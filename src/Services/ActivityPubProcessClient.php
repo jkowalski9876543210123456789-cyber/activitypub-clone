@@ -420,6 +420,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         '<created' => strtotime("today - $days days"),
         'collection' => ActivityPubActivityInterface::INBOX,
         'type' => $this->activityPubUtility->getTimelineTypes(),
+        'entity_id' => 'isNull',
       ];
 
       if ($this->configFactory->get('activitypub.settings')->get('inbox_remove_x_days_keep_unread')) {

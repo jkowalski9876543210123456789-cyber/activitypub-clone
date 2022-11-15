@@ -120,6 +120,7 @@ class ActivityTests extends KernelTestBase {
           $values = [
             'uid' => 1,
             'type' => $type,
+            'external_id' => $this->randomMachineName(20),
             'actor' => $this->randomMachineName(20),
             'collection' => $collection,
             'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
@@ -128,6 +129,16 @@ class ActivityTests extends KernelTestBase {
           $activity = $storage->create($values);
           $activity->set('created', $time);
           $activity->save();
+
+          // Create 'notifications' too.
+          if ($collection == ActivityPubActivityInterface::INBOX && in_array($type, ['Like', 'Announce']) && $days > 12) {
+            $activity = $storage->create($values);
+            $activity->set('external_id', $this->randomMachineName(20));
+            $activity->set('entity_id', 10);
+            $activity->set('created', $time);
+            $activity->save();
+          }
+
         }
         $amount--;
         $days += 4;
@@ -135,18 +146,18 @@ class ActivityTests extends KernelTestBase {
     }
 
     $count = $storage->getActivityCount();
-    self::assertEquals(40, $count);
+    self::assertEquals(44, $count);
     $client->removeOldActivities();
     $count = $storage->getActivityCount();
-    self::assertEquals(40, $count);
+    self::assertEquals(44, $count);
     $config->set('inbox_remove_x_days', 17)->save();
     $client->removeOldActivities();
     $count = $storage->getActivityCount();
-    self::assertEquals(37, $count);
+    self::assertEquals(41, $count);
     $config->set('inbox_remove_x_days', 11)->save();
     $client->removeOldActivities();
     $count = $storage->getActivityCount();
-    self::assertEquals(31, $count);
+    self::assertEquals(35, $count);
 
   }
 
