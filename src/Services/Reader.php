@@ -587,7 +587,7 @@ class Reader extends ReaderBase {
         $url = $item['in-reply-to'][0];
       }
 
-      if (isset($url) && isset($context['id']) && $context['id'] == $url) {
+      if (isset($url) && isset($context['id']) && $context['id'] == $url && empty($activity->getTargetEntityId())) {
         $ref = [];
         if (!empty($context['name'])) {
           $ref['name'] = $context['name'];
