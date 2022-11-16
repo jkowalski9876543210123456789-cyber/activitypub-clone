@@ -147,7 +147,7 @@ function activitypub_reader_sources($op) {
  * Implements hook_reader_timeline().
  */
 function activitypub_reader_timeline($id, $search = NULL) {
-  return \Drupal::service('activitypub.reader')->getTimeline($id);
+  return \Drupal::service('activitypub.reader')->getTimeline($id, $search);
 }
 
 /**

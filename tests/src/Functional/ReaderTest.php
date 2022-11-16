@@ -154,6 +154,9 @@ class ReaderTest extends ActivityPubTestBase {
     $assert_session->responseContains($node->get('body')->value);
     $this->drupalGet('reader/timeline/activitypub/notifications');
     $assert_session->responseContains('This person is now following you!');
+    $this->drupalGet('reader/search', ['query' => ['module' => 'activitypub', 'keyword' => 'message']]);
+    $assert_session->responseContains('My first message');
+    $assert_session->responseNotContains('It sure is!');
   }
 
 }

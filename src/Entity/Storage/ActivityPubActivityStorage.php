@@ -72,6 +72,9 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
       elseif ($value === 'isNotNull') {
         $query->isNotNull($field);
       }
+      elseif ($field == 'search') {
+        $query->condition('payload', '%' . $this->database->escapeLike($value) . '%', 'LIKE');
+      }
       else {
         $query->condition($field, $value, $operator);
       }

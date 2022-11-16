@@ -480,6 +480,10 @@ class Reader extends ReaderBase {
         $conditions['type'] = $this->activityPubUtility->getNotificationTypes();
         $conditions['entity_id'] = 'isNotNull';
         break;
+      case 'internal-search':
+        $conditions['type'] = 'Create';
+        $conditions['search'] = $search;
+        break;
       default:
         $conditions['entity_id'] = 'isNull';
         break;
