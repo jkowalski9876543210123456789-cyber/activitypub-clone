@@ -420,6 +420,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         '<created' => strtotime("today - $days days"),
         'collection' => ActivityPubActivityInterface::INBOX,
         'type' => $this->activityPubUtility->getTimelineTypes(),
+        'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
         'entity_id' => 'isNull',
       ];
 
