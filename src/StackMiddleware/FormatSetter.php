@@ -40,7 +40,9 @@ class FormatSetter implements HttpKernelInterface {
         }
       }
       if (str_contains($accept, "application/activity+json") || str_contains($accept, 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"')) {      
-        $request->setRequestFormat('json');
+        // @see https://www.drupal.org/project/activitypub/issues/3272176 why
+        // we are not using 'json'.
+        $request->setRequestFormat('activitypub_json');
       }
     }
 

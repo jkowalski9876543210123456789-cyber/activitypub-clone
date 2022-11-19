@@ -53,14 +53,13 @@ class FetchableTest extends ActivityPubTestBase {
       'Accept' => 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"',
     ]);
     $assert_session->responseHeaderContains('content-type', 'application/activity+json');
-    
 
     // Obtain the alternate link when requesting html
     $this->drupalGet('node/1', [], ['Accept' => 'text/html']);
 
     // Get the head alternate link to obtain json.
     $alt_link_element = $this->xpath("//head/link[@rel='alternate' and @type='application/activity+json']");
-    $this->assertEquals(1, count($alt_link_element), "There's no alternatie link in head element.");
+    $this->assertEquals(1, count($alt_link_element));
 
     $alternate_link = $alt_link_element[0]->getAttribute('href');
     $this->drupalGet($alternate_link);
@@ -72,8 +71,7 @@ class FetchableTest extends ActivityPubTestBase {
 
     $base_url = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
 
-    // Be sure the obtained note through alternate links
-    // has proper id.
+    // Be sure the obtained note through alternate links has proper id.
     $this->assertEquals($base_url . "node/1", $content->id);
   }
 

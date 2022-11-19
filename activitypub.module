@@ -212,7 +212,7 @@ function activitypub_node_view(array &$build, EntityInterface $entity, EntityVie
 
     if ($enabled_activitypub_types) {
 
-      $activitypub_url = Url::fromRoute('activitypub.node.json', ['node' => $entity->id()], ['absolute' => TRUE, 'query' => [ '_format' => 'json'] ])->toString();
+      $activitypub_url = Url::fromRoute('activitypub.node.json', ['node' => $entity->id()], ['absolute' => TRUE, 'query' => [ '_format' => 'activitypub_json'] ])->toString();
       $activitypub_link = [
         '#type' => 'html_tag',
         '#tag' => 'link',

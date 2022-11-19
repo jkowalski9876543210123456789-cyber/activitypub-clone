@@ -98,7 +98,7 @@ activitypub.user.self.json:
     _controller: '\Drupal\activitypub\Controller\UserController::selfJson'
   requirements:
     _entity_access: 'user.view'
-    _format: 'json'
+    _format: 'activitypub_json'
 
 activitypub.node.json:
   path: '/node/{node}'
@@ -106,7 +106,7 @@ activitypub.node.json:
     _controller: '\Drupal\activitypub\Controller\EntityController::node'
   requirements:
     _entity_access: 'node.view'
-    _format: 'json'
+    _format: 'activitypub_json'
 
 activitypub.node.interact:
   path: '/node/{node}/activitypub_interact/{interact_type}'
@@ -129,7 +129,7 @@ activitypub.comment.json:
     _controller: '\Drupal\activitypub\Controller\EntityController::comment'
   requirements:
     _entity_access: 'comment.view'
-    _format: 'json'
+    _format: 'activitypub_json'
     comment: \d+
 
 activitypub.comment.indieweb.json:
@@ -138,7 +138,7 @@ activitypub.comment.indieweb.json:
     _controller: '\Drupal\activitypub\Controller\EntityController::comment'
   requirements:
     _entity_access: 'comment.view'
-    _format: 'json'
+    _format: 'activitypub_json'
     comment: \d+
 
 activitypub.inbox:
