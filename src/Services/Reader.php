@@ -311,6 +311,14 @@ class Reader extends ReaderBase {
       }
     }
 
+    // Delete Direct message.
+    if ($id == 'direct') {
+      $actions[] = [
+        'action' => 'delete-message',
+        'title' => $this->t('Delete message')
+      ];
+    }
+
     // Mark read / unread.
     $action = 'mark-unread';
     $title = $this->t('Mark unread');
@@ -331,13 +339,16 @@ class Reader extends ReaderBase {
    * {@inheritdoc}
    */
   public function doPostAction($action, $id, $items) {
+
+    // Mark read / unread.
     if ($action == 'mark-read' || $action == 'mark-unread') {
       $status = $action == 'mark-read' ? 1 : 0;
       $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus($status, $id, $items);
     }
 
+    // Mute / unmute.
     if ($action == 'mute' || $action == 'unmute') {
-      $aid = !empty($items[0]) ? $items['0'] : 0;
+      $aid = !empty($items[0]) ? $items[0] : 0;
       if (!$aid) {
         return;
       }
@@ -365,8 +376,22 @@ class Reader extends ReaderBase {
         }
         catch (\Exception $ignored) {}
       }
-
     }
+
+    // Delete message.
+    if ($action == 'delete-message') {
+      $aid = !empty($items[0]) ? $items[0] : 0;
+      if (!empty($aid)) {
+        try {
+          $activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($aid);
+          if ($activity) {
+            $activity->delete();
+          }
+        }
+        catch (\Exception $ignored) {}
+      }
+    }
+
   }
 
   /**
