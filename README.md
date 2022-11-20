@@ -253,10 +253,13 @@ platforms to remove this post.
 
 ### What is the 'Move' activity in my Inbox collection?
 
-Mastodon has a feature where accounts can be moved to another instance. At the
-moment, this module does not react on this yet. Manual actions to take:
+Mastodon has a feature where accounts can be moved to another instance. When
+this activity is stored in the Inbox, two things might happen:
 
-- refollow the user on the new platform
+- A new outbox 'Follow' request will be created in case you follow this user.
+- The original inbox Follow and Accept requests from/to this user are deleted.
+
+Other activities from the original instance will not be removed.
 
 ### Can I use this together with the IndieWeb module
 

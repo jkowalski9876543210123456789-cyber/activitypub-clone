@@ -55,16 +55,7 @@ class ContextTest extends ActivityPubTestBase {
     $actor_href_2 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
     // Follow the user, so the followee check runs since we don't sign.
-    $follow_values = [
-      'status' => 1,
-      'uid' => $this->authenticatedUserOne->id(),
-      'actor' => $actor_href_2,
-      'object' => $actor_href_1,
-      'type' => 'Follow',
-      'collection' => ActivityPubActivityInterface::OUTBOX,
-    ];
-    $f = $storage->create($follow_values);
-    $f->save();
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_2, $actor_href_1);
 
     // Set inbox and outbox handler.
     $this->setOutboxHandler();

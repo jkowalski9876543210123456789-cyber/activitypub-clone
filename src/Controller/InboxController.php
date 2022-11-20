@@ -179,6 +179,9 @@ class InboxController extends BaseController {
       elseif (is_array($payload['object']) && isset($payload['object']['id'])) {
         $object = $payload['object']['id'];
       }
+      elseif ($payload['type'] == 'Move' && !empty($payload['target'])) {
+        $object = $payload['target'];
+      }
       elseif (is_string($payload['object'])) {
         $object = $payload['object'];
       }

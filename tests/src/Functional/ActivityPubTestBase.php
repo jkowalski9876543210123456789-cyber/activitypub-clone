@@ -303,6 +303,42 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Follow a user.
+   *
+   * @param $uid
+   * @param $actor
+   * @param $object
+   * @param string $collection
+   * @param string $type
+   * @param null $entity_type_id
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function followUserProgrammatically($uid, $actor, $object, string $collection = ActivityPubActivityInterface::OUTBOX, $type = 'Follow', $entity_type_id = NULL) {
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
+    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+
+    $follow_values = [
+      'status' => 1,
+      'uid' => $uid,
+      'actor' => $actor,
+      'object' => $object,
+      'type' => $type,
+      'collection' => $collection,
+    ];
+
+    if ($entity_type_id) {
+      $follow_values['entity_id'] = $uid;
+      $follow_values['entity_type_id'] = $entity_type_id;
+    }
+
+    $f = $storage->create($follow_values);
+    $f->save();
+  }
+
+  /**
    * Add link field.
    */
   protected function drupalAddLinkField($type) {

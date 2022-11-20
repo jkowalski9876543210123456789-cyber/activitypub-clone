@@ -181,7 +181,6 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $storage = $this->entityTypeManager->getStorage('activitypub_actor');
       $actor = $storage->loadActorByEntityIdAndType($this->currentUser()->id(), 'person');
       $form['actor']['#default_value'] = Url::fromRoute('activitypub.user.self', ['user' => $this->currentUser()->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
-
     }
     else {
       $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);

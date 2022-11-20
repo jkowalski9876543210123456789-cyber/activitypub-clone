@@ -57,16 +57,7 @@ class InboxTest extends ActivityPubTestBase {
     $actor_href_2 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
     // Follow the user, so the followee check runs since we don't sign.
-    $follow_values = [
-      'status' => 1,
-      'uid' => $this->authenticatedUserOne->id(),
-      'actor' => $actor_href_1,
-      'object' => $actor_href_2,
-      'type' => 'Follow',
-      'collection' => ActivityPubActivityInterface::OUTBOX,
-    ];
-    $f = $activityStorage->create($follow_values);
-    $f->save();
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_1, $actor_href_2);
 
     $payload = $this->getPayload($actor_href_2);
     $this->sendInboxRequest($inbox, $payload);

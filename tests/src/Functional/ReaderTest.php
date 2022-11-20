@@ -67,9 +67,6 @@ class ReaderTest extends ActivityPubTestBase {
   public function testReader() {
     $assert_session = $this->assertSession();
 
-    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
-    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
-
     // Setup ActivityPub actor.
     $this->enableActivityPub($assert_session, 2);
     $this->drupalLogout();
@@ -77,24 +74,8 @@ class ReaderTest extends ActivityPubTestBase {
     $actor_href_1 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
     $actor_href_2 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
-    // Follow the user, so the followee check runs since we don't sign.
-    $follow_values = [
-      'status' => 1,
-      'uid' => $this->authenticatedUserOne->id(),
-      'actor' => $actor_href_1,
-      'object' => $actor_href_2,
-      'type' => 'Follow',
-      'collection' => ActivityPubActivityInterface::OUTBOX,
-    ];
-    $f = $storage->create($follow_values);
-    $f->save();
-    $follow_values['collection'] = ActivityPubActivityInterface::INBOX;
-    $follow_values['actor'] = $actor_href_2;
-    $follow_values['object'] = $actor_href_1;
-    $follow_values['entity_id'] = $this->authenticatedUserOne->id();
-    $follow_values['entity_type_id'] = 'user';
-    $f2 = $storage->create($follow_values);
-    $f2->save();
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_1, $actor_href_2);
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_2, $actor_href_1, ActivityPubActivityInterface::INBOX, 'Follow', 'user');
 
     // Create node.
     $this->drupalLogin($this->authenticatedUserOne);

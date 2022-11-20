@@ -100,6 +100,53 @@ class StaticTypes extends TypePluginBase {
       $this->activityPubProcessClient->createQueueItem($outboxActivity);
     }
 
+    // Incoming Move request. Remove any follow/accept requests in the inbox and
+    // outbox and create a new follow request in case you are following the
+    // original actor.
+    if ($activity->getType() == 'Move' && $activity->getCollection() == ActivityPubActivityInterface::INBOX && !$update) {
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
+      $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
+
+      $follows = $storage->getActivities(['type' => ['Follow', 'Accept'], 'object' => $activity->getActor(), 'actor' => $this->activityPubUtility->getActivityPubID($actor)]);
+      if ($follows) {
+
+        foreach ($follows as $f) {
+          try {
+            if ($f->getType() == 'Follow') {
+              $values = [
+                'uid' => $activity->getOwnerId(),
+                'collection' => ActivityPubActivityInterface::OUTBOX,
+                'config_id' => 'follow',
+                'type' => 'Follow',
+                'actor' => $this->activityPubUtility->getActivityPubID($actor),
+                'object' => $activity->getObject(),
+                'status' => 0,
+              ];
+
+              /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $outboxActivity */
+              $outboxActivity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
+              $outboxActivity->save();
+            }
+            $f->delete();
+          }
+          catch (\Exception $ignored) {}
+        }
+      }
+
+      $followee = $storage->getActivities(['type' => ['Follow', 'Accept'], 'actor' => $activity->getActor(), 'object' => $this->activityPubUtility->getActivityPubID($actor)]);
+      if ($followee) {
+        foreach ($followee as $f) {
+          try {
+            $f->delete();
+          }
+          catch (\Exception $ignored) {}
+        }
+      }
+    }
+
     // Outgoing follow request.
     if ($activity->getType() == 'Follow' && $activity->getCollection() == ActivityPubActivityInterface::OUTBOX && !$update) {
       $this->activityPubProcessClient->createQueueItem($activity);
