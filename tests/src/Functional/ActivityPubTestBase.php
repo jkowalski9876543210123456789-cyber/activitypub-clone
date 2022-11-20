@@ -316,7 +316,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function followUserProgrammatically($uid, $actor, $object, string $collection = ActivityPubActivityInterface::OUTBOX, $type = 'Follow', $entity_type_id = NULL) {
+  protected function followUserProgrammatically($uid, $actor, $object, string $collection = ActivityPubActivityInterface::OUTBOX, string $type = 'Follow', $entity_type_id = NULL) {
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
 

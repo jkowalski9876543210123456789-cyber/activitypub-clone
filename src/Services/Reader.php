@@ -135,9 +135,9 @@ class Reader extends ReaderBase {
       'entity_id' => 'isNull',
     ];
 
-    $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
-    if (!empty($following)) {
-      $conditions['actor'] = $following;
+    $following = $this->getFollowees();
+    if (!empty($following[0])) {
+      $conditions['actor'] = $following[0];
     }
 
     $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
@@ -297,10 +297,29 @@ class Reader extends ReaderBase {
       $title = $this->t('Mark read');
     }
 
-    return [[
+    $actions = [[
       'action' => $action,
       'title' => $title,
     ]];
+
+    if ($id == 'home') {
+      $actions[] = [
+        'action' => 'mute',
+        'title' => $this->t('Mute user')
+      ];
+    }
+
+    if ($id == 'local') {
+      $actors = $this->getFollowees();
+      if (isset($item->author->url) && isset($actors[1][$item->author->url])) {
+        $actions[] = [
+          'action' => 'unmute',
+          'title' => $this->t('Unmute user')
+        ];
+      }
+    }
+
+    return $actions;
   }
 
   /**
@@ -310,6 +329,38 @@ class Reader extends ReaderBase {
     if ($action == 'mark-read' || $action == 'mark-unread') {
       $status = $action == 'mark-read' ? 1 : 0;
       $this->entityTypeManager->getStorage('activitypub_activity')->changeReadStatus($status, $id, $items);
+    }
+
+    if ($action == 'mute' || $action == 'unmute') {
+      $aid = !empty($items[0]) ? $items['0'] : 0;
+      if (!$aid) {
+        return;
+      }
+
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+
+      // When coming from home or local.
+      if ($id == 'home' || $id == 'local') {
+        /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+        $activity = $storage->load($aid);
+        $follows = $storage->getActivities(['type' => 'Follow', 'object' => $activity->getActor(), 'uid' => $this->currentUser->id()]);
+        if (!empty($follows)) {
+          $a = array_shift($follows);
+          $aid = $a->id();
+        }
+      }
+
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $follow_activity */
+      $follow_activity = $this->entityTypeManager->getStorage('activitypub_activity')->load($aid);
+      if ($follow_activity) {
+        $action == 'mute' ? $follow_activity->mute() : $follow_activity->unMute();
+        try {
+          $follow_activity->save();
+        }
+        catch (\Exception $ignored) {}
+      }
+
     }
   }
 
@@ -352,6 +403,14 @@ class Reader extends ReaderBase {
           'module' => 'activitypub',
           'op' => 'delete',
         ], ['query' => ['id' => $activity->id()]]))->toString();
+        $mute_title = $activity->isMuted() ? $this->t('Unmute') : $this->t('Mute');
+        $mute_action = $activity->isMuted() ? 'unmute' : 'mute';
+        $row[] = Link::fromTextAndUrl($mute_title, Url::fromRoute('reader.post.action', [
+          'module' => 'activitypub',
+          'action' => $mute_action,
+          'id' => 'user-table',
+          'post_id' => $activity->id(),
+        ], ['query' => \Drupal::destination()->getAsArray()]))->toString();
       }
       else {
         $row[] = Link::fromTextAndUrl($activity->getActor(), Url::fromUri($activity->getActor(), ['attributes' => ['target' => '_blank']]))->toString();
@@ -393,36 +452,29 @@ class Reader extends ReaderBase {
   }
 
   /**
-   * Get actors.
-   *
-   * @param $type
-   *   The type of followers.
+   * Get followees.
    *
    * @return array
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getActors($type) {
-    $items = [];
+  protected function getFollowees() {
+    static $loaded = FALSE;
+    static $items = [];
 
-    $actor = $this->getActor();
-    $conditions = ['type' => 'Follow', 'status' => 1];
-    $url = Url::fromRoute('activitypub.user.self', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
-    if ($type == ActivityPubActivityInterface::FOLLOWERS) {
-      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
-      $conditions['object'] = $url;
-      $conditions['collection'] = ActivityPubActivityInterface::INBOX;
-    }
-    else {
+    if (!$loaded) {
+      $actor = $this->getActor();
+      $conditions = ['type' => 'Follow', 'status' => 1];
+      $url = Url::fromRoute('activitypub.user.self', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
       $conditions['actor'] = $url;
       $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
-    }
-    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
-    $storage = $this->entityTypeManager->getStorage('activitypub_activity');
-    $records = $storage->getActivityRecords($conditions);
-    foreach ($records as $record) {
-      $items[] = $type == ActivityPubActivityInterface::FOLLOWERS ? $record->actor : $record->object;
+      /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
+      $storage = $this->entityTypeManager->getStorage('activitypub_activity');
+      $records = $storage->getActivityRecords($conditions);
+      foreach ($records as $record) {
+        $items[$record->mute][$record->object] = $record->object;
+      }
     }
 
     return $items;
@@ -468,9 +520,9 @@ class Reader extends ReaderBase {
     switch ($id) {
       case 'home':
         $conditions['entity_id'] = 'isNull';
-        $following = $this->getActors(ActivityPubActivityInterface::FOLLOWING);
-        if (!empty($following)) {
-          $conditions['actor'] = $following;
+        $following = $this->getFollowees();
+        if (!empty($following[0])) {
+          $conditions['actor'] = $following[0];
         }
         break;
       case 'direct':

@@ -245,13 +245,13 @@ use the "Add to queue" operation for this activity.
 The "Accept" request sent back by the user will set the status of the follow
 activity to 1. To unfollow the user, use the 'Undo' operation on this activity.
 
-### What happens if a local post is deleted?
+### What happens if a local post is deleted
 
 When you delete a post (node, comment) which has been sent to (remote) users, a
 "Delete" activity will be created in the outbox collection to notify the other
 platforms to remove this post.
 
-### What is the 'Move' activity in my Inbox collection?
+### What is the 'Move' activity in my Inbox collection
 
 Mastodon has a feature where accounts can be moved to another instance. When
 this activity is stored in the Inbox, two things might happen:
@@ -335,6 +335,13 @@ Also, when configuring a content type, set the default status to unpublished!
 
 This is alpha, so be careful, and simply don't send important information via
 direct messages!
+
+### What does 'Mute' do in the Reader?
+
+This will set the 'Follow' activity to unpublished so that messages of this
+user will not appear anymore in the home timeline. They will show up in the
+local timeline. To unmute a user, go to 'Sources', then 'Fediverse' or find
+a post from the user in the Local timeline.
 
 ## Sponsors
 

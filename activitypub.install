@@ -310,3 +310,13 @@ function activitypub_update_8021() {
     }
   }
 }
+
+/**
+ * Installs the "Mute" field for activity.
+ */
+function activitypub_update_8022() {
+  $field =  BaseFieldDefinition::create('boolean')->setLabel('Mute');
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_manager->installFieldStorageDefinition('mute', 'activitypub_activity', 'activitypub', $field);
+  \Drupal::database()->update('activitypub_activity')->fields(['mute' => 0])->execute();
+}

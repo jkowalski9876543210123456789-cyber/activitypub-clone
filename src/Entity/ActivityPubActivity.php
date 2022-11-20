@@ -227,6 +227,13 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
   /**
    * {@inheritdoc}
    */
+  public function isMuted() {
+    return (bool) $this->get('mute')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function isPublic() {
     return $this->get('visibility')->value == self::VISIBILITY_PUBLIC;
   }
@@ -304,6 +311,22 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
    */
   public function setPrivate() {
     $this->set('visibility', self::VISIBILITY_PRIVATE);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function mute() {
+    $this->set('mute', 1);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function unMute() {
+    $this->set('mute', 0);
     return $this;
   }
 
@@ -537,6 +560,10 @@ class ActivityPubActivity extends ContentEntityBase implements ActivityPubActivi
     $fields['visibility'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Post privacy'))
       ->setDefaultValue(1);
+
+    $fields['mute'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Mute'))
+      ->setDefaultValue(0);
 
     return $fields;
   }

@@ -74,6 +74,7 @@ class ReaderTest extends ActivityPubTestBase {
     $actor_href_1 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
     $actor_href_2 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
 
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_1, ACTIVITYPUB_TEST_USER);
     $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_1, $actor_href_2);
     $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_2, $actor_href_1, ActivityPubActivityInterface::INBOX, 'Follow', 'user');
 
@@ -138,6 +139,22 @@ class ReaderTest extends ActivityPubTestBase {
     $this->drupalGet('reader/search', ['query' => ['module' => 'activitypub', 'keyword' => 'message']]);
     $assert_session->responseContains('My first message');
     $assert_session->responseNotContains('It sure is!');
+
+    $this->drupalGet('reader/sources/activitypub');
+    $this->clickLink('Mute');
+    $this->drupalGet('reader/timeline/activitypub/home');
+    $assert_session->responseNotContains('Home (2)');
+    $assert_session->responseContains('Notifications (1)');
+    $assert_session->pageTextNotContains('In reply to ' . $node_url);
+    $assert_session->responseNotContains('My first message');
+    $this->drupalGet('reader/timeline/activitypub/local');
+    $assert_session->pageTextContains('In reply to ' . $node_url);
+    $assert_session->responseContains('My first message');
+    $this->drupalGet('reader/sources/activitypub');
+    $this->clickLink('Unmute');
+    $this->drupalGet('reader/timeline/activitypub/home');
+    $assert_session->responseContains('Home (2)');
+    $assert_session->responseContains('My first message');
   }
 
 }

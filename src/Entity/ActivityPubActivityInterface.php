@@ -157,6 +157,13 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
   public function isRead();
 
   /**
+   * Returns whether the item is muted or not.
+   *
+   * @return bool
+   */
+  public function isMuted();
+
+  /**
    * Returns whether the item is public or not.
    *
    * @return bool
@@ -236,6 +243,20 @@ interface ActivityPubActivityInterface extends ContentEntityInterface, EntityOwn
    * @return $this
    */
   public function setPrivate();
+
+  /**
+   * Mute an activity.
+   *
+   * @return $this
+   */
+  public function mute();
+
+  /**
+   * Unmute an activity.
+   *
+   * @return $this
+   */
+  public function unMute();
 
   /**
    * Get the raw to value.

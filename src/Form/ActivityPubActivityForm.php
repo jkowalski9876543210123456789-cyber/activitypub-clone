@@ -174,6 +174,12 @@ class ActivityPubActivityForm extends ContentEntityForm {
       '#default_value' => $this->entity->isRead(),
     ];
 
+    $form['mute'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Mute'),
+      '#default_value' => $this->entity->isMuted(),
+    ];
+
     if ($this->entity->isNew()) {
       $form['#title'] = $this->t('Add activity');
 
