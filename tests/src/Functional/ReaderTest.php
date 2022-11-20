@@ -124,6 +124,7 @@ class ReaderTest extends ActivityPubTestBase {
     self::assertEquals(1, $count);
     $this->runInboxQueue();
 
+    // View timeline(s).
     $this->drupalLogin($this->authenticatedUserOne);
     $this->drupalGet('reader/sources/activitypub');
     $assert_session->responseContains($actor_href_2);
@@ -140,6 +141,7 @@ class ReaderTest extends ActivityPubTestBase {
     $assert_session->responseContains('My first message');
     $assert_session->responseNotContains('It sure is!');
 
+    // Mute testing.
     $this->drupalGet('reader/sources/activitypub');
     $this->clickLink('Mute');
     $this->drupalGet('reader/timeline/activitypub/home');
@@ -155,6 +157,30 @@ class ReaderTest extends ActivityPubTestBase {
     $this->drupalGet('reader/timeline/activitypub/home');
     $assert_session->responseContains('Home (2)');
     $assert_session->responseContains('My first message');
+
+    // Followers to goes into public.
+    $this->drupalLogout();
+    $this->drupalLogin($this->authenticatedUserTwo);
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => '2',
+      'activitypub_type' => 'article',
+      'body[0][value]' => 'For my followers only',
+      'activitypub_visibility' => ActivityPubActivityInterface::VISIBILITY_FOLLOWERS,
+      'status[value]' => TRUE,
+    ];
+    $this->submitForm($edit, 'Save');
+    $this->drupalLogout();
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(1, $count);
+    $this->runOutboxQueue();
+    $this->drupalLogin($this->authenticatedUserOne);
+    $this->drupalGet('reader/timeline/activitypub/local');
+    $assert_session->responseNotContains('For my followers only');
+    $this->drupalGet('reader/timeline/activitypub/home');
+    $assert_session->responseContains('For my followers only');
+    $assert_session->responseNotContains('Direct messages (1)');
+    $assert_session->responseContains('Home (3)');
   }
 
 }

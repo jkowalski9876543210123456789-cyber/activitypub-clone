@@ -73,8 +73,14 @@ class Core extends TypePluginBase {
 
     // Private activity.
     $payload = @json_decode($activity->getPayLoad(), TRUE);
-    if ($activity->getType() == 'Create' && empty($payload['cc']) && !in_array(ActivityPubActivityInterface::PUBLIC_URL, $payload['to'])) {
-      $activity->setPrivate();
+    if ($activity->getType() == 'Create' && empty($payload['cc'])) {
+      $followers_url = $activity->getActor() . '/followers';
+      if (in_array($followers_url, $payload['to'])) {
+        $activity->setFollowers();
+      }
+      elseif (!in_array(ActivityPubActivityInterface::PUBLIC_URL, $payload['to']) && !in_array($followers_url, $payload['to'])) {
+        $activity->setPrivate();
+      }
     }
 
   }

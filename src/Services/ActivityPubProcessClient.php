@@ -112,9 +112,10 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
           // Send to.
           $inboxes = [];
           $targets = [];
+          $followers_url = $activity->getActor() . '/followers';
           if (!empty($build['to'])) {
             foreach ($build['to'] as $t) {
-              if ($t != ActivityPubActivityInterface::PUBLIC_URL) {
+              if ($t != ActivityPubActivityInterface::PUBLIC_URL && $t != $followers_url) {
                 $targets[] = $t;
               }
             }
@@ -122,11 +123,11 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           $this->debug($build);
 
-          // cc, can only contain followers.
-          if (!empty($build['cc'][0])) {
+          // Add followers.
+          if ($this->notifyFollowers($build, $followers_url)) {
 
             // Get followers.
-            $conditions = ['type' => 'Follow', 'object' => str_replace('/followers', '', $build['cc'][0]), 'status' => 1];
+            $conditions = ['type' => 'Follow', 'object' => $activity->getActor(), 'status' => 1];
             /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $followers */
             $followers = $this->entityTypeManager->getStorage('activitypub_activity')->loadByProperties($conditions);
             foreach ($followers as $follower) {
@@ -436,6 +437,24 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
         $this->logger->notice('Removed @count old activities', ['@count' => count($activities)]);
       }
     }
+  }
+
+  /**
+   * Notify followers.
+   *
+   * @param $build
+   * @param $followers_url
+   *
+   * @return false
+   */
+  protected function notifyFollowers($build, $followers_url) {
+    $add = FALSE;
+
+    if ((isset($build['to']) && in_array($followers_url, $build['to'])) || (isset($build['cc']) && in_array($followers_url, $build['cc']))) {
+      $add = TRUE;
+    }
+
+    return $add;
   }
 
   /**

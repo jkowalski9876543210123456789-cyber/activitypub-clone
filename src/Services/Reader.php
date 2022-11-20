@@ -130,7 +130,7 @@ class Reader extends ReaderBase {
       'status' => 1,
       'collection' => 'inbox',
       'is_read' => 0,
-      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
+      'visibility' => [ActivityPubActivityInterface::VISIBILITY_PUBLIC, ActivityPubActivityInterface::VISIBILITY_FOLLOWERS],
       'type' => $this->activityPubUtility->getTimelineTypes(),
       'entity_id' => 'isNull',
     ];
@@ -139,15 +139,16 @@ class Reader extends ReaderBase {
     if (!empty($following[0])) {
       $conditions['actor'] = $following[0];
     }
-
     $unread_home = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
+    // Direct messages.
     $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PRIVATE;
     unset($conditions['actor']);
     unset($conditions['entity_id']);
     $unread_direct = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
 
-    $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PUBLIC;
+    // Notifications.
+    $conditions['visibility'] = [ActivityPubActivityInterface::VISIBILITY_PUBLIC, ActivityPubActivityInterface::VISIBILITY_FOLLOWERS];
     $conditions['type'] = $this->activityPubUtility->getNotificationTypes();
     $conditions['entity_id'] = 'isNotNull';
     $unread_notifications = $this->entityTypeManager->getStorage('activitypub_activity')->getActivityCount($conditions);
@@ -290,18 +291,9 @@ class Reader extends ReaderBase {
       return [];
     }
 
-    $action = 'mark-unread';
-    $title = $this->t('Mark unread');
-    if (isset($item->_is_read) && !$item->_is_read) {
-      $action = 'mark-read';
-      $title = $this->t('Mark read');
-    }
+    $actions = [];
 
-    $actions = [[
-      'action' => $action,
-      'title' => $title,
-    ]];
-
+    // Mute / unmute.
     if ($id == 'home') {
       $actions[] = [
         'action' => 'mute',
@@ -318,6 +310,19 @@ class Reader extends ReaderBase {
         ];
       }
     }
+
+    // Mark read / unread.
+    $action = 'mark-unread';
+    $title = $this->t('Mark unread');
+    if (isset($item->_is_read) && !$item->_is_read) {
+      $action = 'mark-read';
+      $title = $this->t('Mark read');
+    }
+
+    $actions[] = [
+      'action' => $action,
+      'title' => $title,
+    ];
 
     return $actions;
   }
@@ -510,7 +515,6 @@ class Reader extends ReaderBase {
       'uid' => $this->currentUser->id(),
       'status' => 1,
       'collection' => 'inbox',
-      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
       'type' => $this->activityPubUtility->getTimelineTypes(),
     ];
     if (isset($_SESSION['activitypub_status']) && empty($search)) {
@@ -520,6 +524,7 @@ class Reader extends ReaderBase {
     switch ($id) {
       case 'home':
         $conditions['entity_id'] = 'isNull';
+        $conditions['visibility'] = [ActivityPubActivityInterface::VISIBILITY_PUBLIC, ActivityPubActivityInterface::VISIBILITY_FOLLOWERS];
         $following = $this->getFollowees();
         if (!empty($following[0])) {
           $conditions['actor'] = $following[0];
@@ -538,6 +543,7 @@ class Reader extends ReaderBase {
         break;
       default:
         $conditions['entity_id'] = 'isNull';
+        $conditions['visibility'] = ActivityPubActivityInterface::VISIBILITY_PUBLIC;
         break;
     }
 

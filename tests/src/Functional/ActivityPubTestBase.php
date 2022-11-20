@@ -87,7 +87,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'allow users to enable activitypub',
     'administer nodes',
     'bypass node access',
-    'access user profiles'
+    'access user profiles',
   ];
 
   /**
@@ -207,7 +207,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
               'property' => 'content',
             ],
           ],
-        ]
+        ],
       ],
     ];
 
@@ -438,11 +438,34 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
 
   /**
    * Dump activities helper.
+   *
+   * @param bool $tiny
+   * @param string $suffix
    */
-  protected function dumpActivities() {
-    foreach (\Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadMultiple() as $activity) {
-      activitypub_test_dump_debug(print_r($activity->toArray(), 1), 'activities');
+  protected function dumpActivities(bool $tiny = FALSE, string $suffix = '') {
+    try {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $dump = [];
+      $tiny_dump = [];
+      foreach (\Drupal::entityTypeManager()->getStorage('activitypub_activity')->loadMultiple() as $activity) {
+        if ($tiny) {
+          $properties = [];
+          $properties[] = 'aid:' . $activity->id();
+          $properties[] = 'uid: ' . $activity->getOwnerId();
+          $properties[] = $activity->getType();
+          $properties[] = $activity->getCollection();
+          $properties[] = $activity->getActor();
+          $properties[] = $activity->getObject();
+          $tiny_dump[] = implode("\n", $properties);
+        }
+        else {
+          $dump[] = print_r($activity->toArray(), 1) . "\n";
+        }
+      }
+      activitypub_test_dump_debug('---------------------------------------', 'activities' . $suffix);
+      activitypub_test_dump_debug(($tiny ? implode("\n", $tiny_dump) : implode("\n", $dump)), 'activities' . $suffix);
     }
+    catch (\Exception $ignored) {}
   }
 
   /**
