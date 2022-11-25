@@ -3,7 +3,7 @@
 namespace Drupal\activitypub\Services;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Egulias\EmailValidator\EmailValidator;
+use Drupal\Component\Utility\EmailValidatorInterface;
 use Drupal\Component\Utility\UrlHelper;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
@@ -51,6 +51,13 @@ class ResolveService implements ResolveServiceInterface {
   protected $httpClient;
 
   /**
+   * The email validator.
+   *
+   * @var \Drupal\Component\Utility\EmailValidatorInterface
+   */
+  protected $emailValidator;
+
+  /**
    * ActivityPub Resolve service constructor.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -64,7 +71,7 @@ class ResolveService implements ResolveServiceInterface {
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, EmailValidator $email_validator, LoggerInterface $logger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ClientInterface $http_client, EmailValidatorInterface $email_validator, LoggerInterface $logger) {
     $this->activitypubUtility = $activitypub_utility;
     $this->httpClient = $http_client;
     $this->emailValidator = $email_validator;
@@ -85,14 +92,22 @@ class ResolveService implements ResolveServiceInterface {
       'statuses' => [],
     ];
     if (substr($uri, 0, 1) === '@' or $this->emailValidator->isValid($uri)) {
-      $server = $this->activitypubUtility->getServer(['instance' => ['debug' => TRUE]]);
-      // Get actor.
-      $actor = $server->actor($uri);
-      // Get a WebFinger instance.
-      $webfinger = $actor->webfinger();
-      if ($webfinger) {
-        $uri = $webfinger->getProfileId();
-        // @todo check if domain is banned.
+      try {
+        $server = $this->activitypubUtility->getServer(['instance' => ['debug' => TRUE]]);
+        // Get actor.
+        $actor = $server->actor($uri);
+        // Get a WebFinger instance.
+        $webfinger = $actor->webfinger();
+        if ($webfinger) {
+          $uri = $webfinger->getProfileId();
+          // @todo check if domain is banned.
+        }
+      }
+      catch (\Exception $e) {
+          // Catch all request exceptions and return default
+          // It would be more specific but is on activityphp side
+          // logging it's not needed as it may saturate logger.
+          return $default;
       }
     }
 
