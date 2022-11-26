@@ -24,8 +24,6 @@
     "ext-json": "*"
   },
   "require-dev": {
-    "drupal/reader": "1.0.x-dev",
-    "drupal/classy": "^1.0",
-    "drupal/stable": "^2.0"
+    "drupal/reader": "1.0.x-dev"
   }
 }

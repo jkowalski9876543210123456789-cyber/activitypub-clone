@@ -10,5 +10,3 @@ test_dependencies:
   - webfinger:webfinger
   - nodeinfo:nodeinfo
   - reader:reader
-  - classy:classy
-  - stable:stable
