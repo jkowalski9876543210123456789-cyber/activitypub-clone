@@ -58,7 +58,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   /**
    * WebfingerProfileSubscriber constructor
    *
-   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activityPubUtility
+   * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The Activitypub utility service.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager service.
@@ -70,8 +70,8 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(ActivityPubUtilityInterface $activityPubUtility, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger, LanguageManagerInterface $language_manager) {
-    $this->activityPubUtility = $activityPubUtility;
+  public function __construct(ActivityPubUtilityInterface $activitypub_utility, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger, LanguageManagerInterface $language_manager) {
+    $this->activityPubUtility = $activitypub_utility;
     $this->userStorage = $entity_type_manager->getStorage('user');
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->languageManager = $language_manager;

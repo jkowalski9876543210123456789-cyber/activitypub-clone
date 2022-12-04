@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivityPubActorInterface;
+use Drupal\activitypub\Services\ActivityPubSignatureInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Language\Language;
@@ -25,6 +26,13 @@ class UserController extends BaseController {
   protected $activityPubUtility;
 
   /**
+   * The ActivityPub signature service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubSignatureInterface
+   */
+  protected $activityPubSignature;
+
+  /**
    * The language manager.
    *
    * @var \Drupal\Core\Language\LanguageManagerInterface
@@ -36,11 +44,14 @@ class UserController extends BaseController {
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
+   * @param \Drupal\activitypub\Services\ActivityPubSignatureInterface $activitypub_signature
+   *   The ActivityPub Signature service.
    * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
    *   The language manager.
    */
-  public function __construct(ActivityPubUtilityInterface $activitypub_utility, LanguageManagerInterface $language_manager) {
+  public function __construct(ActivityPubUtilityInterface $activitypub_utility, ActivityPubSignatureInterface $activitypub_signature, LanguageManagerInterface $language_manager) {
     $this->activityPubUtility = $activitypub_utility;
+    $this->activityPubSignature = $activitypub_signature;
     $this->languageManager = $language_manager;
   }
 
@@ -50,6 +61,7 @@ class UserController extends BaseController {
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('activitypub.utility'),
+      $container->get('activitypub.signature'),
       $container->get('language_manager')
     );
   }
@@ -91,7 +103,7 @@ class UserController extends BaseController {
       'publicKey' => [
         'owner' => $this->activityPubUtility->getActivityPubID($activitypub_actor),
         'id' => $this->activityPubUtility->getActivityPubID($activitypub_actor) . '#main-key',
-        'publicKeyPem' => $this->activityPubUtility->getPublicKey($activitypub_actor->getName()),
+        'publicKeyPem' => $this->activityPubSignature->getPublicKey($activitypub_actor->getName()),
       ],
     ];
 

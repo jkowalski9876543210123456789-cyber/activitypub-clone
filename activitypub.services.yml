@@ -1,7 +1,7 @@
 services:
   activitypub.form_alter:
     class: Drupal\activitypub\Services\ActivityPubFormAlter
-    arguments: ['@entity_type.manager', '@activitypub.utility', '@current_user', '@activitypub.process.client', '@messenger']
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.signature', '@current_user', '@activitypub.process.client', '@messenger']
   activitypub_actor:
     class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
     arguments: ['@entity_type.manager']
@@ -13,7 +13,10 @@ services:
     arguments: ['@config.factory', '@module_handler', '@file_url_generator']
   activitypub.utility:
     class: Drupal\activitypub\Services\ActivityPubUtility
-    arguments: ['@entity_type.manager', '@request_stack', '@config.factory', '@file_system', '@logger.channel.activitypub', '@file_url_generator', '@event_dispatcher']
+    arguments: ['@entity_type.manager', '@activitypub.signature', '@request_stack', '@config.factory', '@file_url_generator', '@event_dispatcher']
+  activitypub.signature:
+    class: Drupal\activitypub\Services\ActivityPubSignature
+    arguments: ['@config.factory', '@file_system', '@logger.channel.activitypub']
   activitypub.webfinger_subscriber:
     class: Drupal\activitypub\EventSubscriber\WebfingerProfileSubscriber
     arguments: ['@activitypub.utility', '@entity_type.manager', '@logger.channel.activitypub', '@language_manager']
@@ -24,7 +27,7 @@ services:
     parent: default_plugin_manager
   activitypub.process.client:
     class: Drupal\activitypub\Services\ActivityPubProcessClient
-    arguments: ['@entity_type.manager', '@activitypub.utility', '@http_client', '@config.factory', '@logger.channel.activitypub']
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.signature', '@http_client', '@config.factory', '@logger.channel.activitypub']
   activitypub.http_middleware.format_setter:
     class: Drupal\activitypub\StackMiddleware\FormatSetter
     tags:

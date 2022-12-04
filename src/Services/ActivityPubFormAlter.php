@@ -2,7 +2,6 @@
 
 namespace Drupal\activitypub\Services;
 
-use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityInterface;
@@ -51,6 +50,13 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $activityPubUtility;
 
   /**
+   * The ActivityPub signature service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubSignatureInterface
+   */
+  protected $activityPubSignature;
+
+  /**
    * The current user.
    *
    * @var \Drupal\Core\Session\AccountInterface
@@ -88,11 +94,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ActivityPubSignatureInterface $activitypub_signature, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubUtility = $activitypub_utility;
+    $this->activityPubSignature = $activitypub_signature;
     $this->currentUser = $current_user;
     $this->activityPubProcessClient = $activitypub_process_Client;
     $this->messenger = $messenger;
@@ -251,7 +258,7 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
 
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->actorStorage->create($values);
-      if ($this->activityPubUtility->generateKeys($actor->getName())) {
+      if ($this->activityPubSignature->generateKeys($actor->getName())) {
         $actor->save();
       }
       else {

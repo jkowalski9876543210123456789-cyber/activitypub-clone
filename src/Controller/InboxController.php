@@ -39,7 +39,7 @@ class InboxController extends BaseController {
           // fails, we allow posts to be followed in case the actor is a
           // followee of the current user.
           try {
-            $published = $this->activityPubUtility->verifySignature($request, $actor);
+            $published = $this->activityPubSignature->verifySignature($request, $actor, $this->activityPubUtility->getServer());
             if ($published) {
               if ($log_success_signature) {
                 $this->getLogger('activitypub')->notice('Signature verified for id @id', ['@id' => $id]);

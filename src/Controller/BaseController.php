@@ -3,6 +3,7 @@
 namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\ActivityPubAccessTrait;
+use Drupal\activitypub\Services\ActivityPubSignatureInterface;
 use Drupal\activitypub\Services\ActivityPubUtilityInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\PageCache\ResponsePolicy\KillSwitch;
@@ -20,6 +21,13 @@ class BaseController extends ControllerBase {
    * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
    */
   protected $activityPubUtility;
+
+  /**
+   * The ActivityPub signature service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubSignatureInterface
+   */
+  protected $activityPubSignature;
 
   /**
    * The path matcher service.
@@ -49,11 +57,14 @@ class BaseController extends ControllerBase {
    *   The path matcher
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service
+   * @param \Drupal\activitypub\Services\ActivityPubSignatureInterface $activitypub_signature
+   *   The ActivityPub Signature service.
    * @param \Drupal\Core\Pager\PagerManagerInterface $pager_manager
    *   The pager manager
    */
-  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, PagerManagerInterface $pager_manager, KillSwitch $kill_switch) {
+  public function __construct(PathMatcherInterface $path_matcher, ActivityPubUtilityInterface $activitypub_utility, ActivityPubSignatureInterface $activitypub_signature, PagerManagerInterface $pager_manager, KillSwitch $kill_switch) {
     $this->activityPubUtility = $activitypub_utility;
+    $this->activityPubSignature = $activitypub_signature;
     $this->pathMatcher = $path_matcher;
     $this->pagerManager = $pager_manager;
     $this->killSwitch = $kill_switch;
@@ -66,6 +77,7 @@ class BaseController extends ControllerBase {
     return new static(
       $container->get('path.matcher'),
       $container->get('activitypub.utility'),
+      $container->get('activitypub.signature'),
       $container->get('pager.manager'),
       $container->get('page_cache_kill_switch')
     );
