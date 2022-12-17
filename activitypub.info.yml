@@ -2,6 +2,7 @@ type: module
 name: ActivityPub
 description: 'Connect your site with the Fediverse.'
 core_version_requirement: ^9.4 || ^10
+configure: activitypub.settings
 dependencies:
   - drupal:image
   - webfinger:webfinger

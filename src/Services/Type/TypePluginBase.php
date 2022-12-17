@@ -436,7 +436,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         /** @var \Drupal\Core\Path\PathValidatorInterface $validator */
         $validator = \Drupal::service('path.validator');
         $url_object = $validator->getUrlIfValidWithoutAccessCheck($path);
-        if ($url_object && in_array($url_object->getRouteName(), ["entity.node.canonical", "activitypub.user.self"])) {
+        if ($url_object && in_array($url_object->getRouteName(), ["entity.node.canonical", "activitypub.user.self", "entity.comment.canonical"])) {
           $entity_type_id = $entity_id = NULL;
           switch ($url_object->getRouteName()) {
             case 'entity.node.canonical':
