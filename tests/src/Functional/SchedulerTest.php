@@ -91,7 +91,7 @@ class SchedulerTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
       'publish_on[0][value][date]' => \Drupal::service('date.formatter')->format(time() + 3600, 'custom', 'Y-m-d'),
       'publish_on[0][value][time]' => \Drupal::service('date.formatter')->format(time() + 3600, 'custom', 'H:i:s'),
       'unpublish_on[0][value][date]' => \Drupal::service('date.formatter')->format(time() + 7200, 'custom', 'Y-m-d'),
@@ -114,7 +114,7 @@ class SchedulerTest extends ActivityPubTestBase {
     self::assertTrue(!$activity->isPublished());
     self::assertTrue(!$node->isPublished());
 
-    // Run scheduler.
+    // Run scheduler to publish.
     $node->publish_on = $this->requestTime - 7200;
     $node->save();
     $this->cronRun();
@@ -132,12 +132,13 @@ class SchedulerTest extends ActivityPubTestBase {
 
     // Check node element.
     $this->drupalGet('node/1/edit');
-    $assert_session->pageTextContains('This post has been sent to the outbox.');
+    $assert_session->responseNotContains('activitypub_create');
+    $assert_session->responseContains('activitypub_update');
 
     // Check outbox, it should be available now.
     $this->checkOutbox($outbox, $page, $assert_session, 1);
 
-    // Run scheduler to unpublish
+    // Run scheduler to unpublish.
     $node->unpublish_on = $this->requestTime - 7200;
     $node->save();
     $this->cronRun();

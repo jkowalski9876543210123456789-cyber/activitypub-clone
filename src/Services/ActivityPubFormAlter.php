@@ -285,24 +285,28 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       return;
     }
 
-    $options = [];
+    $create_options = $update_options = [];
     $outbox_selected = [];
     /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $outboxEntities */
     if ($entity->id()) {
       $outboxEntities = $this->activityStorage->loadByProperties(['entity_type_id' => $entity->getEntityTypeId(), 'entity_id' => $entity->id(), 'collection' => 'outbox']);
       foreach ($outboxEntities as $outboxEntity) {
-        $outbox_selected[$outboxEntity->getConfigID()] = $outboxEntity->getConfigID();
+        $outbox_selected[$outboxEntity->getConfigID()] = $outboxEntity->id();
       }
     }
 
+    /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface[] $typeEntities */
     $typeEntities = $this->typeStorage->loadByProperties(['status' => TRUE, 'plugin.configuration.target_entity_type_id' => $entity->getEntityTypeId(), 'plugin.configuration.target_bundle' => $entity->bundle()]);
     if (!$typeEntities) {
       return;
     }
 
-    foreach ($typeEntities as $entity) {
-      if (!isset($outbox_selected[$entity->id()])) {
-        $options[$entity->id()] = $entity->label();
+    foreach ($typeEntities as $typeEntity) {
+      if (!isset($outbox_selected[$typeEntity->id()])) {
+        $create_options[$typeEntity->id()] = $typeEntity->label();
+      }
+      elseif ($typeEntity->getPlugin()['id'] == 'activitypub_dynamic_types' && $typeEntity->getPlugin()['configuration']['activity'] == 'Create' && in_array($typeEntity->getPlugin()['configuration']['object'], ['Note', 'Article'])) {
+        $update_options[$outbox_selected[$typeEntity->id()]] = $typeEntity->label();
       }
     }
 
@@ -317,18 +321,31 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
       '#group' => 'advanced',
     ];
 
-    if ($options) {
-      $options = ['' => $this->t('- Select -')] + $options;
-      $form['activitypub_wrapper']['activitypub_type'] = [
+    if ($create_options || $update_options) {
+      $form['activitypub_wrapper']['activitypub_create'] = [
         '#type' => 'select',
-        '#title' => $this->t('Type'),
-        '#options' => $options,
+        '#title' => $this->t('Create'),
+        '#options' => ['' => $this->t('- Select -')] + $create_options,
+        '#access' => !empty($create_options),
+      ];
+
+      $form['activitypub_wrapper']['activitypub_update'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Update'),
+        '#options' => ['' => $this->t('- Select -')] + $update_options,
+        '#access' => !$entity->isNew() && !empty($update_options),
       ];
 
       $form['activitypub_wrapper']['activitypub_visibility'] = [
         '#type' => 'select',
         '#title' => $this->t('Post privacy'),
         '#options' => $this->activityPubUtility->getVisibilityOptions(),
+        '#access' => !empty($create_options),
+        '#states' => [
+          'visible' => [
+            ':input[name="activitypub_create"]' => ['!value' => ''],
+          ]
+        ],
       ];
 
       $form['activitypub_wrapper']['activitypub_to'] = [
@@ -336,6 +353,12 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
         '#title' => $this->t('Send to'),
         '#description' => $this->t('Add URL\'s of (remote) users line per line. Only add those who do not follow you.'),
         '#default_value' => !empty($_GET['to']) ? $_GET['to'] : '',
+        '#access' => !empty($create_options),
+        '#states' => [
+          'visible' => [
+            ':input[name="activitypub_create"]' => ['!value' => ''],
+          ]
+        ],
       ];
 
       foreach (array_keys($form['actions']) as $action) {
@@ -362,8 +385,14 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   public function submitOutboxForm($form, FormStateInterface $form_state) {
     /** @var \Drupal\Core\Entity\EntityInterface $entity */
     $entity = $form_state->getFormObject()->getEntity();
-    if ($type = $form_state->getValue('activitypub_type')) {
+    if ($type = $form_state->getValue('activitypub_create')) {
       $this->outbox->createActivity($type, $entity, $form_state->getValue('activitypub_actor'), $form_state->getValue('activitypub_visibility'), $form_state->getValue('activitypub_to'));
+    }
+
+    if ($update = $form_state->getValue('activitypub_update')) {
+      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+      $activity = $this->activityStorage->load($update);
+      $this->outbox->updateActivity($activity);
     }
   }
 

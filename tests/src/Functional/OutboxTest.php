@@ -46,12 +46,13 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
     $this->submitForm($edit, 'Save');
     $assert_session->addressEquals('node/1');
     $this->drupalGet('node/1/edit');
-    $assert_session->pageTextContains('This post has been sent to the outbox.');
+    $assert_session->responseNotContains('activitypub_create');
+    $assert_session->responseContains('activitypub_update');
     $this->drupalLogout();
 
     $this->drupalGet($outbox);
@@ -73,12 +74,13 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page two',
       'body[0][value]' => 'Hello world!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
     $this->submitForm($edit, 'Save');
     $assert_session->addressEquals('node/2');
     $this->drupalGet('node/2/edit');
-    $assert_session->pageTextContains('This post has been sent to the outbox.');
+    $assert_session->responseNotContains('activitypub_create');
+    $assert_session->responseContains('activitypub_update');
     $this->drupalLogout();
 
     $this->drupalGet($outbox);
@@ -127,7 +129,7 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Sending to someone',
       'body[0][value]' => 'Hello unknown follower!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
       'activitypub_to' => $object_href,
       'status[value]' => FALSE,
     ];
@@ -135,12 +137,12 @@ class OutboxTest extends ActivityPubTestBase {
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(0, $count);
 
-    // Now send to outbox.
+    // Send to outbox.
     $this->drupalGet('node/add/page');
     $edit = [
       'title[0][value]' => 'Sending to someone',
       'body[0][value]' => 'Hello unknown follower!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
       'activitypub_to' => $object_href,
     ];
     $this->submitForm($edit, 'Save');
@@ -219,7 +221,7 @@ class OutboxTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
     $this->submitForm($edit, 'Save');
     $this->drupalLogout();
@@ -273,6 +275,77 @@ class OutboxTest extends ActivityPubTestBase {
     self::assertEquals($activityCreateUrl, $activity->getExternalId());
     $activity = $storage->load(8);
     self::assertNull($activity);
+  }
+
+  /**
+   * Tests updating activities.
+   */
+  public function testUpdateActivity() {
+    $assert_session = $this->assertSession();
+    $page = $this->getSession()->getPage();
+
+    $this->setOutboxHandler();
+
+    // Enable activity pub with two users.
+    $this->enableActivityPub($assert_session, TRUE);
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $activityStorage */
+    $activityStorage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+    $nodeStorage = \Drupal::entityTypeManager()->getStorage('node');
+
+    // Create type.
+    $this->createType('Create', 'page', 'Note');
+
+    $actor_href_1 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
+    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
+    $actor_href_2 = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
+
+    // Follow the user, so the followee check runs since we don't sign.
+    $this->followUserProgrammatically($this->authenticatedUserOne->id(), $actor_href_2, $actor_href_1);
+
+    $body_message = 'A supre message!';
+    $this->drupalLogin($this->authenticatedUserOne);
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => 'Page one',
+      'body[0][value]' => $body_message,
+      'activitypub_create' => 'map',
+    ];
+    $this->submitForm($edit, 'Save');
+
+    // Check outbox, should be 1.
+    $this->checkOutbox($outbox, $page, $assert_session, 1);
+    $this->runOutboxQueue();
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(0, $count);
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = $activityStorage->load(3);
+    $stored_payload = json_decode($activity->getPayLoad(), TRUE);
+    self::assertEquals($stored_payload['object']['content'], trim(check_markup($body_message, 'activitypub')));
+
+    $body_message_updated = 'A super message!';
+    $this->drupalGet('node/1/edit');
+    $edit = [
+      'body[0][value]' => $body_message_updated,
+      'activitypub_update' => '2',
+    ];
+    $this->submitForm($edit, 'Save');
+
+    $nodeStorage->resetCache([1]);
+    $activityStorage->resetCache([2, 3]);
+
+    // Check outbox, should be 1.
+    $this->checkOutbox($outbox, $page, $assert_session, 1);
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(1, $count);
+    $this->runOutboxQueue();
+
+    $activity = $activityStorage->load(3);
+    $stored_payload = json_decode($activity->getPayLoad(), TRUE);
+    self::assertEquals($stored_payload['object']['content'], trim(check_markup($body_message_updated, 'activitypub')));
+    $activityUpdate = $activityStorage->load(4);
+    self::assertNull($activityUpdate);
   }
 
 }

@@ -95,6 +95,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
     while (time() < $end && ($item = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->claimItem())) {
       $data = $item->data;
+
       if (empty($data['activity'])) {
         $this->deleteItemFromQueue($item, ACTIVITYPUB_OUTBOX_QUEUE);
         continue;
@@ -118,6 +119,11 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
           // Build activity.
           $build = $activity->buildActivity();
+
+          // Replace type.
+          if (!empty($data['replaceType']) && $data['replaceType'] == 'Update' && $build['type'] == 'Create') {
+            $build['type'] = $data['replaceType'];
+          }
 
           // Send to.
           $inboxes = [];

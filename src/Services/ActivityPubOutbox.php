@@ -116,8 +116,18 @@ class ActivityPubOutbox implements ActivityPubOutboxInterface {
       $activity->save();
       if ($activity->isPublished()) {
         $this->activityPubProcessClient->createQueueItem($activity);
+        Cache::invalidateTags(['user:' . $uid]);
       }
-      Cache::invalidateTags(['user:' . $uid]);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function updateActivity(ActivityPubActivityInterface $activity) {
+    if ($activity->isPublished()) {
+      $this->activityPubProcessClient->createQueueItem($activity, ACTIVITYPUB_OUTBOX_QUEUE, ['replaceType' => 'Update']);
+      Cache::invalidateTags(['user:' . $activity->getOwnerId()]);
     }
   }
 

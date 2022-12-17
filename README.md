@@ -26,12 +26,12 @@ Open an issue if you have successfully interacted with another platform!
 - Delete requests when entities are deleted
 - Send outbox requests via drush or cron
 - Use image styles on avatars and attachments
-- Create comments from Create activities from remote users
+- Create comments from Create activities from (remote) users
 - Caching of image files with the Imagecache external module
 - Map Activity types and properties to content types and comments and create
-  posts to send out to the Fediverse.
-- Integration with the scheduler module: https://www.drupal.org/project/scheduler
-- Integration with the Personal reader project: https://www.drupal.org/project/reader
+  posts to send (updates) out to the Fediverse.
+- Integration with the Scheduler module: https://www.drupal.org/project/scheduler
+- Integration with the Personal reader module: https://www.drupal.org/project/reader
 
 ## Installation and configuration.
 
@@ -84,6 +84,7 @@ Examples:
 Footnotes:
 
 1. Use Create when you want to send regular posts (e.g note, article or reply)
+   When you update a post, you can also trigger an Update activity.
 2. 'Announce' usually stands for the Boost/Retweet/Repeat response
 
 ## Configuring comments
@@ -173,7 +174,7 @@ implemented. Help is always welcome :)
 
 ## Sending posts to the Fediverse
 
-On nodes a fieldset will be available to send it to the the Fediverse.
+On nodes a fieldset will be available to send it to the Fediverse.
 Activities in the outbox are stored in a queue and send either by cron or
 drush. Configure this at /admin/config/services/activitypub
 
@@ -182,15 +183,15 @@ This happens in two steps:
 First preparing: checks all (shared) inboxes and created individual queue items
 for every (shared) inbox.
 
-The drush command is activitypub:prepare-outbox and has 4 parameters
+The drush command is activitypub:prepare-outbox and has 4 parameters:
 
 - create: create send queue item (defaults to 1)
 - time_limit: how long the process may run (defaults to 30 seconds)
 - delete: remove queue item (defaults to 1)
 - debug: show command line debug messages (defaults to 0)
 
-In a second step, the actual outbox requests are send out.
-The drush command is activitypub:process-outbox and has 4 parameters
+In a second step, the prepared requests are send out.
+The drush command is activitypub:process-outbox and has 4 parameters:
 
 - send: send request (defaults to 1)
 - time_limit: how long the process may run (defaults to 30 seconds)
@@ -199,9 +200,11 @@ The drush command is activitypub:process-outbox and has 4 parameters
 
 ## Processing inbox activities
 
-A Create activity with inReplyTo will be added to the queue to try and create
-a comment on the entity which is stored in the inReplyTo property.
-The drush command is activitypub:process-inbox and has 3 parameters
+A Create activity with the inReplyTo property will be added to the queue to try
+and create a comment on the entity which is stored in the inReplyTo property.
+Note that the comment plugin for this needs to be enabled.
+
+The drush command is activitypub:process-inbox and has 3 parameters:
 
 - time_limit: how long the process may run (defaults to 30 seconds)
 - delete: remove queue item (defaults to 1)
@@ -210,7 +213,8 @@ The drush command is activitypub:process-inbox and has 3 parameters
 ## Auto deleting old activities
 
 You can remove old activities after a certain period. The configuration of the
-days is admin/config/services/activitypub.
+days is at admin/config/services/activitypub.
+
 The drush command is activitypub:remove-old-activities
 
 ## Drush commands

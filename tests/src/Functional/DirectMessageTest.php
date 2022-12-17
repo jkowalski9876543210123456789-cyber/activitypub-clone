@@ -41,7 +41,7 @@ class DirectMessageTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Hello!',
       'body[0][value]' => 'Hello, this is a direct message to you!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
       'activitypub_to' => $object_href,
       'activitypub_visibility' => ActivityPubActivityInterface::VISIBILITY_PRIVATE,
       'status[value]' => FALSE,

@@ -28,7 +28,7 @@ class FormatTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello AP world!',
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
     $this->submitForm($edit, 'Save');
 

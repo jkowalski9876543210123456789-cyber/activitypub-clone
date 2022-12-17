@@ -24,4 +24,11 @@ interface ActivityPubOutboxInterface {
    */
   public function createActivity(string $type, EntityInterface $entity, ActivityPubActorInterface $actor = NULL, int $visibility = ActivityPubActivityInterface::VISIBILITY_PUBLIC, string $to = '');
 
+  /**
+   * Update outbox activity.
+   *
+   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity
+   */
+  public function updateActivity(ActivityPubActivityInterface $activity);
+
 }

@@ -32,7 +32,7 @@ class FetchableTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Page one',
       'body[0][value]' => $body,
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
 
     $this->submitForm($edit, 'Save');

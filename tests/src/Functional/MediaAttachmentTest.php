@@ -66,7 +66,7 @@ class MediaAttachmentTest extends ActivityPubTestBase {
       'title[0][value]' => 'Photo one',
       'body[0][value]' => 'Hello media world!',
       'field_media_image[1]' => TRUE,
-      'activitypub_type' => 'map',
+      'activitypub_create' => 'map',
     ];
 
     $this->submitForm($edit, 'Save');
@@ -82,7 +82,8 @@ class MediaAttachmentTest extends ActivityPubTestBase {
     $assert_session->addressEquals('node/1');
     $this->drupalGet('node/1/edit');
 
-    $assert_session->pageTextContains('This post has been sent to the outbox.');
+    $assert_session->responseNotContains('activitypub_create');
+    $assert_session->responseContains('activitypub_update');
     $this->drupalLogout();
 
     $this->drupalGet($outbox);

@@ -70,7 +70,7 @@ class ContextTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Hello Awesome content!',
       'body[0][value]' => 'The best page in the world!',
-      'activitypub_type' => 'article',
+      'activitypub_create' => 'article',
       'status[value]' => TRUE,
     ];
     $this->submitForm($edit, 'Save');
@@ -86,7 +86,7 @@ class ContextTest extends ActivityPubTestBase {
     $this->drupalGet('node/add/like');
     $edit = [
       'title[0][value]' => 'Hello like!',
-      'activitypub_type' => 'like',
+      'activitypub_create' => 'like',
       'activitypub_to' => $actor_href_1,
       'field_link[0][uri]' => $node_url,
       'status[value]' => TRUE,

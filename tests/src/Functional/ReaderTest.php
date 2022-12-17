@@ -84,7 +84,7 @@ class ReaderTest extends ActivityPubTestBase {
     $edit = [
       'title[0][value]' => 'Hello Awesome content!',
       'body[0][value]' => 'The best page in the world!',
-      'activitypub_type' => 'article',
+      'activitypub_create' => 'article',
       'status[value]' => TRUE,
     ];
     $this->submitForm($edit, 'Save');
@@ -98,7 +98,7 @@ class ReaderTest extends ActivityPubTestBase {
     $this->drupalGet('node/add/page');
     $edit = [
       'title[0][value]' => '1',
-      'activitypub_type' => 'article',
+      'activitypub_create' => 'article',
       'body[0][value]' => 'My first message',
       'activitypub_to' => $actor_href_1,
       'status[value]' => TRUE,
@@ -107,7 +107,7 @@ class ReaderTest extends ActivityPubTestBase {
     $this->drupalGet('node/add/reply');
     $edit = [
       'title[0][value]' => 'A reply',
-      'activitypub_type' => 'reply',
+      'activitypub_create' => 'reply',
       'body[0][value]' => 'It sure is!',
       'activitypub_to' => $actor_href_1,
       'field_link[0][uri]' => $node_url,
@@ -164,7 +164,7 @@ class ReaderTest extends ActivityPubTestBase {
     $this->drupalGet('node/add/page');
     $edit = [
       'title[0][value]' => '2',
-      'activitypub_type' => 'article',
+      'activitypub_create' => 'article',
       'body[0][value]' => 'For my followers only',
       'activitypub_visibility' => ActivityPubActivityInterface::VISIBILITY_FOLLOWERS,
       'status[value]' => TRUE,
