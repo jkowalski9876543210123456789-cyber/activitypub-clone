@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
+use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\Tests\WebAssert;
 
@@ -200,7 +201,13 @@ class ActorTest extends ActivityPubTestBase {
     $this->drupalGet('user/' . $this->authenticatedUserOne->id());
     $assert_session->responseContains('<h2>activitypub follow block</h2>');
 
-    return;
+    // The rest of this test needs internet connection and goes out to call
+    // mastodon.social, which at times has connectivity problems, so ignore the
+    // rest by default on the bot.
+    if (Settings::get('activitypub_stop_follow_block_test', TRUE)) {
+      return;
+    }
+
     // Do not let the third party service redirect to login as we want the
     // templated url by RFC6570.
     $this
