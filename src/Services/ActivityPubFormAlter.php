@@ -64,18 +64,18 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   protected $currentUser;
 
   /**
-   * The process client.
-   *
-   * @var \Drupal\activitypub\Services\ActivityPubProcessClientInterface
-   */
-  protected $activityPubProcessClient;
-
-  /**
    * The messenger.
    *
    * @var \Drupal\Core\Messenger\MessengerInterface
    */
   protected $messenger;
+
+  /**
+   * The outbox service.
+   *
+   * @var \Drupal\activitypub\Services\ActivityPubOutboxInterface
+   */
+  protected $outbox;
 
   /**
    * ActivityPubFormAlter constructor
@@ -86,23 +86,21 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    *   The ActivityPub utility service.
    * @param \Drupal\Core\Session\AccountInterface $current_user
    *   The current user.
-   * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_Client
-   *   The ActivityPub process client service.
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
    *   The messenger.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ActivityPubSignatureInterface $activitypub_signature, AccountInterface $current_user, ActivityPubProcessClientInterface $activitypub_process_Client, MessengerInterface $messenger) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ActivityPubUtilityInterface $activitypub_utility, ActivityPubSignatureInterface $activitypub_signature, AccountInterface $current_user, MessengerInterface $messenger, ActivityPubOutboxInterface $outbox) {
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
     $this->typeStorage = $entity_type_manager->getStorage('activitypub_type');
     $this->activityStorage = $entity_type_manager->getStorage('activitypub_activity');
     $this->activityPubUtility = $activitypub_utility;
     $this->activityPubSignature = $activitypub_signature;
     $this->currentUser = $current_user;
-    $this->activityPubProcessClient = $activitypub_process_Client;
     $this->messenger = $messenger;
+    $this->outbox = $outbox;
   }
 
   /**
@@ -365,39 +363,8 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
     /** @var \Drupal\Core\Entity\EntityInterface $entity */
     $entity = $form_state->getFormObject()->getEntity();
     if ($type = $form_state->getValue('activitypub_type')) {
-
-      /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
-      $activityPubType = $this->typeStorage->load($type);
-
-      $values = [
-        'collection' => 'outbox',
-        'config_id' => $type,
-        'type' => $activityPubType->getPlugin()['configuration']['activity'],
-        'uid' => $entity->getOwnerId(),
-        'actor' => $this->activityPubUtility->getActivityPubID($form_state->getValue('activitypub_actor')),
-        'entity_type_id' => $entity->getEntityTypeId(),
-        'entity_id' => $entity->id(),
-        'processed' => FALSE,
-        'status' => TRUE,
-        'visibility' => $form_state->getValue('activitypub_visibility')
-      ];
-
-      if ($to = $form_state->getValue('activitypub_to')) {
-        $values['to'] = $to;
-      }
-
-      /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-      $activity = $this->activityStorage->create($values);
-
-      $doSave = TRUE;
-      $activity->preOutboxSave($entity, $activityPubType, $doSave);
-      if ($doSave) {
-        $activity->save();
-        $this->activityPubProcessClient->createQueueItem($activity);
-        Cache::invalidateTags(['user:' . $entity->getOwnerId()]);
-      }
+      $this->outbox->createActivity($type, $entity, $form_state->getValue('activitypub_actor'), $form_state->getValue('activitypub_visibility'), $form_state->getValue('activitypub_to'));
     }
-
   }
 
   /**

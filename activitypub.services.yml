@@ -1,7 +1,7 @@
 services:
   activitypub.form_alter:
     class: Drupal\activitypub\Services\ActivityPubFormAlter
-    arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.signature', '@current_user', '@activitypub.process.client', '@messenger']
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.signature', '@current_user', '@messenger', '@activitypub.outbox']
   activitypub_actor:
     class: Drupal\activitypub\ParamConverter\ActivityPubActorConverter
     arguments: ['@entity_type.manager']
@@ -46,4 +46,6 @@ services:
   activitypub.resolve_service:
     class: Drupal\activitypub\Services\ResolveService
     arguments: ['@entity_type.manager', '@activitypub.utility', '@http_client', '@email.validator', '@logger.channel.activitypub']
-
+  activitypub.outbox:
+    class: Drupal\activitypub\Services\ActivityPubOutbox
+    arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.process.client']
