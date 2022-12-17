@@ -108,7 +108,7 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     }
 
     if ($id == 'notifications') {
-      $query->condition('type', ['Like', 'Announce', 'Follow'], 'IN');
+      $query->condition('type', ['Like', 'Announce', 'Follow', 'Create'], 'IN');
       $query->isNotNull('entity_id');
     }
 

@@ -245,7 +245,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
    * {@inheritdoc}
    */
   public function getNotificationTypes() {
-    return ['Like', 'Announce', 'Follow'];
+    return ['Like', 'Announce', 'Follow', 'Create'];
   }
 
 }
