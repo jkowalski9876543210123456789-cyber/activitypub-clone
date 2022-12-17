@@ -25,7 +25,7 @@ class ActivityPubOutbox implements ActivityPubOutboxInterface {
   protected $typeStorage;
 
   /**
-   * The ActivityPub Activity  storage.
+   * The ActivityPub Activity storage.
    *
    * @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface
    */
@@ -114,10 +114,11 @@ class ActivityPubOutbox implements ActivityPubOutboxInterface {
     $activity->preOutboxSave($entity, $activityPubType, $doSave);
     if ($doSave) {
       $activity->save();
-      $this->activityPubProcessClient->createQueueItem($activity);
+      if ($activity->isPublished()) {
+        $this->activityPubProcessClient->createQueueItem($activity);
+      }
       Cache::invalidateTags(['user:' . $uid]);
     }
-
   }
 
 }

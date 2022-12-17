@@ -24,6 +24,7 @@
     "ext-json": "*"
   },
   "require-dev": {
-    "drupal/reader": "1.0.x-dev"
+    "drupal/reader": "1.0.x-dev",
+    "drupal/scheduler": "2.x-dev"
   }
 }

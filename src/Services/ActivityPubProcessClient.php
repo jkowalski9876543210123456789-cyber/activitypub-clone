@@ -391,7 +391,7 @@ class ActivityPubProcessClient implements ActivityPubProcessClientInterface {
 
     try {
       if (!isset($queue)) {
-        $queue = $activityPubActivity->getCollection() == 'outbox' ? ACTIVITYPUB_OUTBOX_QUEUE : ACTIVITYPUB_INBOX_QUEUE;
+        $queue = $activityPubActivity->getCollection() == ActivityPubActivityInterface::OUTBOX ? ACTIVITYPUB_OUTBOX_QUEUE : ACTIVITYPUB_INBOX_QUEUE;
       }
       \Drupal::queue($queue)->createItem($data);
       $activityPubActivity->set('queued', TRUE)->save();

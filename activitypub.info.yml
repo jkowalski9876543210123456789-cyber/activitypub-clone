@@ -10,3 +10,4 @@ test_dependencies:
   - webfinger:webfinger
   - nodeinfo:nodeinfo
   - reader:reader
+  - scheduler:scheduler

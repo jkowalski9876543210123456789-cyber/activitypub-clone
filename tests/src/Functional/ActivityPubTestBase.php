@@ -395,6 +395,25 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Check outbox.
+   *
+   * @param $outbox
+   * @param $page
+   * @param $assert_session
+   * @param $count
+   */
+  protected function checkOutbox($outbox, $page, $assert_session, $count) {
+    $this->drupalGet($outbox);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($count, $content->totalItems);
+    $this->drupalGet($content->first);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($count, count($content->orderedItems));
+  }
+
+  /**
    * Clear queue.
    *
    * @param $queue_name

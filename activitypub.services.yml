@@ -49,3 +49,8 @@ services:
   activitypub.outbox:
     class: Drupal\activitypub\Services\ActivityPubOutbox
     arguments: ['@entity_type.manager', '@activitypub.utility', '@activitypub.process.client']
+  activitypub.scheduler.node:
+    class: Drupal\activitypub\EventSubscriber\SchedulerNodeSubscriber
+    arguments: ['@activitypub.process.client', '@entity_type.manager']
+    tags:
+      - { name: 'event_subscriber' }

@@ -30,6 +30,7 @@ Open an issue if you have successfully interacted with another platform!
 - Caching of image files with the Imagecache external module
 - Map Activity types and properties to content types and comments and create
   posts to send out to the Fediverse.
+- Integration with the scheduler module: https://www.drupal.org/project/scheduler
 - Integration with the Personal reader project: https://www.drupal.org/project/reader
 
 ## Installation and configuration.
@@ -112,10 +113,10 @@ Note: this only works for nodes at the moment.
 ActivityPub types (activities, objects, etc) are managed by plugins. This
 module ships with four types of plugins:
 
-- Public message: map content types and properties
+- Static types: manages the 'Accept', 'Follow' and 'Undo' activity type.
+- Public message: map content types and properties.
 - Context: can fetch context for Reply, Like and Announce.
-- Static types: manages the 'Accept', 'Follow' and 'Undo' activity type and
-  handles the comment creation queue.
+- Comment: handles creating comments on incoming activities.
 
 **Important**: as this module is still alpha, the interface and methods will
 most likely change, so be careful when implementing your own plugin. If a
@@ -261,6 +262,21 @@ this activity is stored in the Inbox, two things might happen:
 
 Other activities from the original instance will not be removed.
 
+### Can I send DM's
+
+You can: set the post privacy (visibility) to Private.
+Also, when configuring a content type, set the default status to unpublished!
+
+This is alpha, so be careful, and simply don't send important information via
+direct messages!
+
+### What does 'Mute' do in the Reader?
+
+This will set the 'Follow' activity to unpublished so that messages of this
+user will not appear anymore in the home timeline. They will show up in the
+local timeline. To unmute a user, go to 'Sources', then 'Fediverse' or find
+a post from the user in the Local timeline.
+
 ### Can I use this together with the IndieWeb module
 
 You can use the Microsub module (bundled in the IndieWeb module) to follow
@@ -327,21 +343,6 @@ function hook_indieweb_micropub_node_saved(NodeInterface $node, $values, $payloa
   }
 }
 ```
-
-### Can I send DM's
-
-You can: set the post privacy (visibility) to Private.
-Also, when configuring a content type, set the default status to unpublished!
-
-This is alpha, so be careful, and simply don't send important information via
-direct messages!
-
-### What does 'Mute' do in the Reader?
-
-This will set the 'Follow' activity to unpublished so that messages of this
-user will not appear anymore in the home timeline. They will show up in the
-local timeline. To unmute a user, go to 'Sources', then 'Fediverse' or find
-a post from the user in the Local timeline.
 
 ## Sponsors
 

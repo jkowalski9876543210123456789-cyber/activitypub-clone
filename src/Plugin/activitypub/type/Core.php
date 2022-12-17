@@ -30,6 +30,12 @@ class Core extends TypePluginBase {
   public function onActivityOutboxPreSave(ActivityPubActivityInterface $activity, EntityInterface $entity, ActivityPubTypeInterface $activityPubType, &$doSave) {
     if (method_exists($entity, 'isPublished') && !$entity->isPublished()) {
       $doSave = FALSE;
+
+      // Scheduler integration.
+      if (isset($entity->publish_on) && !empty($entity->publish_on)) {
+        $doSave = TRUE;
+        $activity->setUnpublished();
+      }
     }
 
     // Private activities can be saved.
