@@ -12,6 +12,8 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\file\Entity\File;
+use Drupal\media\MediaInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -128,7 +130,7 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     $config = $this->configFactory->get('activitypub.settings');
     $image_user_field = $config->get($type . '_user_field');
     /** @var \Drupal\file\FileInterface $image */
-    if (!empty($image_user_field) && $user->hasField($image_user_field) && ($image = $user->get($image_user_field)->entity)) {
+    if ($image = $this->getUserImage($user, $image_user_field)) {
 
       /** @var \Drupal\image\ImageStyleInterface $image_style */
       $image_style = $this->imageStyleStorage->load($config->get($type . '_user_style'));
@@ -143,6 +145,30 @@ class ActivityPubUtility implements ActivityPubUtilityInterface {
     }
 
     return $image_url;
+  }
+
+  /**
+   * Get the file entity for a given user field which can be a file or media
+   * field.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *   The user.
+   * @param string $image_user_field
+   *   The field name.
+   *
+   * @return \Drupal\file\Entity\File|null
+   */
+  private function getUserImage(UserInterface $user, string $image_user_field): ?File {
+    $image = NULL;
+    if (!empty($image_user_field) &&
+      $user->hasField($image_user_field) &&
+      ($image = $user->get($image_user_field)->entity)) {
+      if ($image instanceof MediaInterface) {
+        $fid = $image->getSource()->getSourceFieldValue($image);
+        $image = File::load($fid);
+      }
+    }
+    return $image;
   }
 
   /**

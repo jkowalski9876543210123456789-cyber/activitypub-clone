@@ -104,7 +104,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $fields = $this->entityFieldManager->getFieldStorageDefinitions('user');
     $field_types = $this->fieldTypePluginManager->getDefinitions();
     foreach ($fields as $key => $field) {
-      if ($field->getType() == 'image') {
+      if ($field->getType() == 'image' || ($field->getType() == 'entity_reference' && $field->getSetting('target_type') == 'media')) {
         $user_image_fields[$key] = $field_types[$field->getType()]['label'] . ': ' . $field->getName();
       }
     }
