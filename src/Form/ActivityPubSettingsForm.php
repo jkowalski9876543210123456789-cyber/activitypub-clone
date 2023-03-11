@@ -259,12 +259,12 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     $form['inbox']['inbox_remove_x_days'] = [
       '#type' => 'number',
       '#min' => 0,
-      '#required' => TRUE,
       '#title' => $this->t('Older than'),
       '#field_suffix' => $this->t('days'),
       '#default_value' => $config->get('inbox_remove_x_days'),
       '#states' => [
         'invisible' => ['input[name="inbox_remove_x_days_handler"]' => ['value' => FALSE]],
+        'required' => ['input[name="inbox_remove_x_days_handler"]' => ['!value' => FALSE]],
       ],
     ];
 
@@ -321,6 +321,17 @@ class ActivityPubSettingsForm extends ConfigFormBase {
     ];
 
     return parent::buildForm($form, $form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    // Validate that inbox_remove_x_days is not empty when selecting a handler.
+    $inbox_remove_x_days_handler = $form_state->getValue('inbox_remove_x_days_handler');
+    if (!empty($inbox_remove_x_days_handler) && empty($form_state->getValue('inbox_remove_x_days'))) {
+      $form_state->setErrorByName('inbox_remove_x_days', $this->t('You can not set days to 0.'));
+    }
   }
 
   /**
