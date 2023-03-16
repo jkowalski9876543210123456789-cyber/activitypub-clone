@@ -74,8 +74,7 @@ class ActivityPubSignature implements ActivityPubSignatureInterface {
     try {
       $plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
 
-      $rsa = RSA::createKey()
-        ->loadPrivateKey($this->getPrivateKey($private_key_path)
+      $rsa = RSA::loadPrivateKey($this->getPrivateKey($private_key_path)
         )->withHash("sha256")->withPadding(RSA::SIGNATURE_PKCS1);
 
       return $rsa->sign($plaintext);
@@ -186,8 +185,7 @@ class ActivityPubSignature implements ActivityPubSignatureInterface {
       //$plaintext = "(request-target): post $path\nhost: $host\ndate: $date\ndigest: $digest";
 
       if (!empty($data) && !empty($signature)) {
-        $rsa = RSA::createKey()
-          ->loadPublicKey($publicKeyPem)
+        $rsa = RSA::loadPublicKey($publicKeyPem)
           ->withHash('sha256')
           ->withPadding(RSA::SIGNATURE_PKCS1);
         $verified = $rsa->verify($data, base64_decode($signature, true));
