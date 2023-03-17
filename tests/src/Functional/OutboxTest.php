@@ -191,6 +191,99 @@ class OutboxTest extends ActivityPubTestBase {
   }
 
   /**
+   * Test to from sitewide functionality.
+   */
+  public function testToFromSitewide()
+  {
+    $assert_session = $this->assertSession();
+    $this->config('activitypub.settings')->set('log_success_signature', TRUE)->save();
+
+    /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
+    $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
+
+    // Setup ActivityPub actors.
+    $this->enableActivityPub($assert_session, TRUE);
+    $this->drupalLogout();
+
+    // Set outbox handler.
+    $this->setOutboxHandler();
+
+    $actor_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserOne->id(), 'activitypub_actor' => $this->accountNameOne], ['absolute' => TRUE])->toString();
+    $object_href = Url::fromRoute('activitypub.user.self', ['user' => $this->authenticatedUserTwo->id(), 'activitypub_actor' => $this->accountNameTwo], ['absolute' => TRUE])->toString();
+
+    // Create type.
+    $this->createType('Create', 'page', 'Note');
+
+    // Login.
+    $this->drupalLogin($this->authenticatedUserThree);
+
+    // Unpublished one should not create a queue item.
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => 'Sending to someone',
+      'body[0][value]' => 'Hello unknown follower!',
+      'activitypub_create' => 'map',
+      'activitypub_to' => $object_href,
+      'status[value]' => FALSE,
+    ];
+    $this->submitForm($edit, 'Save');
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(0, $count);
+
+    // Send to outbox.
+    $this->drupalGet('node/add/page');
+    $edit = [
+      'title[0][value]' => 'Sending to someone',
+      'body[0][value]' => 'Hello unknown follower!',
+      'activitypub_create' => 'map',
+      'activitypub_to' => $object_href,
+    ];
+    $this->submitForm($edit, 'Save');
+    $this->drupalLogout();
+
+    /** @var \Drupal\node\NodeInterface $node */
+    $node = \Drupal::entityTypeManager()->getStorage('node')->load(2);
+
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(1, $count);
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = $storage->load(1);
+    $build = $activity->buildActivity();
+    self::assertTrue(in_array(ActivityPubActivityInterface::PUBLIC_URL, $build['to']));
+    self::assertTrue(in_array($object_href, $build['to']));
+
+    $this->runOutboxQueue();
+
+    // Verify that signature was ok.
+    $messages = \Drupal::database()->select('watchdog', 'w')
+      ->fields('w')
+      ->range(1, 1)
+      ->orderBy('wid', 'DESC')
+      ->execute()
+      ->fetchAll();
+    self::assertEquals('Signature verified for id @id', $messages[0]->message);
+
+    $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
+    self::assertEquals(0, $count);
+
+    //$this->viewActivityOverview();
+
+    /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
+    $activity = $storage->load(2);
+    self::assertEquals($actor_href, $activity->getActor());
+    self::assertEquals(ActivityPubActivityInterface::INBOX, $activity->getCollection());
+    self::assertEquals('Create', $activity->getType());
+    self::assertEquals($this->authenticatedUserTwo->id(), $activity->getOwnerId());
+    self::assertEquals($node->toUrl('canonical', ['absolute' => TRUE])->toString(), $activity->getObject());
+    $json = json_decode($activity->getPayLoad(), TRUE);
+    self::assertEquals('Note', $json['object']['type']);
+    self::assertEquals($json['id'], $activity->getExternalId());
+    self::assertEquals($node->toUrl('canonical', ['absolute' => TRUE])->toString(), $json['object']['id']);
+    self::assertEquals('<p>' . $node->get('body')->value . '</p>', $json['object']['content']);
+  }
+
+  /**
    * Tests delete requests.
    */
   public function testDeleteRequest() {

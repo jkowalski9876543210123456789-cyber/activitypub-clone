@@ -69,7 +69,7 @@ class ActivityPubOutbox implements ActivityPubOutboxInterface {
   /**
    * {@inheritdoc}
    */
-  public function createActivity(string $type, EntityInterface $entity, ActivityPubActorInterface $actor = NULL, int $visibility = ActivityPubActivityInterface::VISIBILITY_PUBLIC, string $to = '') {
+  public function createActivity(string $type, EntityInterface $entity, ActivityPubActorInterface $actor, int $visibility = ActivityPubActivityInterface::VISIBILITY_PUBLIC, string $to = '') {
 
     /** @var \Drupal\activitypub\Entity\ActivityPubTypeInterface $activityPubType */
     $activityPubType = $this->typeStorage->load($type);
@@ -77,18 +77,7 @@ class ActivityPubOutbox implements ActivityPubOutboxInterface {
       return;
     }
 
-    $uid = 0;
-    if (method_exists($entity, 'getOwnerId')) {
-      $uid = $entity->getOwnerId();
-    }
-
-    if (!$actor) {
-      $actor = $this->actorStorage->loadActorByEntityIdAndType($uid, 'person');
-    }
-
-    if (!$actor && !$uid) {
-      return;
-    }
+    $uid = $actor->getOwnerId();
 
     $values = [
       'collection' => 'outbox',

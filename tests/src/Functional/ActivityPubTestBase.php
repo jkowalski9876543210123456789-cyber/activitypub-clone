@@ -79,6 +79,13 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected $authenticatedUserTwo;
 
   /**
+   * An authenticated user with less permissions.
+   *
+   * @var \Drupal\user\UserInterface
+   */
+  protected $authenticatedUserThree;
+
+  /**
    * The authenticated user permissions.
    *
    * @var array
@@ -88,6 +95,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'administer nodes',
     'bypass node access',
     'access user profiles',
+    'publish to site-wide actor',
   ];
 
   /**
@@ -111,6 +119,10 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $this->adminUser = $this->createUser([], 'administrator', TRUE);
     $this->authenticatedUserOne = $this->createUser($this->authenticatedUserPermissions, 'fediverseOne');
     $this->authenticatedUserTwo = $this->createUser($this->authenticatedUserPermissions, 'fediverseTwo');
+    $this->authenticatedUserThree = $this->createUser($this->authenticatedUserPermissions, 'nonFediverse');
+
+    // Set site-wide actor
+    $this->setSitewideActor();
 
     $this->httpClient = $this->container->get('http_client_factory')
       ->fromOptions(['base_uri' => $this->baseUrl]);
@@ -559,7 +571,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     ];
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');
-    $this->drupalLogout();;
+    $this->drupalLogout();
   }
 
   /**
@@ -572,7 +584,21 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     ];
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');
-    $this->drupalLogout();;
+    $this->drupalLogout();
+  }
+
+  /**
+   * Set the user id of the site-wide actor.
+   */
+  protected function setSitewideActor()
+  {
+    $this->drupalLogin($this->adminUser);
+    $edit = [
+      'site_wide_uid' => $this->authenticatedUserOne->id(),
+    ];
+    $this->drupalGet('admin/config/services/activitypub');
+    $this->submitForm($edit, 'Save configuration');
+    $this->drupalLogout();
   }
 
   /**

@@ -112,6 +112,9 @@ activitypub.settings:
     attachment_content_style:
       type: string
       label: 'Attachment content image style'
+    site_wide_uid:
+      type: integer
+      label: 'Site-wide user'
     process_outbox_handler:
       type: string
       label: 'Process outbox handler'

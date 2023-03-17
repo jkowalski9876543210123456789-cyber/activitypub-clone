@@ -214,6 +214,12 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       '#open' => TRUE
     ];
 
+    $form['outbox']['site_wide_uid'] = [
+      '#title' => $this->t('Site-wide user'),
+      '#type' => 'number',
+      '#default_value' => $config->get('site_wide_uid'),
+    ];
+
     $form['outbox']['process_outbox_handler'] = [
       '#title' => $this->t('Send activities'),
       '#type' => 'radios',
@@ -360,6 +366,7 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       ->set('log_followee_check', $form_state->getValue('log_followee_check'))
       ->set('log_error_signature', $form_state->getValue('log_error_signature'))
       ->set('log_ignore_error_signature', $form_state->getValue('log_ignore_error_signature'))
+      ->set('site_wide_uid', $form_state->getValue('site_wide_uid'))
       ->save();
     Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);

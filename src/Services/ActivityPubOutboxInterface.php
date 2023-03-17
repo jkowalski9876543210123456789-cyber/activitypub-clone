@@ -15,14 +15,14 @@ interface ActivityPubOutboxInterface {
    *   The ActivityPub type
    * @param EntityInterface $entity
    *   The entity
-   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface|null $actor
+   * @param \Drupal\activitypub\Entity\ActivityPubActorInterface $actor
    *   The actor
    * @param int $visibility
    *   The post privacy.
    * @param string $to
    *   Extra send parameter.
    */
-  public function createActivity(string $type, EntityInterface $entity, ActivityPubActorInterface $actor = NULL, int $visibility = ActivityPubActivityInterface::VISIBILITY_PUBLIC, string $to = '');
+  public function createActivity(string $type, EntityInterface $entity, ActivityPubActorInterface $actor, int $visibility = ActivityPubActivityInterface::VISIBILITY_PUBLIC, string $to = '');
 
   /**
    * Update outbox activity.

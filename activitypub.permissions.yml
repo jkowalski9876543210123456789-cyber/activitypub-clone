@@ -15,6 +15,11 @@ allow users to view the context:
   title: 'Allow users to view the context'
   description: 'Add or update the context of an Activity on the form. If not enabled, the form element will be hidden.'
 
+publish to site-wide actor:
+  title: 'Publish to site-wide actor'
+  description: 'Allows user to publish to the ActivityPub account of a configured site-wide user if they have not enabled ActivityPub for their own account.'
+
 resolve remote activitypub activities and actors:
   title: 'Allow users to resolve remote activities and actors'
   description: 'Allow users to resolve remote activities and actors. If not enabled, the remote lookup in search form will not be possible.'
+

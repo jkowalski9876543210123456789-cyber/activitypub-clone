@@ -280,7 +280,18 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
    */
   public function addActivityPubOutboxFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
 
+    $config = \Drupal::configFactory()->getEditable('activitypub.settings');
+
     $actor = $this->actorStorage->loadActorByEntityIdAndType($this->currentUser->id(), 'person');
+
+    // Check if a site-wide actor is configured and the current user has the permission to publish.
+    if (!$actor) {
+      $site_wide_uid = $config->get('site_wide_uid');
+      if ($site_wide_uid && $this->currentUser->hasPermission('publish to site-wide actor')) {
+        $actor = $this->actorStorage->loadActorByEntityIdAndType($site_wide_uid, 'person');
+      }
+    }
+
     if (!$actor) {
       return;
     }
