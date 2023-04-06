@@ -60,11 +60,12 @@ when enabling this module, which are the 'Accept', 'Follow', 'Delete', 'Undo'
 and 'Inbox reply' types. A "Note" example is also installed with basic
 configuration but is not enabled yet since this depends on your setup.
 6. Create your own configuration
-    - Select 'Type plugin', only dynamic types is currently available
+    - Select 'Type plugin'. Public message is the plugin that allows mapping
+      content fields with AP properties.
     - Select the content type which you want to map
     - Select the activity (See footnotes underneath)
     - Select the object (use Note if you do not want to populate a title)
-    - Map properties to the content type fields
+    - Map properties to the content type fields.
 7. When saved, go to the content type you selected. You can now select the
 entity which will process this node in the 'ActivityPub outbox' fieldset.
 

@@ -251,10 +251,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
             /** @var \Drupal\file\FileInterface $file */
             $file = $this->entityTypeManager->getStorage('file')->load($v['target_id']);
           }
+          $type = $this->getMediaType($file);
           $return[] = (object) [
-            'type' => 'Image',
+            'type' => $type,
             'mediaType' => $file->getMimeType(),
-            'url' => $this->getFileUrl($file),
+            'url' => $this->getFileUrl($file, $type),
           ];
         }
         break;
@@ -264,19 +265,53 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   }
 
   /**
+   * Get the media type.
+   *
+   * @param \Drupal\file\FileInterface $file
+   *
+   * @return string
+   */
+  protected function getMediaType(FileInterface $file) {
+    $type = 'Document';
+
+    switch ($file->getMimeType()) {
+      case 'image/jpg':
+      case 'image/jpeg':
+      case 'image/webp':
+      case 'image/png':
+      case 'image/gif':
+        $type = 'Image';
+        break;
+      case 'video/mpeg':
+      case 'video/mp4':
+      case 'video/quicktime':
+      case 'video/ogg':
+        $type = 'Video';
+        break;
+      case 'audio/ogg':
+      case 'audio/mp3':
+        $type = 'Audio';
+        break;
+    }
+
+    return $type;
+  }
+
+  /**
    * Gets the file URL.
    *
    * @param \Drupal\file\FileInterface $file
+   * @param string $type
    *
    * @return string
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function getFileUrl(FileInterface $file) {
+  protected function getFileUrl(FileInterface $file, string $type) {
     $config = $this->configFactory->get('activitypub.settings');
     $attachment_content_style = $config->get('attachment_content_style');
-    if (!empty($attachment_content_style)) {
+    if (!empty($attachment_content_style) && $type == 'Image') {
       /** @var \Drupal\image\ImageStyleInterface $image_style */
       $storage = $this->entityTypeManager->getStorage('image_style');
       $image_style = $storage->load($attachment_content_style);

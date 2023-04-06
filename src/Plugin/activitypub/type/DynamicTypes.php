@@ -77,7 +77,11 @@ class DynamicTypes extends TypePluginBase {
       'summary' => 'Summary',
       'object' => 'Like/Announce/Follow target',
       'inReplyTo' => 'Reply link',
-      'attachment' => 'Image attachment',
+      // 'attachment' was originally reserved for 'images' only, but attachments
+      // can also contain other media types.
+      'attachment' => ['label' => 'Image attachment', 'property' => 'attachment'],
+      'attachment_2' => ['label' => 'Video attachment', 'property' => 'attachment'],
+      'attachment_3' => ['label' => 'Audio attachment', 'property' => 'attachment'],
     ];
   }
 
@@ -106,7 +110,8 @@ class DynamicTypes extends TypePluginBase {
     ];
 
     $properties = $this->getProperties($this->getConfiguration()['object']);
-    foreach ($properties as $property => $label) {
+    foreach ($properties as $property => $info) {
+      $label = is_array($info) ? $info['label'] : $info;
       $form['field_mapping'][] = [
         'property' => [
           '#type' => 'value',
@@ -138,8 +143,20 @@ class DynamicTypes extends TypePluginBase {
       if (!empty($mapping['field_name'])) {
         if ($entity->hasField($mapping['field_name']) && ($value = $entity->get($mapping['field_name'])->getValue())) {
           $field_type = $entity->get($mapping['field_name'])->getFieldDefinition()->getType();
-          if ($v = $this->getValue($mapping['property'], $value, $field_type)) {
-            $object[$mapping['property']] = $v;
+          $property = $mapping['property'];
+          // 'attachment' was originally reserved for 'images' only, but
+          // attachments can also contain other media types like video and
+          // audio.
+          if (str_contains($property, 'attachment_')) {
+            $property = 'attachment';
+          }
+          if ($v = $this->getValue($property, $value, $field_type)) {
+            if (!isset($object[$property])) {
+              $object[$property] = $v;
+            }
+            else {
+              $object[$property] = array_merge($v, $object[$property]);
+            }
           }
         }
       }
