@@ -34,12 +34,7 @@ class FormatSetter implements HttpKernelInterface {
   public function handle(Request $request, $type = self::MASTER_REQUEST, $catch = true): Response {
     if ($request->headers->has('Accept')) {
       $accept = $request->headers->get('Accept');
-      if (!function_exists('str_contains')) {
-        function str_contains (string $haystack, string $needle) {
-          return empty($needle) || strpos($haystack, $needle) !== false;
-        }
-      }
-      if (str_contains($accept, "application/activity+json") || str_contains($accept, 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"')) {      
+      if (str_contains($accept, "application/activity+json") || str_contains($accept, 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"')) {
         // @see https://www.drupal.org/project/activitypub/issues/3272176 why
         // we are not using 'json'.
         $request->setRequestFormat('activity_json');

@@ -222,7 +222,11 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
 
     switch ($property) {
       case 'published':
-        $return = $this->dateFormatter->format($value[0]['value'], 'custom', 'Y-m-d\TH:i:s\Z');
+        $date_timestamp = $value[0]['value'];
+        if (!is_numeric($date_timestamp)) {
+          $date_timestamp = strtotime($value[0]['value']);
+        }
+        $return = $this->dateFormatter->format($date_timestamp, 'custom', 'Y-m-d\TH:i:s\Z');
         break;
       case 'name':
         $return = trim($value[0]['value']);
@@ -240,7 +244,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         foreach ($value as $v) {
           // Check if field_type is coming from media entity reference field
           // type.
-          if ($field_type == 'entity_reference') {        
+          if ($field_type == 'entity_reference') {
             /** @var \Drupal\media\MediaInterface $media */
             $media = $this->entityTypeManager->getStorage('media')->load($v['target_id']);
             $fid = $media->getSource()->getSourceFieldValue($media);
