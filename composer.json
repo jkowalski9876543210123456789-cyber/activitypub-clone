@@ -18,7 +18,7 @@
   "license": "GPL-2.0-or-later",
   "minimum-stability": "dev",
   "require": {
-    "drupal/webfinger": "~1.0",
+    "drupal/webfinger": "~2.0",
     "drupal/nodeinfo": "~1.0",
     "landrok/activitypub": "~0.5",
     "ext-json": "*"
