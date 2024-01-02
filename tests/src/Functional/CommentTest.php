@@ -66,9 +66,9 @@ class CommentTest extends ActivityPubTestBase {
     ];
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');
-    $edit = ['existing_storage_name' => 'activitypub_activity', 'existing_storage_label' => 'Activity reference'];
-    $this->drupalGet('admin/structure/comment/manage/comment/fields/add-field');
-    $this->submitForm($edit, 'Save and continue');
+    $edit = [];
+    $this->drupalGet('admin/structure/comment/manage/comment/fields/reuse');
+    $this->submitForm($edit, 'Re-use');
     $this->submitForm([], 'Save settings');
     $this->drupalGet('admin/structure/comment/manage/comment/display');
     $this->submitForm(['fields[activitypub_activity][region]' => 'hidden'], 'Save');

@@ -2,7 +2,6 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
-use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Url;
 
 /**

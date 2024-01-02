@@ -138,6 +138,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   protected function setupLanguage($language) {
     ConfigurableLanguage::createFromLangcode($language)->save();
     \Drupal::configFactory()->getEditable('system.site')->set('default_langcode', $language)->save();
+    $this->rebuildContainer();
   }
 
   /**
