@@ -75,8 +75,8 @@ class DynamicTypes extends TypePluginBase {
       'name' => 'Title',
       'content' => 'Content',
       'summary' => 'Summary',
-      'object' => 'Like/Announce/Follow target',
-      'inReplyTo' => 'Reply link',
+      'object' => ['label' => 'Like/Announce/Follow target', 'description' => 'This field contains the URL of the object to like/announce/follow.'],
+      'inReplyTo' => ['label' => 'Reply link', 'description' => 'This field contains the URL to the original post you are replying to.'],
       // 'attachment' was originally reserved for 'images' only, but attachments
       // can also contain other media types.
       'attachment' => ['label' => 'Image attachment', 'property' => 'attachment'],
@@ -111,7 +111,11 @@ class DynamicTypes extends TypePluginBase {
 
     $properties = $this->getProperties($this->getConfiguration()['object']);
     foreach ($properties as $property => $info) {
+      $description = '';
       $label = is_array($info) ? $info['label'] : $info;
+      if (is_array($info) && !empty($info['description'])) {
+        $description = $info['description'];
+      }
       $form['field_mapping'][] = [
         'property' => [
           '#type' => 'value',
@@ -121,7 +125,8 @@ class DynamicTypes extends TypePluginBase {
           '#type' => 'select',
           '#title' => $this->t('Property: @property', ['@property' => $label]),
           '#options' => $bundle_fields,
-          '#default_value' => isset($default_mapping[$property]) ? $default_mapping[$property] : '',
+          '#default_value' => $default_mapping[$property] ?? '',
+          '#description' => $description,
         ],
       ];
     }

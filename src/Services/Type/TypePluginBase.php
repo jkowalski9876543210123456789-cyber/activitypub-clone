@@ -237,7 +237,13 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         break;
       case 'object':
       case 'inReplyTo':
-        $return = $value[0]['uri'];
+        // This can either be a link field or just a text field.
+        if (!empty($value[0]['uri'])) {
+          $return = $value[0]['uri'];
+        }
+        if (!empty($value[0]['value'])) {
+          $return = $value[0]['value'];
+        }
         break;
       case 'attachment':
         $return = [];
