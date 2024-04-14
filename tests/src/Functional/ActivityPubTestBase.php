@@ -358,8 +358,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $this->drupalLogin($this->adminUser);
     $edit = ['new_storage_type' => 'link', 'label' => 'Link field', 'field_name' => 'link'];
     $this->drupalGet('admin/structure/types/manage/' . $type . '/fields/add-field');
-    $this->submitForm($edit, 'Save and continue');
-    $this->submitForm([], 'Save field settings');
+    $this->submitForm($edit, 'Continue');
     $this->submitForm([], 'Save settings');
     $this->drupalLogout();
   }

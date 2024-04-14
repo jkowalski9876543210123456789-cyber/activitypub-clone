@@ -115,20 +115,22 @@ class SchedulerTest extends ActivityPubTestBase {
     self::assertTrue(!$node->isPublished());
 
     // Run scheduler to publish.
-    $node->publish_on = $this->requestTime - 7200;
+    $node->set('publish_on', $this->requestTime - 7200);
     $node->save();
     $this->cronRun();
+
+    // Check node is published.
+    $nodeStorage->resetCache([1]);
+    $node = $nodeStorage->load(1);
+    self::assertTrue($node->isPublished());
 
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
 
-    // Check that node and activity are published now.
-    $nodeStorage->resetCache([1]);
+    // Check that activity is published.
     $activityStorage->resetCache([1]);
-    $node = $nodeStorage->load(1);
     $activity = $activityStorage->load(1);
     self::assertTrue($activity->isPublished());
-    self::assertTrue($node->isPublished());
 
     // Check node element.
     $this->drupalGet('node/1/edit');
@@ -139,7 +141,7 @@ class SchedulerTest extends ActivityPubTestBase {
     $this->checkOutbox($outbox, $page, $assert_session, 1);
 
     // Run scheduler to unpublish.
-    $node->unpublish_on = $this->requestTime - 7200;
+    $node->set('unpublish_on', $this->requestTime - 7200);
     $node->save();
     $this->cronRun();
 

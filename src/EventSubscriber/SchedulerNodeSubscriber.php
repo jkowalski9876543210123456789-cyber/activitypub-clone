@@ -48,9 +48,10 @@ class SchedulerNodeSubscriber implements EventSubscriberInterface {
   /**
    * Queue to activity outbox on publish, if any.
    *
-   * @param \Drupal\scheduler\SchedulerEvent $event
+   * @param $event
+   *   The scheduler event.
    */
-  public function onSchedulerNodePublish(SchedulerEvent $event) {
+  public function onSchedulerNodePublish($event) {
     $entity = $event->getEntity();
 
     $conditions = [
@@ -71,9 +72,10 @@ class SchedulerNodeSubscriber implements EventSubscriberInterface {
   /**
    * Unpublish activities, if any.
    *
-   * @param \Drupal\scheduler\SchedulerEvent $event
+   * @param $event
+   *   The scheduler event.
    */
-  public function onSchedulerNodeUnpublish(SchedulerEvent $event) {
+  public function onSchedulerNodeUnpublish($event) {
     $entity = $event->getEntity();
 
     $conditions = [

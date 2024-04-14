@@ -8,6 +8,7 @@
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 
@@ -19,23 +20,19 @@ const ACTIVITYPUB_TEST_USER = 'https://example.com/user/random';
 /**
  * Implements hook_help().
  */
-function activitypub_help($route_name, \Drupal\Core\Routing\RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    case 'help.page.activitypub':
-      $output = '';
-      $output .= '<h3>' . t('Overview') . '</h3>';
-      $output .= '<p>' . t('The ActivityPub module allows you to enable ActivityPub support on your Drupal site. ActivityPub is a decentralized social networking protocol that allows users to interact with each other across different platforms and services.') . '</p>';
-      $output .= '<h3>' . t('Configuration') . '</h3>';
-      $output .= '<p>' . t('To configure ActivityPub, go to the "Configuration" page and click on "ActivityPub" under the "Web services" section. Here you can configure various settings, such as the default ActivityPub actor, how to handle incoming and outgoing activities, and which content types to enable for ActivityPub.') . '</p>';
-      $output .= '<h3>' . t('Using ActivityPub') . '</h3>';
-      $output .= '<p>' . t('Once you have configured ActivityPub, you can use it to interact with other ActivityPub-enabled platforms and services. You can follow and be followed by other users, and you can share content (such as articles, blog posts, and comments) with other users.') . '</p>';
-      $output .= '<h3>' . t('Troubleshooting') . '</h3>';
-      $output .= '<p>' . t('If you are having trouble with ActivityPub, please check the module documentation and issue queue for known issues and solutions. You can also seek help from the Drupal community.') . '</p>';
-      return [
-        '#markup' => $output,
-      ];
-
-    // Add more cases for additional help topics, if needed.
+function activitypub_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name == 'help.page.activitypub') {
+    $output = '<h3>' . t('Overview') . '</h3>';
+    $output .= '<p>' . t('The ActivityPub module allows you to enable ActivityPub support on your Drupal site. ActivityPub is a decentralized social networking protocol that allows users to interact with each other across different platforms and services.') . '</p>';
+    $output .= '<h3>' . t('Configuration') . '</h3>';
+    $output .= '<p>' . t('To configure ActivityPub, go to the "Configuration" page and click on "ActivityPub" under the "Web services" section. Here you can configure various settings, such as the default ActivityPub actor, how to handle incoming and outgoing activities, and which content types to enable for ActivityPub.') . '</p>';
+    $output .= '<h3>' . t('Using ActivityPub') . '</h3>';
+    $output .= '<p>' . t('Once you have configured ActivityPub, you can use it to interact with other ActivityPub-enabled platforms and services. You can follow and be followed by other users, and you can share content (such as articles, blog posts, and comments) with other users.') . '</p>';
+    $output .= '<h3>' . t('Troubleshooting') . '</h3>';
+    $output .= '<p>' . t('If you are having trouble with ActivityPub, please check the module documentation and issue queue for known issues and solutions. You can also seek help from the Drupal community.') . '</p>';
+    return [
+      '#markup' => $output,
+    ];
   }
 }
 
