@@ -31,7 +31,7 @@ class FormatSetter implements HttpKernelInterface {
   /**
    * {@inheritdoc}
    */
-  public function handle(Request $request, $type = self::MASTER_REQUEST, $catch = true): Response {
+  public function handle(Request $request, $type = self::MAIN_REQUEST, $catch = true): Response {
     if ($request->headers->has('Accept')) {
       $accept = $request->headers->get('Accept');
       if (str_contains($accept, "application/activity+json") || str_contains($accept, 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"')) {

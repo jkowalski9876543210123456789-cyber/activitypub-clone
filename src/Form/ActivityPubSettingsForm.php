@@ -4,6 +4,7 @@ namespace Drupal\activitypub\Form;
 
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
@@ -45,9 +46,11 @@ class ActivityPubSettingsForm extends ConfigFormBase {
    *   The entity field type plugin manager.
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
    *   The module handler.
+   * @param \Drupal\Core\Config\TypedConfigManagerInterface $typed_config_manager
+   *      The typed config manager.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, EntityFieldManagerInterface $entityFieldManager, FieldTypePluginManagerInterface $fieldTypePluginManager, ModuleHandlerInterface $module_handler) {
-    parent::__construct($config_factory);
+  public function __construct(ConfigFactoryInterface $config_factory, EntityFieldManagerInterface $entityFieldManager, FieldTypePluginManagerInterface $fieldTypePluginManager, ModuleHandlerInterface $module_handler, TypedConfigManagerInterface $typed_config_manager) {
+    parent::__construct($config_factory, $typed_config_manager);
     $this->entityFieldManager = $entityFieldManager;
     $this->fieldTypePluginManager = $fieldTypePluginManager;
     $this->moduleHandler = $module_handler;
@@ -61,7 +64,8 @@ class ActivityPubSettingsForm extends ConfigFormBase {
       $container->get('config.factory'),
       $container->get('entity_field.manager'),
       $container->get('plugin.manager.field.field_type'),
-      $container->get('module_handler')
+      $container->get('module_handler'),
+      $container->get('config.typed')
     );
   }
 

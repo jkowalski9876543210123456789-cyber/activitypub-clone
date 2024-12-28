@@ -7,7 +7,6 @@ use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\scheduler\Event\SchedulerNodeEvents;
-use Drupal\scheduler\SchedulerEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -98,7 +97,7 @@ class SchedulerNodeSubscriber implements EventSubscriberInterface {
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     if (class_exists('Drupal\scheduler\Event\SchedulerNodeEvents')) {
       $events[SchedulerNodeEvents::PUBLISH][] = ['onSchedulerNodePublish', 10];
       $events[SchedulerNodeEvents::UNPUBLISH][] = ['onSchedulerNodeUnpublish', 10];

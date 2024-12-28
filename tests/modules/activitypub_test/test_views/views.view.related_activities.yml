@@ -281,7 +281,6 @@ display:
           default_argument_type: activitypub_entity
           default_argument_options:
             entity_type_id: node
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true

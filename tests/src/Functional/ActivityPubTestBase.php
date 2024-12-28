@@ -356,8 +356,10 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
    */
   protected function drupalAddLinkField($type) {
     $this->drupalLogin($this->adminUser);
-    $edit = ['new_storage_type' => 'link', 'label' => 'Link field', 'field_name' => 'link'];
+    $edit = ['new_storage_type' => 'link'];
     $this->drupalGet('admin/structure/types/manage/' . $type . '/fields/add-field');
+    $this->submitForm($edit, 'Continue');
+    $edit = ['label' => 'Link field', 'field_name' => 'link'];
     $this->submitForm($edit, 'Continue');
     $this->submitForm([], 'Save settings');
     $this->drupalLogout();
