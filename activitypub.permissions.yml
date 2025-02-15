@@ -23,3 +23,7 @@ resolve remote activitypub activities and actors:
   title: 'Allow users to resolve remote activities and actors'
   description: 'Allow users to resolve remote activities and actors. If not enabled, the remote lookup in search form will not be possible.'
 
+manage all activitypub activities:
+  title: 'Manage all ActivityPub activities'
+  description: 'Allows user to manage all ActivityPub activities.'
+  restrict access: true

@@ -58,7 +58,7 @@ class ActivityPubActivityAccessControlHandler extends EntityAccessControlHandler
       case 'undo':
       case 'update':
       case 'delete':
-        return AccessResult::allowedIf($account->id() == $entity->getOwnerId());
+        return AccessResult::allowedIf($account->id() == $entity->getOwnerId() || $account->hasPermission('manage all activitypub activities'));
     }
 
     // Unknown operation, just forbid.
