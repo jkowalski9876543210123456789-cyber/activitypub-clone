@@ -27,6 +27,8 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'block',
     'node',
     'user',
+    'path',
+    'path_alias',
   ];
 
   /**
@@ -96,6 +98,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     'bypass node access',
     'access user profiles',
     'publish to site-wide actor',
+    'administer url aliases',
   ];
 
   /**
@@ -557,6 +560,7 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $this->drupalLogin($this->authenticatedUserTwo);
     $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub');
     $this->drupalLogout();
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/outbox', ['query' => ['page' => 0]]);
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/following', ['query' => ['page' => 0]]);
     $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/followers', ['query' => ['page' => 0]]);
     $this->drupalGet('user/' . $this->authenticatedUserTwo->id() . '/activitypub/' . $this->accountNameTwo . '/following', ['query' => ['page' => 0]]);
@@ -601,6 +605,21 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
     $this->drupalGet('admin/config/services/activitypub');
     $this->submitForm($edit, 'Save configuration');
     $this->drupalLogout();
+  }
+
+  /**
+   * Assert the number of items.
+   *
+   * @param $total
+   * @param $assert_session
+   * @param $page
+   */
+  protected function assertOutboxItems($total, $assert_session, $page) {
+    $this->drupalGet('user/' . $this->authenticatedUserOne->id() . '/activitypub/' . $this->accountNameOne . '/outbox', ['query' => ['page' => 0]]);
+    $assert_session->statusCodeEquals(200);
+    $content = json_decode($page->getContent());
+    self::assertEquals($total, $content->totalItems);
+    self::assertEquals($total, count($content->orderedItems));
   }
 
   /**

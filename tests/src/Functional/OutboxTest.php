@@ -193,8 +193,7 @@ class OutboxTest extends ActivityPubTestBase {
   /**
    * Test to from sitewide functionality.
    */
-  public function testToFromSitewide()
-  {
+  public function testToFromSitewide() {
     $assert_session = $this->assertSession();
     $this->config('activitypub.settings')->set('log_success_signature', TRUE)->save();
 
@@ -288,6 +287,7 @@ class OutboxTest extends ActivityPubTestBase {
    */
   public function testDeleteRequest() {
     $assert_session = $this->assertSession();
+    $page = $this->getSession()->getPage();
 
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
     $storage = \Drupal::entityTypeManager()->getStorage('activitypub_activity');
@@ -315,11 +315,17 @@ class OutboxTest extends ActivityPubTestBase {
       'title[0][value]' => 'Page one',
       'body[0][value]' => 'Hello world!',
       'activitypub_create' => 'map',
+      'path[0][alias]' => '/content/1',
     ];
     $this->submitForm($edit, 'Save');
     $this->drupalLogout();
 
-    /** @var \Drupal\node\NodeInterface $node */
+    // Assert content/1 is in the collection.
+    $this->assertOutboxItems(1, $assert_session, $page);
+
+    // Flush all caches, so the alias is known during the outbox queue run.
+    drupal_flush_all_caches();
+
     $node = \Drupal::entityTypeManager()->getStorage('node')->load(1);
     //$this->viewActivityOverview();
 
@@ -351,21 +357,28 @@ class OutboxTest extends ActivityPubTestBase {
     $this->submitForm([], 'Delete');
     $count = \Drupal::queue(ACTIVITYPUB_OUTBOX_QUEUE)->numberOfItems();
     self::assertEquals(1, $count);
+    $this->drupalLogout();
+
+    // Assert content/1 is gone from the collection.
+    $this->assertOutboxItems(0, $assert_session, $page);
 
     //$this->viewActivityOverview();
     $this->runOutboxQueue();
     //$this->viewActivityOverview();
 
-    $storage->resetCache([5, 6]);
-    $activity = $storage->load(5);
-    self::assertNull($activity);
-    $activity = $storage->load(6);
-    self::assertNull($activity);
+    // Assert properties of the DELETE activity.
     $activity = $storage->load(7);
     self::assertEquals('Delete', $activity->getType());
     self::assertEquals($actor_href, $activity->getActor());
     self::assertEquals($nodeUrl, $activity->getObject());
     self::assertEquals($activityCreateUrl, $activity->getExternalId());
+
+    // Assert the other activities are gone.
+    $storage->resetCache([5, 6]);
+    $activity = $storage->load(5);
+    self::assertNull($activity);
+    $activity = $storage->load(6);
+    self::assertNull($activity);
     $activity = $storage->load(8);
     self::assertNull($activity);
   }

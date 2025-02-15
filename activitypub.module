@@ -36,13 +36,10 @@ function activitypub_help($route_name, RouteMatchInterface $route_match) {
   }
 }
 
-
 /**
- * Implements hook_entity_delete().
- *
- * @param \Drupal\Core\Entity\EntityInterface $entity
+ * Implements hook_entity_predelete().
  */
-function activitypub_entity_delete(EntityInterface $entity) {
+function activitypub_entity_predelete(EntityInterface $entity) {
   \Drupal::service('activitypub.utility')->onEntityDelete($entity);
 }
 
