@@ -34,7 +34,7 @@ class ActivitypubRouteSubscriber extends RouteSubscriberBase {
    * {@inheritdoc}
    */
   protected function alterRoutes(RouteCollection $collection) {
-    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPlICABLE);
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
 
     // All activitypub endpoints that needs to be canonical
     $activitypub_endpoints = [
