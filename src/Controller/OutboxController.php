@@ -6,11 +6,15 @@ use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Language\Language;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * Class for the outbox controller.
+ */
 class OutboxController extends BaseController {
 
   /**
@@ -67,12 +71,35 @@ class OutboxController extends BaseController {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, CacheableMetadata $metadata) {
+    /** @var \Drupal\Core\Language\Language $not_applicable_language **/
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $conditions = ['uid' => $user->id(), 'status' => 1, 'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC, 'collection' => 'outbox', '!type' => $this->activityPubUtility->getOutboxIgnoreTypes()];
-    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $conditions = [
+      'uid' => $user->id(),
+      'status' => 1,
+      'visibility' => ActivityPubActivityInterface::VISIBILITY_PUBLIC,
+      'collection' => 'outbox',
+      '!type' => $this->activityPubUtility->getOutboxIgnoreTypes(),
+    ];
+    $id = Url::fromRoute('activitypub.outbox', [
+      'user' => $user->id(),
+      'activitypub_actor' => $activitypub_actor->getName(),
+    ], [
+      'absolute' => TRUE,
+      'language' => $not_applicable_language,
+    ]
+    )->toString(TRUE);
     $metadata->addCacheableDependency($id);
-    $first = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(TRUE);
+    $first = Url::fromRoute('activitypub.outbox', [
+      'user' => $user->id(),
+      'activitypub_actor' => $activitypub_actor->getName(),
+    ], [
+      'absolute' => TRUE,
+      'query' => ['page' => 0],
+      'language' => $not_applicable_language,
+    ]
+    )->toString(TRUE);
     $metadata->addCacheableDependency($first);
     return [
       '@context' => ActivityPubActivityInterface::CONTEXT_URL,
@@ -97,10 +124,26 @@ class OutboxController extends BaseController {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page, CacheableMetadata $metadata) {
-
-    $partOf = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    /** @var \Drupal\Core\Language\Language $not_applicable_language **/
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
+    $partOf = Url::fromRoute('activitypub.outbox', [
+      'user' => $user->id(),
+      'activitypub_actor' => $activitypub_actor->getName(),
+    ], [
+      'absolute' => TRUE,
+      'language' => $not_applicable_language,
+    ]
+    )->toString(TRUE);
     $metadata->addCacheableDependency($partOf);
-    $id = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(TRUE);
+    $id = Url::fromRoute('activitypub.outbox', [
+      'user' => $user->id(),
+      'activitypub_actor' => $activitypub_actor->getName(),
+    ], [
+      'absolute' => TRUE,
+      'query' => ['page' => $page],
+      'language' => $not_applicable_language,
+    ]
+    )->toString(TRUE);
     $metadata->addCacheableDependency($id);
 
     $data = [
@@ -130,7 +173,15 @@ class OutboxController extends BaseController {
     if (isset($pager_total) && is_numeric($pager_total)) {
       $page++;
       if ($pager_total > $page) {
-        $nextPage = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(TRUE);
+        $nextPage = Url::fromRoute('activitypub.outbox', [
+          'user' => $user->id(),
+          'activitypub_actor' => $activitypub_actor->getName(),
+        ], [
+          'absolute' => TRUE,
+          'query' => ['page' => $page],
+          'language' => $not_applicable_language,
+        ]
+        )->toString(TRUE);
         $metadata->addCacheableDependency($nextPage);
         $data['next'] = $nextPage->getGeneratedUrl();
       }

@@ -42,7 +42,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $logger;
 
   /**
-   * The ActivityPub Utility service
+   * The ActivityPub Utility service.
    *
    * @var \Drupal\activitypub\Services\ActivityPubUtilityInterface
    */
@@ -56,7 +56,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
   protected $languageManager;
 
   /**
-   * WebfingerProfileSubscriber constructor
+   * WebfingerProfileSubscriber constructor.
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The Activitypub utility service.
@@ -87,7 +87,8 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    * @throws \Exception
    */
   public function onBuildResponseBuildProfile(WebfingerResponseEvent $event) {
-    $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
+    /** @var \Drupal\Core\Language\Language $not_applicable_language **/
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
     $json_rd = $event->getJsonRd();
     $request = $event->getRequest();
     $params = $event->getParams();
@@ -103,7 +104,10 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
 
       $response_cacheability->addCacheContexts(['user']);
 
-      $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
+      $url = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], [
+        'absolute' => TRUE,
+        'language' => $not_applicable_language,
+      ])->toString(TRUE);
       $response_cacheability->addCacheableDependency($url);
       $account_href = $url->getGeneratedUrl();
 
@@ -114,7 +118,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
 
       $add_profile_link = TRUE;
       $links = $json_rd->getLinks();
-      /** @var JsonRdLink $link */
+      /** @var \Drupal\webfinger\JsonRdLink $link */
       foreach ($links as $link) {
         if ($link->getRel() == 'http://webfinger.net/rel/profile-page') {
           $add_profile_link = FALSE;
@@ -129,7 +133,14 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         $json_rd->addLink($link);
       }
 
-      $url = Url::fromRoute('activitypub.user.self', ['user' => $user->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+      $url = Url::fromRoute('activitypub.user.self', [
+        'user' => $user->id(),
+        'activitypub_actor' => $actor->getName(),
+      ], [
+        'absolute' => TRUE,
+        'language' => $not_applicable_language,
+      ]
+      )->toString(TRUE);
       $response_cacheability->addCacheableDependency($url);
       $self_href = $url->getGeneratedUrl();
 
@@ -146,7 +157,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
         $json_rd->addLink($link);
       }
 
-      $interaction_link = $event->getRequest()->getSchemeAndHttpHost().$event->getRequest()->getBasePath() . '/authorize_interaction?uri={uri}';
+      $interaction_link = $event->getRequest()->getSchemeAndHttpHost() . $event->getRequest()->getBasePath() . '/authorize_interaction?uri={uri}';
       $link = new JsonRdLink();
       $link->setRel("http://ostatus.org/schema/1.0/subscribe")
         ->setType('template')
@@ -169,7 +180,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    *
    * @param $name
    *
-   * @return \Drupal\activitypub\Entity\ActivityPubActorInterface|NULL
+   * @return \Drupal\activitypub\Entity\ActivityPubActorInterface|null
    */
   protected function getActor($name) {
     return $this->actorStorage->loadActorByName($name);
@@ -180,6 +191,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
    *
    * @param int $uid
    *   The uid of a requested account.
+   *
    * @return \Drupal\user\UserInterface|null
    *   A fully-loaded user object upon successful user load or FALSE if user
    *   cannot be loaded
