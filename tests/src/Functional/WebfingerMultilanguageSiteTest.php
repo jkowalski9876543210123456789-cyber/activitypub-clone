@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\activitypub\Functional;
 
+use Drupal\Core\Language\Language;
 use Drupal\Core\Url;
 
 /**
@@ -43,7 +44,14 @@ class WebfingerMultilanguageSiteTest extends ActivityPubTestBase {
     $this->drupalGet('.well-known/webfinger', ['query' => ['resource' => $resource]]);
     $assert_session->statusCodeEquals(200);
     $webfinger_content = json_decode($page->getContent());
-    self::assertEquals(Url::fromRoute('entity.user.canonical', ['user' => $this->adminUser->id()], ['absolute' => TRUE])->toString(), $webfinger_content->aliases[0]);
+
+    $not_applicable_language = \Drupal::languageManager()->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
+    $url_options = [
+      'absolute' => TRUE,
+      "language" => $not_applicable_language,
+    ];
+
+    self::assertEquals(Url::fromRoute('entity.user.canonical', ['user' => $this->adminUser->id()], $url_options)->toString(), $webfinger_content->aliases[0]);
     $webfinger_content = json_decode($page->getContent(), TRUE);
     foreach ($webfinger_content['links'] as $link) {
       if ($link['rel'] === 'self') {
