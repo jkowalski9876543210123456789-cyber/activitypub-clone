@@ -145,6 +145,49 @@ abstract class ActivityPubTestBase extends BrowserTestBase {
   }
 
   /**
+   * Setup multilanguage.
+   *
+   * @param array $languages
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  protected function setupMultilanguage(array $languages) {
+    foreach ($languages as $langcode) {
+      ConfigurableLanguage::createFromLangcode($langcode)->save();
+    }
+    $this->rebuildContainer();
+  }
+
+  /**
+   * Setup the language negotiation.
+   *
+   * @param array $prefixes
+   *   The prefixes of the urls keyed by langcodes.
+   * @param atring $selected_langcode
+   *   The fallback langcode.
+   */
+  protected function setLanguageNegotiation(array $prefixes, $selected_langcode) {
+    // Exclude "en" langcode as it's always set.
+    $prefixes_without_en = array_filter($prefixes, function ($k) {
+      return $k != 'en';
+    }, ARRAY_FILTER_USE_KEY);
+    $this->setupMultilanguage(array_keys($prefixes_without_en));
+    $config = $this->config('language.negotiation');
+    $config->set('url.prefixes', $prefixes)
+      ->save();
+    $config->set('selected_langcode', $selected_langcode)
+      ->save();
+    /*
+    $this->drupalLogin($this->adminUser);
+    $this->drupalGet('admin/config/regional/language/detection');
+    $this->drupalGet('admin/config/regional/language/detection/url');
+    $this->drupalGet('admin/config/regional/language/detection/selected');
+    $this->drupalLogout();*/
+
+    $this->rebuildContainer();
+  }
+
+  /**
    * Helper method to activate ActivityPub for authenticated user One and Two.
    *
    * @param $assert_session
