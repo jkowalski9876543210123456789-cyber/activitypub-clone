@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Plugin\activitypub\type;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Services\Type\TypePluginBase;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Language\Language;
 use Drupal\Core\Url;
 
 /**
@@ -250,8 +251,10 @@ class StaticTypes extends TypePluginBase {
       $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
 
       if (!$activity->isPrivate()) {
+        /** @var \Drupal\Core\Language\Language $not_applicable_language **/
+        $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
         $to = array_merge([ActivityPubActivityInterface::PUBLIC_URL], $activity->getTo());
-        $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]))];
+        $cc = [$this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language]))];
       }
       else {
         $to = $activity->getTo();

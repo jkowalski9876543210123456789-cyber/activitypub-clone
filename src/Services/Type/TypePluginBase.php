@@ -17,6 +17,8 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Language\Language;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\Core\Render\RenderContext;
@@ -103,9 +105,16 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
   protected $eventDispatcher;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator, EventDispatcherInterface $event_dispatcher) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, DateFormatterInterface $date_formatter, ActivityPubProcessClientInterface $activitypub_process_client, ActivityPubUtilityInterface $activitypub_utility, EntityFieldManagerInterface $entity_field_manager, ConfigFactoryInterface $config_factory, LoggerInterface $logger, FileUrlGeneratorInterface $file_url_generator, EventDispatcherInterface $event_dispatcher, LanguageManagerInterface $language_manager) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->setConfiguration($configuration);
     $this->entityTypeManager = $entity_type_manager;
@@ -118,6 +127,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     $this->logger = $logger;
     $this->fileUrlGenerator = $file_url_generator;
     $this->eventDispatcher = $event_dispatcher;
+    $this->languageManager = $language_manager;
   }
 
   /**
@@ -137,7 +147,8 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       $container->get('config.factory'),
       $container->get('logger.channel.activitypub'),
       $container->get('file_url_generator'),
-      $container->get('event_dispatcher')
+      $container->get('event_dispatcher'),
+      $container->get('language_manager')
     );
   }
 
@@ -528,6 +539,9 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       return;
     }
 
+    /** @var \Drupal\Core\Language\Language $not_applicable_language **/
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
+
     $to = $activity->getTo();
 
     if ($activity->isPublic()) {
@@ -537,7 +551,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
     if ($activity->isPublic() || $activity->isFollowers()) {
       /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
       $actor = $this->entityTypeManager->getStorage('activitypub_actor')->loadActorByEntityIdAndType($activity->getOwnerId(), 'person');
-      $followers_url = $this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE]));
+      $followers_url = $this->renderUrl(Url::fromRoute('activitypub.followers', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language]));
       if ($activity->isPublic()) {
         $cc = [$followers_url];
       }

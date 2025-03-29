@@ -7,6 +7,8 @@ use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityFormBuilderInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Language\Language;
 use Drupal\Core\Link;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -82,6 +84,13 @@ class Reader extends ReaderBase {
   protected $activityPubMediaCache;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * ActivityPubFormAlter constructor
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
@@ -100,11 +109,13 @@ class Reader extends ReaderBase {
    *   The ActivityPub utility service.
    * @param \Drupal\activitypub\Services\ActivityPubMediaCacheInterface $activitypub_media_cache
    *   The ActivityPub media cache service.
+   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
+   *   The language manager.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, EntityFormBuilderInterface $entity_form_builder, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility, ActivityPubMediaCacheInterface $activitypub_media_cache) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, EntityFormBuilderInterface $entity_form_builder, AccountInterface $current_user, RequestStack $request_stack, PagerManagerInterface $pager_manager, DateFormatterInterface $date_formatter, ActivityPubUtilityInterface $activitypub_utility, ActivityPubMediaCacheInterface $activitypub_media_cache, LanguageManagerInterface $language_manager) {
     $this->entityTypeManager = $entity_type_manager;
     $this->entityFormBuilder = $entity_form_builder;
     $this->actorStorage = $entity_type_manager->getStorage('activitypub_actor');
@@ -114,6 +125,7 @@ class Reader extends ReaderBase {
     $this->dateFormatter = $date_formatter;
     $this->activityPubUtility = $activitypub_utility;
     $this->activityPubMediaCache = $activitypub_media_cache;
+    $this->languageManager = $language_manager;
   }
 
   /**
@@ -494,9 +506,10 @@ class Reader extends ReaderBase {
     static $items = [];
 
     if (!$loaded) {
+      $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
       $actor = $this->getActor();
       $conditions = ['type' => 'Follow', 'status' => 1];
-      $url = Url::fromRoute('activitypub.user.self', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
+      $url = Url::fromRoute('activitypub.user.self', ['user' => $actor->getOwnerId(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString();
       $conditions['actor'] = $url;
       $conditions['collection'] = ActivityPubActivityInterface::OUTBOX;
       /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
