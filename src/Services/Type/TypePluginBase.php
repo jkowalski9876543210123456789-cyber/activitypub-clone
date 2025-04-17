@@ -248,6 +248,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
       case 'attachment':
         $return = [];
         foreach ($value as $v) {
+          $file = NULL;
           // Check if field_type is coming from media entity reference field
           // type.
           if ($field_type == 'entity_reference') {
@@ -261,12 +262,14 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
             /** @var \Drupal\file\FileInterface $file */
             $file = $this->entityTypeManager->getStorage('file')->load($v['target_id']);
           }
-          $type = $this->getMediaType($file);
-          $return[] = (object) [
-            'type' => $type,
-            'mediaType' => $file->getMimeType(),
-            'url' => $this->getFileUrl($file, $type),
-          ];
+          if ($file instanceof FileInterface) {
+            $type = $this->getMediaType($file);
+            $return[] = (object) [
+              'type' => $type,
+              'mediaType' => $file->getMimeType(),
+              'url' => $this->getFileUrl($file, $type),
+            ];
+          }
         }
         break;
     }
