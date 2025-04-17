@@ -109,7 +109,8 @@ class ActivityPubFormAlter implements ActivityPubFormAlterInterface {
   public function addActivityPubSettingsFormElement(array &$form, FormStateInterface $form_state, EntityInterface $entity, $type) {
 
     if (!\Drupal::hasService('stream_wrapper.private')) {
-      $this->messenger->addWarning($this->t('Warning: the private folder has not been configured.'));
+      $this->messenger->addWarning($this->t('Warning: the private folder has not been configured in settings.php.'));
+      return [];
     }
 
     /** @var \Drupal\activitypub\Entity\ActivityPubActorInterface $actor */
