@@ -11,6 +11,8 @@ use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Language\Language;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -30,6 +32,13 @@ class ActivityPubActivityForm extends ContentEntityForm {
   protected $activityPubUtitility;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * Constructs a ActivityPubActivityForm object.
    *
    * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
@@ -40,10 +49,13 @@ class ActivityPubActivityForm extends ContentEntityForm {
    *   The time service.
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The utility service.
+   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
+   *   The language manager.
    */
-  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, ActivityPubUtilityInterface $activitypub_utility) {
+  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, ActivityPubUtilityInterface $activitypub_utility, LanguageManagerInterface $language_manager) {
     parent::__construct($entity_repository, $entity_type_bundle_info, $time);
     $this->activityPubUtitility = $activitypub_utility;
+    $this->languageManager = $language_manager;
   }
 
   /**
@@ -54,7 +66,8 @@ class ActivityPubActivityForm extends ContentEntityForm {
       $container->get('entity.repository'),
       $container->get('entity_type.bundle.info'),
       $container->get('datetime.time'),
-      $container->get('activitypub.utility')
+      $container->get('activitypub.utility'),
+      $container->get('language_manager')
     );
   }
 
@@ -62,7 +75,7 @@ class ActivityPubActivityForm extends ContentEntityForm {
    * {@inheritdoc}
    */
   public function form(array $form, FormStateInterface $form_state) {
-    $form = parent::form($form, $form_state);
+$form = parent::form($form, $form_state);
 
     $form['type'] = [
       '#type' => 'textfield',
@@ -183,10 +196,11 @@ class ActivityPubActivityForm extends ContentEntityForm {
     if ($this->entity->isNew()) {
       $form['#title'] = $this->t('Add activity');
 
+      $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
       /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActorStorageInterface $storage */
       $storage = $this->entityTypeManager->getStorage('activitypub_actor');
       $actor = $storage->loadActorByEntityIdAndType($this->currentUser()->id(), 'person');
-      $form['actor']['#default_value'] = Url::fromRoute('activitypub.user.self', ['user' => $this->currentUser()->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE])->toString();
+      $form['actor']['#default_value'] = Url::fromRoute('activitypub.user.self', ['user' => $this->currentUser()->id(), 'activitypub_actor' => $actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString();
     }
     else {
       $form['#title'] = $this->t('Edit activity @id', ['@id' => $this->entity->id()]);

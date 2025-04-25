@@ -34,7 +34,7 @@ class ActivitypubRouteSubscriber extends RouteSubscriberBase {
    * {@inheritdoc}
    */
   protected function alterRoutes(RouteCollection $collection) {
-    $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
 
     // All activitypub endpoints that needs to be canonical
     $activitypub_endpoints = [
@@ -48,13 +48,13 @@ class ActivitypubRouteSubscriber extends RouteSubscriberBase {
       'activitypub.followers',
       'activitypub.following',
     ];
-    // Set them all as undefined lang to not alter the path 
+    // Set them all as undefined lang to not alter the path
     // by language in any way.
 
     foreach ($activitypub_endpoints as $endpoint) {
       if ($route = $collection->get($endpoint)) {
         $route->setOption('default_url_options', [
-          'language' => $undefined_lang
+          'language' => $not_applicable_language
         ]);
       }
     }

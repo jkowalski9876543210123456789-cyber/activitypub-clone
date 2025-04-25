@@ -37,7 +37,7 @@ services:
     arguments: ['activitypub']
   activitypub.reader:
     class: Drupal\activitypub\Services\Reader
-    arguments: ['@entity_type.manager', '@entity.form_builder', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility', '@activitypub.media_cache']
+    arguments: ['@entity_type.manager', '@entity.form_builder', '@current_user', '@request_stack', '@pager.manager', '@date.formatter', '@activitypub.utility', '@activitypub.media_cache', '@language_manager']
   activitypub.route_subscriber:
     class: Drupal\activitypub\EventSubscriber\ActivitypubRouteSubscriber
     arguments: ['@language_manager']

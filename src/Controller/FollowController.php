@@ -5,6 +5,7 @@ namespace Drupal\activitypub\Controller;
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Entity\ActivitypubActorInterface;
 use Drupal\Core\Url;
+use Drupal\Core\Language\Language;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -82,9 +83,10 @@ class FollowController extends BaseController {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getCollectionInfo(UserInterface $user, ActivitypubActorInterface $activitypub_actor, $type) {
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
     /** @var \Drupal\activitypub\Entity\Storage\ActivityPubActivityStorageInterface $storage */
     $storage = $this->entityTypeManager()->getStorage('activitypub_activity');
-    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
+    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString();
 
     $conditions = ['type' => 'Follow'];
     $conditions['status'] = 1;
@@ -100,8 +102,8 @@ class FollowController extends BaseController {
     return [
       '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollection',
-      'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'first' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => 0]])->toString(),
+      'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString(),
+      'first' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language , 'query' => ['page' => 0]])->toString(),
       'totalItems' => $total,
     ];
   }
@@ -120,16 +122,17 @@ class FollowController extends BaseController {
    */
   protected function getCollectionItems(UserInterface $user, ActivitypubActorInterface $activitypub_actor, int $page, $type) {
 
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
     $data = [
       '@context' => ActivityPubActivityInterface::CONTEXT_URL,
       'type' => 'OrderedCollectionPage',
-      'partOf' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(),
-      'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString(),
+      'partOf' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString(),
+      'id' => Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language, 'query' => ['page' => $page]])->toString(),
     ];
 
     $items = [];
     $conditions = ['type' => 'Follow', 'status' => 1];
-    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString();
+    $url = Url::fromRoute('activitypub.user.self', ['user' => $activitypub_actor->getOwnerId(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language])->toString();
     if ($type == ActivityPubActivityInterface::FOLLOWERS) {
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface[] $activities */
       $conditions['object'] = $url;
@@ -151,7 +154,7 @@ class FollowController extends BaseController {
     if (isset($pager_total) && is_numeric($pager_total)) {
       $page++;
       if ($pager_total > $page) {
-        $data['next'] = Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'query' => ['page' => $page]])->toString();
+        $data['next'] = Url::fromRoute('activitypub.' . $type, ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE, 'language' => $not_applicable_language, 'query' => ['page' => $page]])->toString();
       }
     }
 

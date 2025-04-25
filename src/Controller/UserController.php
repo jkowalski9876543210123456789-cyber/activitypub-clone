@@ -16,6 +16,9 @@ use Drupal\views\Views;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
+/**
+ *
+ */
 class UserController extends BaseController {
 
   /**
@@ -40,7 +43,7 @@ class UserController extends BaseController {
   protected $languageManager;
 
   /**
-   * SelfController constructor
+   * SelfController constructor.
    *
    * @param \Drupal\activitypub\Services\ActivityPubUtilityInterface $activitypub_utility
    *   The ActivityPub utility service.
@@ -75,13 +78,21 @@ class UserController extends BaseController {
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
   public function self(UserInterface $user, ActivityPubActorInterface $activitypub_actor) {
-    $undefined_lang = $this->languageManager->getLanguage(Language::LANGCODE_NOT_SPECIFIED);
+    $not_applicable_language = $this->languageManager->getLanguage(Language::LANGCODE_NOT_APPLICABLE);
     $metadata = new CacheableMetadata();
-    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], ['absolute' => TRUE, 'language' => $undefined_lang])->toString(TRUE);
-    $inbox = Url::fromRoute('activitypub.inbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $outbox = Url::fromRoute('activitypub.outbox', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $following = Url::fromRoute('activitypub.following', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
-    $followers = Url::fromRoute('activitypub.followers', ['user' => $user->id(), 'activitypub_actor' => $activitypub_actor->getName()], ['absolute' => TRUE])->toString(TRUE);
+    $route_params = [
+      'user' => $user->id(),
+      'activitypub_actor' => $activitypub_actor->getName(),
+    ];
+    $url_options = [
+      'absolute' => TRUE,
+      'language' => $not_applicable_language,
+    ];
+    $canonical = Url::fromRoute('entity.user.canonical', ['user' => $user->id()], $url_options)->toString(TRUE);
+    $inbox = Url::fromRoute('activitypub.inbox', $route_params, $url_options)->toString(TRUE);
+    $outbox = Url::fromRoute('activitypub.outbox', $route_params, $url_options)->toString(TRUE);
+    $following = Url::fromRoute('activitypub.following', $route_params, $url_options)->toString(TRUE);
+    $followers = Url::fromRoute('activitypub.followers', $route_params, $url_options)->toString(TRUE);
     $metadata->addCacheableDependency($canonical);
     $metadata->addCacheableDependency($inbox);
     $metadata->addCacheableDependency($outbox);
@@ -199,7 +210,8 @@ class UserController extends BaseController {
       try {
         $view = $this->entityTypeManager()->getStorage('view')->load('activitypub_user_activities');
       }
-      catch (\Exception $ignored) {}
+      catch (\Exception $ignored) {
+      }
       if ($view && $view->status()) {
         $view = Views::getView('activitypub_user_activities');
         $build['list'] = $view->render('block_1');
@@ -211,4 +223,5 @@ class UserController extends BaseController {
       return $build;
     }
   }
+
 }
