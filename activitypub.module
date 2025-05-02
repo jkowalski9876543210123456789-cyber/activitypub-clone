@@ -5,9 +5,12 @@
  * ActivityPub module file.
  */
 
+use Drupal\activitypub\Hook\ActivityPubHooks;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Render\Element;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
@@ -201,6 +204,9 @@ function activitypub_reader_do_post_action($action, $id, $items) {
  */
 function activitypub_theme($existing, $type, $theme, $path) {
   return [
+    'activitypub_activity' => [
+      'render element' => 'elements',
+    ],
     'activitypub_remote_activity' => [
       'variables' => [
         'activity' => NULL,
@@ -213,6 +219,50 @@ function activitypub_theme($existing, $type, $theme, $path) {
     ],
   ];
 }
+
+/**
+ * Prepares variables for templates.
+ * implements hook_preprocess_HOOK()
+ */
+function activitypub_preprocess_activitypub_activity(array &$variables)
+{
+  foreach (Element::children($variables['elements']) as $key) {
+    $variables['content'][$key] = $variables['elements'][$key];
+  }
+
+  $activity = $variables['elements']['#activitypub_activity'];
+  $variables['activitypub_activity'] = $activity;
+  if ($activity->getPayload()) {
+    $variables['payload'] = @json_decode($activity->getPayload(), true);
+  }
+}
+
+/**
+ * Implements hook_entity_build_defaults().
+ */
+#[LegacyHook]
+function activitypub_activitypub_activity_build_defaults_alter(array &$build, \Drupal\Core\Entity\EntityInterface $entity, $view_mode): void {
+  \Drupal::service(ActivityPubHooks::class)->activitypubActivityEntityBuildDefaults($build, $entity, $view_mode);
+}
+
+
+/**
+ * Implements hook_theme_suggestions_HOOK().
+ */
+function activitypub_theme_suggestions_activitypub_activity(array $variables): array {
+  $suggestions = [];
+  $activity = $variables['elements']['#activitypub_activity'];
+  $type = $activity->getType();
+
+  $collection = $activity->getCollection();
+
+  if ($collection == 'inbox') {
+    $suggestions[] = 'activitypub_activity__inbox_' . strtolower($type);
+  }
+
+  return $suggestions;
+}
+
 
 /**
  * Implements hook_node_view().

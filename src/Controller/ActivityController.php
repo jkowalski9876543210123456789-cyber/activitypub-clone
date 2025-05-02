@@ -4,12 +4,17 @@ namespace Drupal\activitypub\Controller;
 
 use Drupal\activitypub\Entity\ActivityPubActivityInterface;
 use Drupal\activitypub\Services\ActivityPubProcessClientInterface;
-use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Entity\Controller\EntityViewController;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
-class ActivityController extends ControllerBase {
+class ActivityController extends EntityViewController {
 
   /**
    * The ActivityPub process client service.
@@ -19,11 +24,37 @@ class ActivityController extends ControllerBase {
   protected $activityPubProcessClient;
 
   /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountInterface
+   */
+  protected $currentUser;
+
+  /**
+   * The entity repository service.
+   *
+   * @var \Drupal\Core\Entity\EntityRepositoryInterface
+   */
+  protected $entityRepository;
+
+
+  /**
    * ActivityController constructor
    *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\Core\Render\RendererInterface $renderer
+   *   The renderer service.
+   * @param \Drupal\Core\Session\AccountInterface $current_user
+   *   The current user.
+   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
+   *   The entity repository.
    * @param \Drupal\activitypub\Services\ActivityPubProcessClientInterface $activitypub_process_client
    */
-  public function __construct(ActivityPubProcessClientInterface $activitypub_process_client) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer, AccountInterface $current_user, EntityRepositoryInterface $entity_repository, ActivityPubProcessClientInterface $activitypub_process_client) {
+    parent::__construct($entity_type_manager, $renderer);
+    $this->currentUser = $current_user;
+    $this->entityRepository = $entity_repository;
     $this->activityPubProcessClient = $activitypub_process_client;
   }
 
@@ -32,21 +63,19 @@ class ActivityController extends ControllerBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
+      $container->get('entity_type.manager'),
+      $container->get('renderer'),
+      $container->get('current_user'),
+      $container->get('entity.repository'),
       $container->get('activitypub.process.client')
     );
   }
 
   /**
-   * View activity routing callback.
-   *
-   * @param \Drupal\activitypub\Entity\ActivityPubActivityInterface $activitypub_activity
-   *
-   * @return string[]
+   * {@inheritdoc}
    */
-  public function view(ActivityPubActivityInterface $activitypub_activity) {
-    return [
-      '#markup' => 'Activity ' . $activitypub_activity->id(),
-    ];
+  public function view(EntityInterface $activitypub_activity, $view_mode = 'full', $langcode = NULL) {
+    return parent::view($activitypub_activity, $view_mode);
   }
 
   /**
