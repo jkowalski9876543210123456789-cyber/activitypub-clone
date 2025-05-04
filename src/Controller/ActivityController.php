@@ -10,11 +10,16 @@ use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Drupal\Core\Messenger\MessengerTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class ActivityController extends EntityViewController {
+
+  use MessengerTrait;
+  use StringTranslationTrait;
 
   /**
    * The ActivityPub process client service.
@@ -90,6 +95,8 @@ class ActivityController extends EntityViewController {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function queue(ActivityPubActivityInterface $activitypub_activity) {
+    dpm($activitypub_activity);
+
     if ($activitypub_activity->canBeQueued()) {
       $activitypub_activity
         ->set('processed', FALSE)
@@ -100,7 +107,7 @@ class ActivityController extends EntityViewController {
       $queue = NULL;
       $extra_data = [];
       if ($activitypub_activity->getCollection() == ActivityPubActivityInterface::INBOX && ($activitypub_activity->getReply() || in_array($activitypub_activity->getType(), ['Like', 'Announce']))) {
-        $activityPubType = $this->entityTypeManager()->getStorage('activitypub_type')->load('context');
+        $activityPubType = $this->entityTypeManager->getStorage('activitypub_type')->load('context');
         if ($activityPubType && $activityPubType->isEnabled()) {
           $queue = ACTIVITYPUB_INBOX_QUEUE;
           $extra_data = ['config_id' => 'context'];
@@ -140,7 +147,7 @@ class ActivityController extends EntityViewController {
         'external_id' => $activitypub_activity->toUrl('canonical', ['absolute' => TRUE])->toString(),
       ];
       /** @var \Drupal\activitypub\Entity\ActivityPubActivityInterface $activity */
-      $activity = $this->entityTypeManager()->getStorage('activitypub_activity')->create($values);
+      $activity = $this->entityTypeManager->getStorage('activitypub_activity')->create($values);
       $activity->save();
       $this->activityPubProcessClient->createQueueItem($activity);
 
