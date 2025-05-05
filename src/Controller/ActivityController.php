@@ -95,8 +95,6 @@ class ActivityController extends EntityViewController {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function queue(ActivityPubActivityInterface $activitypub_activity) {
-    dpm($activitypub_activity);
-
     if ($activitypub_activity->canBeQueued()) {
       $activitypub_activity
         ->set('processed', FALSE)
