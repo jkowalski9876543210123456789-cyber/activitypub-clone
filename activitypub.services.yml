@@ -54,3 +54,8 @@ services:
     arguments: ['@activitypub.process.client', '@entity_type.manager']
     tags:
       - { name: 'event_subscriber' }
+  Drupal\activitypub\Hook\ActivityPubHooks:
+    class: Drupal\activitypub\Hook\ActivityPubHooks
+    autowire: true
+  Drupal\activitypub\Services\ActivityPubUtilityInterface: '@activitypub.utility'
+  Drupal\activitypub\Services\ActivityPubMediaCacheInterface: '@activitypub.media_cache'
