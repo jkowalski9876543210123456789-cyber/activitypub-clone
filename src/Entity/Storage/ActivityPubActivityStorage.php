@@ -58,13 +58,17 @@ class ActivityPubActivityStorage extends SqlContentEntityStorage implements Acti
     $query->fields('t', ['id', 'actor', 'object', 'status', 'mute']);
     foreach ($conditions as $field => $value) {
       $operator = is_array($value) ? 'IN' : '=';
-      if (strpos($field, '!') !== FALSE) {
+      if (str_contains($field, '!')) {
         $operator = is_array($value) ? 'NOT IN' : '<>';
         $field = str_replace('!', '', $field);
       }
-      if (strpos($field, '<') !== FALSE) {
+      if (str_contains($field, '<')) {
         $operator = '<';
         $field = str_replace('<', '', $field);
+      }
+      if (str_contains($field, 'LIKE')) {
+        $operator = 'LIKE';
+        $field = str_replace('LIKE', '', $field);
       }
       if ($value === 'isNull') {
         $query->isNull($field);
