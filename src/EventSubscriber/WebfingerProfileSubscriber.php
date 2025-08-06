@@ -99,7 +99,7 @@ class WebfingerProfileSubscriber implements EventSubscriberInterface {
     }
 
     // Determine if there is a user account path for a requested name.
-    if (isset($params[WebfingerParameters::ACCOUNT_KEY_NAME]) && ($actor = $this->getActor($params[WebfingerParameters::ACCOUNT_KEY_NAME])) && ($user = $this->getUserByUid($actor->getOwnerId()))) {
+    if (isset($subject) && ($actor = $this->getActor($subject)) && ($user = $this->getUserByUid($actor->getOwnerId()))) {
 
       $response_cacheability->addCacheContexts(['user']);
 
