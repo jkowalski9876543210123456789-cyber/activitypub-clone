@@ -226,7 +226,7 @@ abstract class TypePluginBase extends PluginBase implements TypePluginInterface,
         if (!is_numeric($date_timestamp)) {
           $date_timestamp = strtotime($value[0]['value']);
         }
-        $return = $this->dateFormatter->format($date_timestamp, 'custom', 'Y-m-d\TH:i:s\Z');
+        $return = $this->dateFormatter->format($date_timestamp, 'custom', 'Y-m-d\TH:i:s\Z', 'UTC');
         break;
       case 'name':
         $return = trim($value[0]['value']);
